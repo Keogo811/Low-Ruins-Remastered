@@ -8,14 +8,14 @@ Le ciel s'est brisé comme un miroir. Derrière, un œil regarde et ne fait rien
 
 **Low Ruins Remastered** est un jeu d'horreur à la première personne, refait depuis zéro d'après [Low Ruins](https://github.com/Keogo811/Low-Ruins). Il est repris arc par arc, et seul ce qui a été refait se trouve ici. **En cours de création.**
 
-Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 37 Mo) et double-cliquer dessus, dans Chrome, Edge ou Firefox. Il faut un clavier et une souris. Un casque aide.
+Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 38 Mo) et double-cliquer dessus, dans Chrome, Edge ou Firefox. Il faut un clavier et une souris. Un casque aide.
 
 **Attention :** sursauts, sons forts, flashs, sang et corps à corps violents. « Effets doux », dans les réglages, atténue les flashs et les déformations.
 
 ## Ce qu'il contient
 
 - **Arc I : le sable.** Une tranchée, une plaine de soldats de pierre, une ferme trop calme, une église, une crypte, une tempête.
-- **Arc II : le puits.** Une mine sous le sable, et quelqu'un à suivre. Il suit l'arc I ; le menu permet d'y aller directement.
+- **Arc II : le puits.** Une mine sous le sable, et quelqu'un à suivre. Il suit l'arc I ; le menu permet d'y aller directement. Compter une bonne demi-heure la première fois.
 - **Démo Remastered.** Quelques minutes dans une rue sous la pluie, un immeuble, un marché sous des draps blancs.
 - **Galerie.** Huit monstres du jeu d'origine, sculptés à nouveau. On tourne autour, et on juge.
 
@@ -25,17 +25,29 @@ Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 37 Mo) et d
 
 **L'Ombre.** Un visage de marbre calme, sur une bouche qui ne l'est pas. Trois de ses coups te tuent. Ton couteau a besoin de trois luttes : la gorge, le masque, la fin.
 
-**Le Vitrier** (arc II). Il est fait du même cristal que la veine où il vit, et il ne bouge que si tu bouges. À l'œil, il n'y a presque rien. L'éclat de miroir, lui, le montre ; ensuite, tu le devines.
+**Le Vitrier** (arc II). Il est fait du même cristal que la veine où il vit, et il ne bouge que si tu bouges. À l'œil, il n'y a rien. L'éclat de miroir le montre ; ensuite, tu le devines quelques secondes, puis il s'efface de nouveau.
 
-**L'Appât** (arc II). Elle a la même robe, la même torche, les mêmes gestes. Rien ne la distingue, et le miroir ne t'aidera pas.
+**L'Appât** (arc II). Elle a la même robe, la même torche, les mêmes gestes. Rien ne la distingue à l'œil nu. La suivre coûte presque toute ta vie.
+
+**La Couseuse** (arc II). Elle est aveugle et sourde. Ses fils sentent pour elle : touche-en un, elle vient. Une balle dans un fil, au loin, l'envoie là-bas.
+
+**La Ronde** (arc II). Six sœurs de pierre, dans une salle sans lumière. Elles n'avancent que dans le noir, et ta pile est fatiguée.
+
+**Le Géant** (arc II). Il joue aux petits soldats. Il ne sait pas que tu es là, et c'est tout le danger.
 
 **Le Veilleur** (arc II). Il ne te poursuit pas. Il ne te regarde même pas.
 
 ## La petite sœur
 
-Dans l'arc II, elle marche devant, sa torche à la main. Elle attend, s'ennuie, joue à la marelle, fait l'équilibre sur les rails, se bouche les oreilles quand tu tires. Elle ne touche à rien, les monstres ne la voient pas, aucun miroir ne la montre. Près de sa flamme, la pierre recule.
+Dans l'arc II, elle marche devant, sa torche à la main. Elle attend, s'ennuie, joue à la marelle, fait l'équilibre sur les rails, se bouche les oreilles quand tu tires. Elle remarque ce que tu fais : la lampe qui clignote, une blessure, un pansement de travers. Elle ne dit jamais deux fois la même chose. Elle ne touche à rien, les monstres ne la voient pas, aucun miroir ne la montre. Près de sa flamme, la pierre recule.
 
 ![Le Veilleur](docs/images/watcher.jpg)
+
+| ![La salle de minerai](docs/images/minerals.jpg) | ![L'atelier de la Couseuse](docs/images/seamstress.jpg) |
+|---|---|
+| La salle de minerai | L'atelier de la Couseuse |
+| ![Le géant qui joue](docs/images/giant.jpg) | ![La mer](docs/images/sea.jpg) |
+| Le géant qui joue | La mer |
 
 | ![La marelle](docs/images/hopscotch.jpg) | ![L'éclat](docs/images/mirror.jpg) |
 |---|---|
@@ -72,6 +84,10 @@ Dans l'arc II, elle marche devant, sa torche à la main. Elle attend, s'ennuie, 
 |---|---|
 | `src/arc1.ts` | Le déroulé de l'arc I et de la démo |
 | `src/arc2.ts` | Le déroulé de l'arc II : chemin de la petite sœur (`CHEMIN`), scènes, textes |
+| `src/arc2b.ts` | L'atelier, la salle de minerai, le géant, les cent secondes |
+| `src/acte/grottes.ts` | Le décor de ces quatre salles |
+| `src/acte/reactions.ts` | Ce que la petite sœur remarque, une phrase à la fois |
+| `src/acte/couseuse.ts`, `geant.ts`, `ronde.ts` | Leurs corps et leurs mouvements |
 | `src/acte/soeur.ts` | La petite sœur : marche, gestes, regard, torche |
 | `src/acte/mine.ts`, `plan.ts` | La mine en dur, et son tracé (`MINE`) |
 | `src/acte/vitrier.ts`, `appat.ts`, `veilleur.ts` | Les monstres de l'arc II |

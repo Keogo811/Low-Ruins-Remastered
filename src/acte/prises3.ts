@@ -56,6 +56,19 @@ export class Prises3 extends Prises2 {
     ], () => { r.joueur.arme.petrifier(0); fin(); });
   }
 
+  // ================================================================ DANS LE SABLE
+  /** Il dessine une maison. C'est la seule qu'il leur reste. */
+  sable(E: Soeur, a: THREE.Vector3, c: CanvasRenderingContext2D, t: THREE.CanvasTexture, dire: (m: string, d: number) => void, fin: () => void) {
+    const { r } = this; this.poser(a); const p = (x: number, y: number): [number, number] => [x * 512, y * 512], L: [number, number][][] = [[p(0.22, 0.8), p(0.22, 0.45), p(0.74, 0.45), p(0.74, 0.8), p(0.22, 0.8)], [p(0.15, 0.47), p(0.48, 0.18), p(0.82, 0.47)], [p(0.42, 0.8), p(0.42, 0.62), p(0.54, 0.62), p(0.54, 0.8)], [p(0.6, 0.55), p(0.68, 0.55), p(0.68, 0.64), p(0.6, 0.64), p(0.6, 0.55)], [p(0.64, 0.29), p(0.64, 0.16), p(0.7, 0.16), p(0.7, 0.35)], [p(0.3, 0.97), p(0.3, 0.88), p(0.26, 0.93), p(0.34, 0.93)], [p(0.4, 0.97), p(0.4, 0.91), p(0.375, 0.945), p(0.425, 0.945)]];
+    const S: [number, number, number, number][] = []; for (const l of L) for (let i = 0; i < l.length - 1; i++) { const [x0, y0] = l[i], [x1, y1] = l[i + 1], n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 9)); for (let k = 0; k < n; k++) S.push([x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n, x0 + ((x1 - x0) * (k + 1)) / n + 2 * Math.sin(k * 1.7), y0 + ((y1 - y0) * (k + 1)) / n + 2 * Math.cos(k * 2.3)]); } let j = 0, bout = new THREE.Vector3().copy(a), cri = 0;
+    const tracer = (k: number, s: number) => { const m = Math.floor(k * S.length); while (j < m) { const [x0, y0, x1, y1] = S[j++]; c.lineCap = 'round'; for (const [w, q, d] of [[17, 'rgba(196,178,160,.30)', -4], [12, 'rgba(46,34,30,.75)', 1], [6, 'rgba(24,16,15,.8)', 2]] as const) { c.strokeStyle = q; c.lineWidth = w; c.beginPath(); c.moveTo(x0 + d, y0 + d); c.lineTo(x1 + d, y1 + d); c.stroke(); } bout.set(a.x + (x1 / 512 - 0.5) * 1.7, a.y + 0.04, a.z + (y1 / 512 - 0.5) * 1.7); t.needsUpdate = true; } if (s > cri && k < 1) { cri = s + 0.42; this.bruit('racle', 0.16, 1.7); } };
+    const i2 = instants([[0.5, () => dire('« La porte est trop petite. »', 2.8)], [3.6, () => dire('« C’est bien. On se baissera. »', 3.4)]]), elle = (dt: number) => { const q = this.pt(1.5, 0.9); E.p.x = q.x; E.p.z = q.z; E.but = null; E.face = Math.atan2(a.x - q.x, a.z - q.z); E.cap = E.face; E.sautille = 0; if (E.geste !== 'accroupie') E.faire('accroupie'); E.avancer(dt); }, G_: Pose = { y: 0.5, bassin: [0.1], torse: [0.62], tete: [0.3], hd: [-1.6, 0, -0.1], gd: [1.6], hg: [0.0, 0, 0.1], gg: [1.6], pg: [0.7], ed: [-1.1, 0, 0], cd: [-0.4], eg: [-0.5, 0, 0.15], cg: [-1.0] };
+    this.jouer([
+      { duree: 8.4, debut: () => { this.nerf = 0.1; this.sale = 0; }, image: (k, s, dt) => { tracer(lisse(s, 0.7, 8.0), s); elle(dt); this.corpsB(0.0, 0, [[0, DEBOUT], [0.6, G_]], s, dt); this.main('B', 0, bout, lisse(s, 0.3, 0.7)); E.regard = Math.sin(s * 0.9) > 0.5 ? this.pt(0, 0, 1.1) : bout; this.vue([mel(2.7, 2.4, k), mel(-1.9, -1.5, k), mel(1.5, 1.3, k)], [0.75, 0.15, 0.32], mel(48, 42, k), 0); } },
+      { duree: 7.2, image: (k, s, dt) => { i2(s); tracer(1, 99); elle(dt); this.corpsB(0, 0, [[0, { ...G_, ed: [-0.5, 0, 0], torse: [0.4] }]], 0, dt); E.regard = s < 3.2 ? a : this.pt(0, 0, 1.1); this.vue([mel(-0.5, -0.8, k), mel(-0.55, -0.75, k), mel(1.75, 1.5, k)], [mel(1.0, 1.4, k), mel(0.25, 0.6, k), mel(0.05, 0.45, k)], mel(50, 42, k), 0, true); } },
+    ], () => { this.rendre(-0.9, a); fin(); });
+  }
+
   // ================================================================ AU BORD DE L'EAU
   /** Deux personnes assises. L'eau n'en montre qu'une, et ce n'est pas la bonne. */
   bord(E: Soeur, a: THREE.Vector3, vers: THREE.Vector3, eau: { value: number }, dire: (m: string, d: number) => void, fin: () => void) {

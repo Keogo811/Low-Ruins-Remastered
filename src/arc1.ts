@@ -10,7 +10,7 @@ import { Galerie } from './acte/galerie';
 import { Gore, type Tache } from './acte/gore';
 import { barre, Guide, reste } from './acte/guide';
 import { surface } from './acte/matieres';
-import { Habit, mainFP, type MainFP } from './acte/modeles';
+import { Habit, use, mainFP, type MainFP } from './acte/modeles';
 import { avance, dansFaille, FAILLES, lireProfil, MINE, SUITE, lieu, lieuDe, type Lieu, matiereSol, solActe, ZA } from './acte/plan';
 import { Breches } from './acte/breches';
 import { Prises3 } from './acte/prises3';
@@ -57,7 +57,7 @@ export class Arc1 {
   objets: Objet[] = []; actif = false; /** Vitesse du monde. */ allure = 1;
   readonly guide = new Guide(); readonly pierre = new Pierre(); readonly treize: Treizieme; readonly sereins = [new Serein(), new Serein(), new Serein()]; readonly reflet_ = new Serein(); readonly chemins: Chemins;
   sac: Sac = { ...NEUF }; faits = new Set<string>(); reprise: Reprise = 'reveil'; memo = { sac: { ...NEUF }, faits: new Set<string>(), portes: {} as Record<string, number>, feux: [] as string[] };
-  habit = new Habit('brother'); readonly elle: Soeur; mauser = new THREE.Group(); stg = new THREE.Group(); eclat: THREE.Mesh; cle: THREE.Object3D; manivelle: THREE.Object3D; balles = new Map<string, THREE.Object3D>();
+  habit = new Habit('brother', false, use); readonly elle: Soeur; mauser = new THREE.Group(); stg = new THREE.Group(); eclat: THREE.Mesh; cle: THREE.Object3D; manivelle: THREE.Object3D; balles = new Map<string, THREE.Object3D>();
   cache: { p: THREE.Vector3; f: THREE.Vector3; t: number; lacet: number; geste: number } | null = null; souffle = 1; trahi = 0; soin = 0; tenu: { t: number } | null = null; vu = 0; treuil = 0; bruitTreuil = 0; ascenseur = -1; chute = -1; regards = 0; pas_ = 0; lacet0 = 0; repos = 0; salonT = -1; pouvoirT = -1; suivi = -1; suiviVu = 0; refletD = 0; refletT = 0; refletOn = false; crainte = 0; brume = NUIT.clone(); dens = 0.02; cineH = V(); armeCine = new THREE.Group(); voile: HTMLElement | null = document.getElementById('voile'); dernierDit = 0;
   readonly gore = new Gore(); pansement = new Pansement(); eclaire = false; readonly prises: Prises3; readonly mine: Arc2; readonly breches = new Breches(); lame = couteau(); /** Qui l'a touché en dernier. */ tueur: 'stone' | 'serein' | 'pierre' | 'terre' | 'vitrier' | 'appat' | 'couseuse' | 'ronde' | '' = ''; bourreau: Serein | null = null; reposLame = 0; /** Il apprend : le coup part au ralenti. */ lent = 0; lecons = 0; guets = new Map<Serein, { t: number; n: number; a: number; dit: boolean }>(); coupe: { t: number; fin: number; /** Combien de fois, avant, on croit le voir. */ faux: number; /** Combien de fois on a cherché par où. */ essais?: number; acharne?: boolean } | null = null;
   constructor(readonly r: Regie, readonly d: Decor) {
