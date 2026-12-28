@@ -30,12 +30,12 @@ export class Arme {
   private gant = matiere('#1f2327'); private drap = matiere('#23272b'); private plaque = matiere('#343a40');
   /** De 0 à 1 : la chair des mains devient pierre. */
   petrifier(k: number) { const c = (m: THREE.MeshLambertMaterial, a: string, f: number) => m.color.set(a).lerp(PIERRE, Math.min(1, f)); c(this.gant, '#1f2327', k * 1.7); c(this.plaque, '#343a40', k * 1.7); c(this.drap, '#23272b', (k - 0.45) * 1.9 > 0 ? (k - 0.45) * 1.9 : 0); const n = this.neuves; if (n) [...n.peaux, ...n.draps].forEach((m, i) => m.color.copy(n.teintes[i]).lerp(PIERRE, Math.min(1, i < n.peaux.length ? k * 1.7 : Math.max(0, (k - 0.45) * 1.9)))); }
-  /** Les mains du nouveau corps (acte refait). Sans elles, on garde les anciennes. */ private neuves: { droite: THREE.Group; gauche: THREE.Group; miroir: THREE.Group; peaux: THREE.MeshStandardMaterial[]; draps: THREE.MeshStandardMaterial[]; teintes: THREE.Color[] } | null = null; private neuf = false;
-  gantee(m: { droite: THREE.Group; gauche: THREE.Group; miroir: THREE.Group; peaux: THREE.MeshStandardMaterial[]; draps: THREE.MeshStandardMaterial[] } | null) {
-    if (m && !this.neuves) { this.neuves = { ...m, teintes: [...m.peaux, ...m.draps].map((x) => x.color.clone()) }; this.gauche.add(m.gauche); this.mainMiroir.children[2].add(m.miroir); } this.neuf = !!m; const montrer = (o: THREE.Object3D, n?: THREE.Object3D) => { const x = o as THREE.Mesh; if (x.isMesh) x.layers.set(this.neuf ? 31 : 0); for (const c of o.children) if (c === n) c.visible = this.neuf; else c.visible = !this.neuf; };
+  /** Les mains du nouveau corps (acte refait). Sans elles, on garde les anciennes. */ private neuves: { droite: THREE.Group; gauche: THREE.Group; soutien: THREE.Group; miroir: THREE.Group; peaux: THREE.MeshStandardMaterial[]; draps: THREE.MeshStandardMaterial[]; teintes: THREE.Color[] } | null = null; private neuf = false;
+  gantee(m: { droite: THREE.Group; gauche: THREE.Group; soutien: THREE.Group; miroir: THREE.Group; peaux: THREE.MeshStandardMaterial[]; draps: THREE.MeshStandardMaterial[] } | null) {
+    if (m && !this.neuves) { this.neuves = { ...m, teintes: [...m.peaux, ...m.draps].map((x) => x.color.clone()) }; this.gauche.add(m.gauche, m.soutien); this.mainMiroir.children[2].add(m.miroir); } this.neuf = !!m; const montrer = (o: THREE.Object3D, n?: THREE.Object3D) => { const x = o as THREE.Mesh; if (x.isMesh) x.layers.set(this.neuf ? 31 : 0); for (const c of o.children) c.visible = c === n || c === this.neuves?.soutien ? this.neuf : !this.neuf; };
     montrer(this.gauche, this.neuves?.gauche); montrer(this.mainMiroir.children[2], this.neuves?.miroir); for (const i of this.stock.values()) this.ganter(i);
   }
-  private ganter(i: Instance) { if (i.f.droite) return; if (this.neuf && this.neuves) i.droite.add(this.neuves.droite); for (const c of i.droite.children) c.visible = (c === this.neuves?.droite) === this.neuf; }
+  private ganter(i: Instance) { if (i.f.droite) return; if (this.neuf && this.neuves) { i.droite.add(this.neuves.droite); const q = i.f.tenue ?? [0, 0, 0, 0, 0, 0]; this.neuves.droite.position.set(q[0], q[1], q[2]); this.neuves.droite.rotation.set(q[3], q[4], q[5]); } for (const c of i.droite.children) c.visible = (c === this.neuves?.droite) === this.neuf; }
   readonly glace: THREE.Mesh;
   private stock = new Map<NomArme, Instance>(); private i!: Instance;
   private porte = new THREE.Group(); private gauche: THREE.Mesh; private mainMiroir = new THREE.Group(); private main = sculpterMain();
@@ -192,7 +192,7 @@ export class Arme {
     i.droite.visible = !f.droite || this.visee < 0.45;
     const dr = f.droite; i.droite.position.set((dr?.[1] ?? 0) + D[0], (dr?.[2] ?? 0) + D[1], (dr?.[3] ?? 0) + D[2]); i.droite.rotation.set((dr?.[4] ?? 0) + D[3], (dr?.[5] ?? 0) + D[4], (dr?.[6] ?? 0) + D[5]);
     // la main gauche vit dans le repère de l'arme
-    this.porte.updateMatrix(); const q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(G[3], G[4], G[5])); this.gauche.position.set(G[0], G[1], G[2]).applyMatrix4(this.porte.matrix); this.gauche.quaternion.copy(this.porte.quaternion).multiply(q0); this.gauche.visible = mi < 0.3 && this.ecart < 0.5;
+    this.porte.updateMatrix(); const q0 = new THREE.Quaternion().setFromEuler(new THREE.Euler(G[3], G[4], G[5])); this.gauche.position.set(G[0], G[1], G[2]).applyMatrix4(this.porte.matrix); this.gauche.quaternion.copy(this.porte.quaternion).multiply(q0); this.gauche.visible = mi < 0.3 && this.ecart < 0.5; if (this.neuf && this.neuves) { const w = this.nom === 'stg44' && Math.abs(G[3] - (f.repos[4] ?? 0)) + Math.abs(G[5] - (f.repos[6] ?? 0)) < 0.5 && G[2] < -0.18; this.neuves.soutien.visible = w; this.neuves.gauche.visible = !w; }
     this.mainMiroir.visible = mi > 0.02; this.mainMiroir.position.set(-0.13 + n(29, 43) * 2 + b * 0.006 * mv, -0.035 - (1 - mi) * 0.42 + r + n(33, 51) * 2, -0.36); this.mainMiroir.rotation.set(-0.1 + (1 - mi) * 0.9, 0.2, 0.05 + n(27, 39) * 5 + e.roulis);
     this.porte.visible = !(f.lunette && vi > 0.86);
     if (f.lunette && vi > 0.86) this.gauche.visible = false;

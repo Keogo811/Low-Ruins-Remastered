@@ -1,21 +1,21 @@
 // La lame. Rien n'est facile : il encaisse, il plie, il se dégage, et alors il ne s'arrête plus.
-// Trois fois pour un Serein : la gorge, le visage, puis le reste. Le Clone, lui, ne meurt pas.
+// Trois fois pour un Serein : la gorge, le visage, puis le reste. Stone, lui, ne meurt pas.
 import { regarder, type Pose } from './allures';
 import { doux, instants, lisse, mel, V, type Cles, type ClesOs, type Os, type P3 } from './scene';
 import { Prises } from './prises';
 import type { Serein } from './serein';
 
 /** Des coups qui entrent et ressortent : 1 au fond. */
-const dedans = (s: number, l: number[], av = 0.075, ap = 0.1, tient = 0.03) => { let q = 0; for (const t of l) q = Math.max(q, lisse(s, t - av, t) * (1 - lisse(s, t + tient, t + tient + ap))); return q; };
+export const dedans = (s: number, l: number[], av = 0.075, ap = 0.1, tient = 0.03) => { let q = 0; for (const t of l) q = Math.max(q, lisse(s, t - av, t) * (1 - lisse(s, t + tient, t + tient + ap))); return q; };
 /** Les poses qui vont avec : armer, planter. */
-const hacher = (l: number[], arme: Pose, plante: Pose, a = 0.09): Cles => l.flatMap((t): Cles => [[t - a, arme], [t, plante], [t + 0.03, plante]]);
+export const hacher = (l: number[], arme: Pose, plante: Pose, a = 0.09): Cles => l.flatMap((t): Cles => [[t - a, arme], [t, plante], [t + 0.03, plante]]);
 
 export class Lutte extends Prises {
   /** `n` : combien de fois on l'a déjà eu. */
   lutter(S: Serein, n: number) { if (n <= 1) this.gorge(S); else if (n === 2) this.visage(S); else this.achever(S); }
 
   /** Un : il arrête les bras, il ploie, la lame monte en tremblant, et trouve la gorge. */
-  private gorge(S: Serein) {
+  protected gorge(S: Serein) {
     const { r } = this; this.poser(S.p); this.armer(); this.tenir('estoc'); const B = Prises.BOND, coups = [0.12, 0.27, 0.41, 0.54, 0.67, 0.8, 0.92], fond = 1.14, R = 3;
     const i1 = instants([[0, () => { this.bruit('crache', 1, 1); }], [0.1, () => { this.bruit('casque', 1); this.bruit('effort', 1.2); this.coup(1.5, 0.2); this.fige = 0.06; }]]);
     const i2 = instants([[0.05, () => this.bruit('halete13', 0.8, 1.3)], [0.25, () => this.bruit('crache', 1, 0.8)], [0.55, () => { this.bruit('effort', 1.3, 0.92); this.coup(0.7, -0.12); }], [0.95, () => { this.bruit('crache', 1.2, 0.95); this.coup(0.6); }], [1.2, () => this.bruit('effort', 1.4, 1.1)]]);
@@ -38,7 +38,7 @@ export class Lutte extends Prises {
   }
 
   /** Deux : il le tient à la gorge. Alors le casque, puis le poing de fer, jusqu'à ce que le visage cède. */
-  private visage(S: Serein) {
+  protected visage(S: Serein) {
     const { r } = this; this.poser(S.p); this.armer(); this.tenir('garde'); const B = Prises.BOND, tetes = [0.5, 0.92, 1.22], poings = [0.16, 0.42, 0.64, 0.84], R = 3;
     const i1 = instants([[0, () => this.bruit('crache', 1.1, 0.9)], [0.12, () => { this.bruit('casque', 1.1, 0.85); this.bruit('etrangle', 1); this.coup(1.6, 0.25); this.fige = 0.05; }], [0.42, () => { this.bruit('claque', 0.9); this.bruit('effort', 1.2, 1.1); this.coup(1.2, -0.15); }]]);
     const i2 = instants([[0.1, () => this.bruit('etrangle', 1.1, 0.9)], [0.35, () => this.bruit('effort', 1.1, 0.9)], ...tetes.map((t, k): [number, () => void] => [t, () => { this.bruit('casque', 1.5, 1 - 0.06 * k); this.bruit('fele', 1.3, 1 - 0.05 * k); this.bruit('effort', 1.1, 1.05); this.coup(1.7, k % 2 ? 0.14 : -0.14); this.fige = 0.06; this.eclats([0.36, 0, 1.62], 14 + 8 * k, '#e4dfd2'); if (k) this.sang([0.36, 0, 1.55], [-0.2, 0.6, 0.6], 16, 0.7); }])]);
@@ -56,7 +56,7 @@ export class Lutte extends Prises {
   }
 
   /** Trois : ils tombent. Un seul se relève. */
-  private achever(S: Serein) {
+  protected achever(S: Serein) {
     const { r, gore: g } = this; this.poser(S.p); this.armer(); this.tenir('estoc'); S.briser(); const B = Prises.BOND, flancs = [0.78, 0.98, 1.16], coups = [0.14, 0.3, 0.45, 0.59, 0.72, 0.84, 0.96, 1.1, 1.28, 1.5], fond = 2.0;
     const i1 = instants([[0, () => this.bruit('cri', 1, 1.25)], [0.16, () => { this.bruit('casque', 1.2, 0.8); this.bruit('effort', 1.2, 0.9); this.coup(1.6, 0.3); }], [0.44, () => { this.bruit('chute13', 0.9, 1.4); this.coup(1.9, -0.3); this.fige = 0.06; }]]);
     const i2 = instants([[0, () => this.bruit('gargouille', 1, 1.15)], [0.1, () => this.bruit('halete13', 1, 1.35)], [0.35, () => { this.bruit('effort', 1.4, 0.8); this.coup(0.7, 0.1); }], [0.55, () => this.bruit('crache', 1.3, 0.75)], ...flancs.map((t, k): [number, () => void] => [t, () => { this.bruit('plante', 1.6, 0.95); if (!k) this.bruit('effort', 1.2, 1.1); this.coup(1.3, k % 2 ? 0.1 : -0.1); this.fige = 0.04; this.sang([-0.5, 0.25, 0.5], [0.2, 1.4, 0.4], 30, 0.9); }]), [1.42, () => { this.bruit('effort', 1.5, 0.75); this.bruit('claque', 0.9); this.coup(1.5, 0.5); }]]);

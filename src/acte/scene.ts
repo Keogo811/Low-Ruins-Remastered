@@ -49,6 +49,9 @@ export class Scene {
     for (const [k, c] of Object.entries(acc)) { const v = courbe(c, s) as P3; if (k === 'y') h = v[0]; else o[k] = v; } if (p > 0) { const q = (k: string, x: number, y: number, z: number) => { if (o[k]) o[k] = [o[k][0] + x, o[k][1] + y, o[k][2] + z]; }; q('torse', 0.12 * w(8, 1), 0.2 * w(6, 2), 0.12 * w(7, 3)); q('cou', 0.16 * w(12, 4), 0.2 * w(10, 5), 0.2 * w(9, 6)); q('machoire', 0.24 * w(17, 7), 0, 0); for (const [i, k] of ['brasG', 'brasD', 'avantG', 'avantD', 'mainG', 'mainD'].entries()) q(k, 0.14 * w(11 + i, 8 + i), 0.08 * w(9 + i, 14 + i), 0.12 * w(10 + i, 20 + i)); }
     S.figer(this.pt(av, co), Math.atan2(-this.e.x, -this.e.z) + tourne * this.c, o, h); if (face) S.approcher(this.pt(...face.ou), face.vers ? this.pt(...face.vers) : this.r.cam.position, face.r ?? 0, face.m ?? 0);
   }
+  /** Où est vraiment son masque, dans le repère de la scène. */
+  protected teteT(): P3 { const h = this.T.habit.os('head').getWorldPosition(V()).sub(this.P); return [h.dot(this.e), h.dot(this.u) * this.c, h.y + 0.06]; }
+  protected vers(a: P3, b: P3, k: number): P3 { return [mel(a[0], b[0], k), mel(a[1], b[1], k), mel(a[2], b[2], k)]; }
   /** Une main va exactement là. `c` : à qui ; `i` : 0 droite, 1 gauche ; `l` : jusqu'à la pointe de la lame. */
   protected main(c: 'B' | 'T', i: 0 | 1, ou: P3 | THREE.Vector3, k: number, lame = false, coude: P3 = [-0.2, 0.7, -0.7]) {
     if (k <= 0) return; const H = c === 'B' ? this.habit : this.T.habit, p = c === 'B' ? this.B : this.T.s, n = (i ? H.gauche : H.droite).slice(-1), w = (o: string) => H.os(`${o}_${n}`).getWorldPosition(V()); H.suivre(p); const S = w('upperarm01'), E = w('lowerarm01'), W = w('wrist'), s = (c === 'B' ? 1 : -1) * (i ? -1 : 1), h = this.e.clone().multiplyScalar(coude[0] * (c === 'B' ? 1 : -1)).addScaledVector(this.u, coude[1] * s); h.y = coude[2];

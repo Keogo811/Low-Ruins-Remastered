@@ -47,7 +47,7 @@ def faire():
     N_=normales(V,F); r2=np.random.default_rng(5)
     # des poils, raides, partout ; et parmi eux, des dents
     tri=V[F]; ar=np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1); ce=tri.mean(1); g_=np.linalg.norm((ce-c)*A(1,0,1),axis=1); gueule=np.linalg.norm(ce-m,axis=1)<.27; vis=np.min([np.linalg.norm(ce-o,axis=1) for o in OV],axis=0)<.13; main_=(g_>.95)&(ce[:,1]<.20); poids=ar*(np.where(g_>.42,1.7,1.0))*~gueule*~vis*~main_*(.25+1.5*bruit(ce+9,5))
-    n=13000; k=r2.choice(len(F),n,p=poids/poids.sum()); w=r2.random((n,2)); w=np.where(w.sum(1,keepdims=True)>1,1-w,w); p=tri[k,0]+(tri[k,1]-tri[k,0])*w[:,:1]+(tri[k,2]-tri[k,0])*w[:,1:]; nn=N_[F[k]].mean(1); nn/=np.linalg.norm(nn,axis=1)[:,None]; dehors=(p-c)*A(1,-.2,1); dehors/=np.linalg.norm(dehors,axis=1)[:,None]
+    n=12000; k=r2.choice(len(F),n,p=poids/poids.sum()); w=r2.random((n,2)); w=np.where(w.sum(1,keepdims=True)>1,1-w,w); p=tri[k,0]+(tri[k,1]-tri[k,0])*w[:,:1]+(tri[k,2]-tri[k,0])*w[:,1:]; nn=N_[F[k]].mean(1); nn/=np.linalg.norm(nn,axis=1)[:,None]; dehors=(p-c)*A(1,-.2,1); dehors/=np.linalg.norm(dehors,axis=1)[:,None]
     bras_=g_[k]>.42; d_=nn+dehors*np.where(bras_,.9,.35)[:,None]+r2.normal(size=(n,3))*.22; d_/=np.linalg.norm(d_,axis=1)[:,None]; L_=np.where(bras_,.03+.085*r2.random(n)**1.5,.03+.10*r2.random(n)**1.8); co=np.cross(d_,r2.normal(size=(n,3))); co/=np.linalg.norm(co,axis=1)[:,None]; co2=np.cross(d_,co); ra=(.0010+.0011*r2.random(n))[:,None]; b_=p-nn*.004; mi_=p+d_*(L_*.55)[:,None]; bo=p+d_*L_[:,None]+A(0,-1,0)*(L_*.22)[:,None]
     Vh=np.stack([b_+co*ra,b_-co*ra*.5+co2*ra*.86,b_-co*ra*.5-co2*ra*.86,mi_+co*ra*.7,mi_-co*ra*.35+co2*ra*.6,mi_-co*ra*.35-co2*ra*.6,bo],1).reshape(-1,3); Fh=(np.arange(n)[:,None,None]*7+np.array([(0,1,3),(1,4,3),(1,2,4),(2,5,4),(2,0,5),(0,3,5),(3,4,6),(4,5,6),(5,3,6)])[None]).reshape(-1,3).astype(np.int32); Ch=np.repeat((.35+1.1*r2.random(n))[:,None]*A(.018,.011,.008)[None],7,0); P.append((Vh,Fh,np.c_[Ch,np.full(len(Ch),.75)]))
     # les dents : elles percent le long des bras, et par plaques sur le ventre
@@ -67,9 +67,24 @@ def faire():
         p0=V[ix[j[0]]]; n0=N_[ix[j[0]]]
         if np.linalg.norm(p0-m)<.27 or min(np.linalg.norm(p0-o_) for o_ in OV)<.12: continue
         x=n0+e*.4+r2.normal(size=3)*.25; x/=np.linalg.norm(x); v_,f_=tube([p0-n0*.008,p0+x*L*.45,p0+x*L*.85+A(0,-.1,0)*L,p0+x*L*1.05+A(0,-.22,0)*L],[R_,R_*.92,R_*.5,R_*.08],6,.75); k_=.45+.6*r2.random(); cc=np.zeros((len(v_),4)); cc[:,:3]=A(.40,.30,.16)*k_; cc[:6,:3]=A(.12,.02,.015); cc[:,3]=.6; P.append((v_,f_,cc))
-    # des yeux, trop petits, trop nombreux
-    for q_ in range(11):
-        w=.55+q_*.205; R_=.285+.035*(q_%3); p0=T.vers(c,m+A(np.cos(w)*R_,np.sin(w)*R_,.03)-c,.004,.5); s_=trimesh.creation.icosphere(2,.013+.013*r2.random()); v_=np.array(s_.vertices)+p0; f_=np.array(s_.faces,np.int32); P.append((v_,f_,np.array([.004,.003,.004,1.])))
+    # des yeux partout : noirs d'araignée autour de la gueule, et des yeux humains qui ont poussé ailleurs
+    def oeil(p,n,ra,humain):
+        n=n/np.linalg.norm(n); c0=p-n*ra*.25; s_=trimesh.creation.icosphere(3 if ra>.024 else 2,ra); v_=np.array(s_.vertices); d_=v_@n/ra; f_=np.array(s_.faces,np.int32); C_=np.zeros((len(v_),4)); C_[:,3]=1.
+        if humain:
+            t_=np.cross(n,r2.normal(size=3)); t_/=np.linalg.norm(t_); g_=n+t_*.35*r2.random(); g_/=np.linalg.norm(g_); d_=v_@g_/ra; ve=bruit(v_/ra*1.0+r2.random()*50,5.); C_[:,:3]=A(.55,.47,.36)*(.7+.4*ve)[:,None]; ro=liss(.35,-.3,d_)*.8; C_[:,:3]=C_[:,:3]*(1-ro[:,None])+A(.30,.03,.02)*ro[:,None]; ir=d_>.80; C_[ir,:3]=[(.10,.085,.03),(.05,.07,.085),(.07,.035,.015)][int(r2.random()*3)]; C_[d_>.93,:3]=0
+        else: C_[:,:3]=A(.004,.003,.004)
+        P.append((v_+c0,f_,C_)); u=np.cross(n,(.2,1,.1)); u/=np.linalg.norm(u); w_=np.cross(n,u); v_,f_=tube([c0+n*ra*.42+(u*np.cos(a)+w_*np.sin(a)*(.72 if humain else 1))*ra*1.02 for a in np.linspace(0,6.283,15)],ra*.24,5); P.append((v_,f_,np.array([.13,.028,.022,.95])))
+    pris=[]
+    for x,y,ra in ((-.10,.40,.062),(.12,.42,.058),(-.27,.30,.046),(.30,.33,.048),(.01,.60,.040),(-.17,.62,.034),(.22,.64,.036),(-.40,.16,.036),(.44,.19,.034),(-.33,.52,.026),(.40,.55,.026),(.02,.34,.022),(-.47,-.02,.030),(.52,.02,.028),(-.05,.76,.024),(.12,.78,.020)): # au-dessus de la gueule, comme une araignée
+        e=A(x,y+.12,.62); e/=np.linalg.norm(e); p0=T.vers(c,e,.004,.5); oeil(p0,p0-c,ra,False); pris.append((p0,ra))
+    for q_ in range(1500): # sur le ventre, l'abdomen, les bras : par grappes
+        gp=q_%19; rg=np.random.default_rng(300+gp); e=rg.normal(size=3); e[1]=abs(e[1]) if gp%3 else e[1]; e/=np.linalg.norm(e); e=e+r2.normal(size=3)*(.10+.12*rg.random()); e/=np.linalg.norm(e); o=ab if gp%4 else c; p0=T.vers(o,e,.003,.62); ra=.014+.034*r2.random()**1.8
+        if np.linalg.norm(p0-m)<.34 or min(np.linalg.norm(p0-o_) for o_ in OV)<.15 or any(np.linalg.norm(p0-p_)<ra+r_+.006 for p_,r_ in pris): continue
+        pris.append((p0,ra)); oeil(p0,p0-o,ra,r2.random()<.55)
+        if len(pris)>130: break
+    for a,S,E,W in pieds: # et un dans chaque coude
+        p0=T.vers(E,(np.sin(a)*.6,.8,np.cos(a)*.6),.004,.2); oeil(p0,p0-E+A(np.sin(a),.3,np.cos(a))*.05,.036,True)
+        for t_ in (.25,.42,.60): d_=(E-S); o_=S+d_*(.35+.6*t_); p0=T.vers(o_,(r2.normal()*.5+np.cos(a)*(1 if t_>.3 else -1),.7,-np.sin(a)*(1 if t_>.3 else -1)),.002,.12); oeil(p0,p0-o_,.014+.012*r2.random(),r2.random()<.6)
     # les dents de la gueule, une à une, sur trois rangs
     D=Terre(m-A(.26,.26,.26),m+A(.26,.27,.14),.0032)
     for q,(R_,z,nb,l) in enumerate(((.205,.075,40,.074),(.182,.030,36,.070),(.158,-.02,32,.060),(.134,-.07,26,.052),(.108,-.12,20,.044))):
@@ -86,4 +101,4 @@ def faire():
     W=leve[3]; h_=W+A(-.02,.17,.10); v_,f_=tube([h_+A(-.17,-.12,.10),h_,h_+A(.06,.045,-.035)],[.0008,.0055,.0045],7); P.append((v_,f_,np.array([.42,.40,.37,.85]))); ch=[h_+A(.06,.045,-.035)]+[h_+A(.06+.10*np.sin(t*2.2),.045-1.05*t**1.4,-.035+.55*t+.06*np.sin(t*6)) for t in np.linspace(.08,1,26)]; v_,f_=tube(ch,.0026,4); P.append((v_,f_,np.array([.05,.006,.006,.6])))
     return joindre(*P)
 if __name__=='__main__':
-    V,F,C=faire(); V[:,1]-=V[:,1].min(); ecrire('couseuse.bin',V,F,C); np.savez('/tmp/couseuse.npz',V=V,F=F,C=C); voir(V,F,C,[(.25,1.05,4.0,40),(.12,1.1,1.75,34),(1.25,1.1,2.1,36),(2.9,1.05,4.0,40)],'couseuse.jpg',600,600)
+    V,F,C=faire(); V[:,1]-=V[:,1].min(); ecrire('couseuse.bin',V,F,C); np.savez('/tmp/couseuse.npz',V=V,F=F,C=C); voir(V,F,C,[(.25,1.05,4.0,40),(.05,1.05,1.9,34),(2.4,1.25,1.9,36),(2.9,1.05,4.0,40)],'couseuse.jpg',600,600)

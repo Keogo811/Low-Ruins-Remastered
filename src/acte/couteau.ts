@@ -1,4 +1,4 @@
-// La lame de tranchée de Brother : garde en poing de fer, lame à deux tranchants. Le Clone a la même.
+// La lame de tranchée de Brother : garde en poing de fer, lame à deux tranchants. Stone a la même.
 import * as THREE from 'three';
 import { surface } from './matieres';
 

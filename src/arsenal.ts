@@ -25,7 +25,7 @@ export interface Fiche {
   nom: string; creer: () => Modele; chargeur: number; mode: 'semi' | 'auto' | 'coup' | 'flammes';
   /** Secondes entre deux tirs. */ cadence: number; degats: number; plombs: number; dispersion: number; portee: number; traverse?: boolean;
   recul: { z: number; rx: number; rz: number; cam: number; secousse: number }; flamme: number; son: Tir;
-  hanche: P3; visee: P3; zoom: number; lunette?: boolean; poids: number; droite?: Cle; repos: Cle; appui: Cle; manche?: number;
+  hanche: P3; visee: P3; zoom: number; lunette?: boolean; poids: number; droite?: Cle; /** Les mains du nouveau corps sur la poignée : place, puis angle. */ tenue?: [number, number, number, number, number, number]; repos: Cle; appui: Cle; manche?: number;
   recharges: { quand?: 'vide' | 'reste' | 'peur'; parUnite?: boolean; p: Partition }[]; enraye: Partition[]; tauxEnraye: number; apres?: Partition; sortie: Partition; crosse?: number; etui?: boolean;
 }
 type P3 = [number, number, number];
@@ -300,7 +300,8 @@ const FICHE_C96: Fiche = {
 
 // ------------------------------------------------------------------ Armes longues
 /** Main gauche sous le garde-main, à la distance z. */
-const S = (k: number, z: number, y = 0.012, x = -0.012): Cle => [k, x, y, z, 1.42, 0.18, 0.35];
+/** La main gauche sous le garde-main, l'avant-bras qui vient de derrière. */ const TIENT: [number, number, number] = [0.45, -0.5, 1.25];
+const S = (k: number, z: number, y = 0.02, x = -0.022): Cle => [k, x, y, z, ...TIENT];
 const RS = S(0, -0.27), DR: Cle = [0, 0, 0, 0, 0, 0, 0], CROSSE: Cle = [0, 0.002, 0.028, 0.062, -0.62, 0, 0];
 const longue = (r: Cle, sons: [number, string][], p?: Partial<Partition>): Partition => ({ duree: 1.2, arme: [[0, 0.02, -0.4, 0.1, -0.9, 0.5, 0.2], [0.45, 0, 0.02, 0, 0.12, 0.1, -0.1], [1, 0, 0, 0]], gauche: [r, fin(r, 1)], sons: [[0, 'tissu'], ...sons], ...p });
 
@@ -358,7 +359,7 @@ const flammeBonbonne: Partition = { duree: 3.6, effet: 0.86, arme: [[0, 0, 0, 0]
 export const ARSENAL: Record<NomArme, Fiche> = {
   c96: FICHE_C96,
   stg44: { nom: 'StG 44', creer: stg44, chargeur: 30, mode: 'auto', cadence: 0.115, degats: 1, plombs: 1, dispersion: 0.014, portee: 170, recul: { z: 1.7, rx: 2.6, rz: 1.8, cam: 0.2, secousse: 0.1 }, flamme: 1, son: { choc: 2, crack: 1.4, corps: 1.35, hf: 6200, basse: 1, f0: 104, tau: 0.038, queue: 1.05, traine: 2.6, sature: 2.1, mec: [[0.04, 1500, 0.55], [0.082, 1150, 0.6]] },
-    hanche: [0.115, -0.185, -0.3], visee: [0, -0.1335, -0.2], zoom: 24, poids: 0.93, repos: RS, appui: RS, recharges: [{ quand: 'vide', p: stgPropre }, { quand: 'reste', p: stgVif }, { quand: 'peur', p: stgVif }], enraye: [{ ...stgPropre, duree: 1.3, effet: 0.8, gauche: [RS, [0.3, -0.05, 0.075, -0.005, 0.9, -0.3, -1], [0.5, -0.05, 0.075, 0.07, 0.9, -0.3, -1], [0.62, -0.07, 0.07, 0.03, 0.9, -0.2, -0.6], S(1, -0.27)], pieces: { culasse: [[0, 0, 0, 0.03], [0.3, 0, 0, 0.03], [0.5, 0, 0, 0.075], [0.57, 0, 0, 0.075], [0.6, 0, 0, 0]] }, sons: [[0.35, 'tire'], [0.57, 'lache']], coups: [[0.5, 1], [0.6, 1.2]], ejecte: [0.5] }], tauxEnraye: 0.2, sortie: longue(RS, [[0.4, 'chargeurIn']]) },
+    tenue: [0, -0.008, 0.034, -0.16, 0, 0], hanche: [0.12, -0.172, -0.31], visee: [0, -0.1335, -0.2], zoom: 24, poids: 0.93, repos: RS, appui: RS, recharges: [{ quand: 'vide', p: stgPropre }, { quand: 'reste', p: stgVif }, { quand: 'peur', p: stgVif }], enraye: [{ ...stgPropre, duree: 1.3, effet: 0.8, gauche: [RS, [0.3, -0.05, 0.075, -0.005, 0.9, -0.3, -1], [0.5, -0.05, 0.075, 0.07, 0.9, -0.3, -1], [0.62, -0.07, 0.07, 0.03, 0.9, -0.2, -0.6], S(1, -0.27)], pieces: { culasse: [[0, 0, 0, 0.03], [0.3, 0, 0, 0.03], [0.5, 0, 0, 0.075], [0.57, 0, 0, 0.075], [0.6, 0, 0, 0]] }, sons: [[0.35, 'tire'], [0.57, 'lache']], coups: [[0.5, 1], [0.6, 1.2]], ejecte: [0.5] }], tauxEnraye: 0.2, sortie: longue(RS, [[0.4, 'chargeurIn']]) },
   pompe: { nom: 'Winchester 1897', creer: pompe, chargeur: 6, mode: 'coup', cadence: 0.7, degats: 0.5, plombs: 9, dispersion: 0.075, portee: 45, recul: { z: 6.4, rx: 24, rz: 11, cam: 1.9, secousse: 0.7 }, flamme: 1.8, son: { choc: 3.6, crack: 1, corps: 1.8, hf: 4300, basse: 1.6, f0: 82, tau: 0.062, queue: 1.35, traine: 3.2, sature: 2.6, mec: [] }, etui: true,
     hanche: [0.12, -0.175, -0.26], visee: [0, -0.1, -0.2], zoom: 16, poids: 0.95, droite: CROSSE, repos: S(0, P0), appui: S(0, P0), recharges: [{ quand: 'vide', p: pompeDirecte }, { quand: 'reste', parUnite: true, p: pompeUne }], enraye: [pompeApres], tauxEnraye: 0, apres: pompeApres, sortie: longue(S(0, P0), [[0.45, 'pompe1'], [0.62, 'pompe2']], { duree: 1.3, gauche: [S(0, P0), S(0.45, P0), S(0.57, P0 + 0.09), S(0.62, P0 + 0.09), S(0.74, P0), S(1, P0)], pieces: { pompe: [[0, 0, 0, 0], [0.45, 0, 0, 0], [0.57, 0, 0, 0.09], [0.62, 0, 0, 0.09], [0.74, 0, 0, 0]], culasse: [[0, 0, 0, 0], [0.45, 0, 0, 0], [0.57, 0, 0, 0.07], [0.62, 0, 0, 0.07], [0.74, 0, 0, 0]] }, coups: [[0.57, 1], [0.74, 1.4]] }) },
   mosin: { nom: 'Mosin-Nagant 91/30', creer: mosin, chargeur: 5, mode: 'coup', cadence: 1.2, degats: 6, plombs: 1, dispersion: 0.012, portee: 260, traverse: true, recul: { z: 6, rx: 20, rz: 9, cam: 2.1, secousse: 0.75 }, flamme: 1.7, son: { choc: 2.6, crack: 2.2, corps: 1.5, hf: 8800, basse: 1.35, f0: 92, tau: 0.045, queue: 1.7, traine: 3.8, sature: 2.5, mec: [] },

@@ -16,11 +16,11 @@ To play, download [`dist/jeu.html`](dist/jeu.html) (about 37 MB) and double-clic
 
 - **Arc I: The Sand.** A trench, a plain full of stone soldiers, a farmhouse that is too quiet, a church, a crypt, a storm.
 - **Remastered Demo.** A few minutes in a street in the rain, a building, and a market under white sheets.
-- **Monster gallery.** Four monsters of the original game, sculpted again. They do nothing yet: turn around them and judge.
+- **Monster gallery.** Eight monsters of the original game, sculpted again. They barely move yet: turn around them and judge.
 
 ## What hunts you
 
-**The Clone.** Your uniform, in stone. Bullets slow him down, nothing kills him. Sometimes he is only a statue with his eyes off. He comes through windows, walls and roofs, and what you saw at the end of the street may not have been there. Slip under an empty sheet, by a candle, and stop breathing.
+**Stone.** Your uniform, in stone. Bullets slow him down, nothing kills him. Sometimes he is only a statue with his eyes off. He comes through windows, walls and roofs, and what you saw at the end of the street may not have been there. He never grabs you, or searches your hiding place, the same way twice in a row. Slip under an empty sheet, by a candle, and stop breathing.
 
 **The Shadow.** A calm marble face over a mouth that is not. Three of its blows kill you. Your knife needs three struggles: the throat, the mask, the end.
 

@@ -166,6 +166,25 @@ for v in (.62, .56): met('respire13', pose((0, env(gorge(bande(souffle_(1.5), 18
 for i in range(2): met('bande', pose((0, tissu(.42, .7)), (.1, bande(c('3-94344-A', .42 + .8 * i, .3, v=.7, g=.3), 600, 5000)), crete=.6))
 met('serre', pose((0, tissu(.3, .8)), (.16, claque_(.7, .5)), (.05, haut(gorge(c('4-107120-A', .1, .4, v=1.2), sec=.2), 500) * .3), crete=.7))
 
+# ---------------------------------------------------------------- Stone : on ne doit jamais reconnaître son cri. Six gorges, aucune n'est la même
+MASQUE_ = ((390, 6, 1), (870, 8, .9), (1650, 9, .5))
+def module(x, f, k): t = np.arange(len(x)) / SR; return x * (1 - k + k * np.sin(2 * np.pi * f * t + 2 * np.sin(2 * np.pi * 3.1 * t)))
+b_ = c('1-202111-A', .2, 2.0, v=.8); met('rage', dans(pose((0, env(sature(gorge(module(b_, 43, .5), MASQUE_, .3), 5), (0, 0), (.05, 1), (1.6, .9), (2.4, 0))), (0, voix(70, 52, 1.6)[:int(1.5 * SR)] * .6), (0, grave(80, 30, 1.2, .7)), sat=2), COULOIR, .22, .5))
+b_ = c('3-233151-A', .1, 1.0, v=.36); met('rage', dans(pose((0, env(sature(gorge(b_, ((520, 5, 1), (1240, 7, .7), (2050, 9, .5)), .25), 4), (0, 0), (.02, 1), (1.7, .7), (2.6, 0))), (.02, c('5-261464-A', .2, 1.2, v=.6, g=.5)), sat=1.9), COULOIR, .24, .5))
+b_ = c('1-116765-A', .8, 1.5, v=.42); met('rage', dans(pose((0, env(sature(gorge(module(b_, 27, .6), ((300, 5, 1), (760, 6, .8), (1900, 9, .4)), .2), 4.5), (0, .1), (.35, 1), (2.2, .8), (3.2, 0))), (.3, voix(58, 88, 1.5) * .5), sat=2), COULOIR, .2, .5)) # un moteur dans la poitrine
+b_ = c('5-133989-A', .3, 1.6, v=.45); met('rage', dans(pose((0, env(sature(gorge(b_, ((610, 9, 1), (1330, 11, .8), (2900, 12, .4)), .12), 6), (0, 0), (.6, .5), (.9, 1), (2.2, .6), (3.2, 0))), (.55, voix(64, 96, 1.2) * .4), (.55, grave(110, 36, 1.0, .8)), sat=2), NEF, .2, .5)) # l'alerte, au fond du masque
+b_ = np.concatenate([c('5-194899-A', .3, 1.3, v=.7), np.zeros(int(.1 * SR)), c('3-233151-A', .3, .4, v=.5)]); met('rage', dans(pose((0, sature(gorge(module(b_, 61, .4), MASQUE_, .2), 5)), (.0, bas(c('4-133047-A', 1.2, .9, v=.4), 900) * .5), sat=2), COULOIR, .22, .5))
+# ce qui sort du mur, avec lui : l'orchestre tombe dans l'escalier, jamais du même côté
+def archets(F, d, a=.01): t = np.arange(int(d * SR)) / SR; x = sum(np.sign(np.sin(2 * np.pi * f * t * (1 + .006 * np.sin(2 * np.pi * u(4, 9) * t + u(0, 6))) + u(0, 6))) * u(.5, 1) for f in F); return env(bas(haut(x, 200), 5200) / len(F), (0, 0), (a, 1), (d * .5, .5), (d, 0))
+met('surgit', dans(pose((0, archets([466, 494, 523, 554, 740, 784], 1.1) * 1.1), (0, grave(120, 28, 1.6, 1.3)), (0, claque_(.8, 1)), sat=2.2), NEF, .3, .6))
+met('surgit', dans(pose((0, bas(sature(c('3-87936-A', 0, 1.6, v=.42), 3), 2600)), (0, archets([98, 104, 147, 155], 1.6) * 1.2), (0, grave(90, 24, 1.8, 1.4)), sat=2.4), NEF, .3, .6)) # une cloche fêlée
+met('surgit', dans(pose((0, env(archets(np.geomspace(300, 1500, 9), .9, .6), (0, 0), (.6, 1), (.9, 1))), (.62, claque_(.5, 1.2)), (.62, grave(150, 22, 2.0, 1.5)), (.63, sature(c('5-263491-A', .2, .8, v=.5), 2.5)), sat=2.2), NEF, .28, .6)[int(.42 * SR):])
+met('surgit', dans(pose((0, haut(tinte([(1870, 5, 1), (1983, 5, 1), (2790, 7, .8), (4210, 9, .6)], 1.4, 1), 900)), (0, sature(c('2-59321-A', .2, .7, v=.5), 3) * .8), (0, grave(200, 30, .9, 1.4)), sat=2.4), COULOIR, .3, .5))
+met('surgit', dans(pose((0, env(bas(souffle_(2.2), 700) * 4, (0, 0), (.02, 1), (.5, .25), (2.2, 0))), (0, grave(60, 20, 2.2, 1.8)), (.05, bas(sature(c('1-48298-A', .1, 1.2, v=.3), 2), 900)), sat=2.6), NEF, .25, .6)) # presque rien : un poids
+# il tape la pierre à côté de toi ; il renifle ; il gratte le drap d'un doigt
+for v in (.7, .6): met('renifle', pose((0, env(bande(souffle_(.28), 500, 3800), (0, 0), (.2, 1), (.28, 0))), (.4, env(bande(souffle_(.3), 420, 3200), (0, 0), (.22, 1), (.3, 0))), (.95, env(gorge(bande(souffle_(1.1), 160, 1600), ((460 * v / .6, 4, 1), (1100, 5, .5)), .2), (0, 0), (.15, 1), (1.1, 0))), crete=.8))
+n_ = souffle_(2.2); w_ = np.interp(np.arange(len(n_)) / SR, np.linspace(0, 2.2, 60), u(.2, 1, 60)); met('gratte', pose((0, env(bande(n_ * w_, 1100, 6800), (0, 0), (.3, 1), (1.9, .8), (2.2, 0))), (.0, tissu(2.0, .35)), crete=.75))
+
 # ---------------------------------------------------------------- une seule piste
 o, T, p = [], {}, 0
 for n, l in G.items():

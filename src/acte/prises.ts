@@ -6,7 +6,7 @@ import { doux, instants, lisse, mel, Scene, V, type Cles, type ClesOs, type Os, 
 import type { Serein } from './serein';
 
 export class Prises extends Scene {
-  // ================================================================ LE CLONE
+  // ================================================================ STONE
   /** Il te prend à la gorge. */
   saisieT(blesser: () => void) {
     const { r, T } = this; this.poser(T.p); T.yeux(5); const R = this.recul(), d = Math.min(1.35, Math.max(1, this.d0)); T.tenir(false);
