@@ -1,3 +1,4 @@
+import json
 """La Couseuse : elle a cousu ensemble ce qu'elle a trouvé. Trop de bras, trop de dents."""
 from tete import *
 from voir import voir
@@ -99,6 +100,10 @@ def faire():
         for j in range(0,40,2): p=tr[j]; g_=p-(o+n*0); g_=g_-n*(g_@n); g_/=np.linalg.norm(g_)+1e-9; v_,f_=tube([p-g_*.03+n*.004,p-g_*.008+n*.013,p+g_*.012+n*.011,p+g_*.032-n*.002],.0036,5); P.append((v_,f_,np.array([.010,.008,.007,.4])))
     # l'aiguille, et son fil
     W=leve[3]; h_=W+A(-.02,.17,.10); v_,f_=tube([h_+A(-.17,-.12,.10),h_,h_+A(.06,.045,-.035)],[.0008,.0055,.0045],7); P.append((v_,f_,np.array([.42,.40,.37,.85]))); ch=[h_+A(.06,.045,-.035)]+[h_+A(.06+.10*np.sin(t*2.2),.045-1.05*t**1.4,-.035+.55*t+.06*np.sin(t*6)) for t in np.linspace(.08,1,26)]; v_,f_=tube(ch,.0026,4); P.append((v_,f_,np.array([.05,.006,.006,.6])))
-    return joindre(*P)
+    return (*joindre(*P),c,ab,pieds+[leve,tend])
 if __name__=='__main__':
-    V,F,C=faire(); V[:,1]-=V[:,1].min(); ecrire('couseuse.bin',V,F,C); np.savez('/tmp/couseuse.npz',V=V,F=F,C=C); voir(V,F,C,[(.25,1.05,4.0,40),(.05,1.05,1.9,34),(2.4,1.25,1.9,36),(2.9,1.05,4.0,40)],'couseuse.jpg',600,600)
+    V,F,C,c,ab,L=faire(); m=V[:,1].min(); V[:,1]-=m; d=A(0,m,0); c=c-d; ab=ab-d
+    # quel os tient quoi : 0 le corps ; puis, pour chaque bras, le haut et le bas
+    D=[np.minimum(np.linalg.norm(V-c,axis=1)-.37,np.linalg.norm(V-ab,axis=1)-.44)]; seg=lambda a,b:(lambda t:np.linalg.norm(V-a-t[:,None]*(b-a),axis=1))(np.clip((V-a)@(b-a)/((b-a)@(b-a)),0,1))
+    for a_,S,E,W in L: S,E,W=S-d,E-d,W-d; D+=[seg(S,E)-.045,seg(E,W+(W-E)*.35)-.045]
+    os_=np.argmin(np.array(D),0); ecrire('couseuse.bin',V,F,C,os_); J=[[[round(float(x),3) for x in q-d] for q in (S,E,W)] for a_,S,E,W in L]; print('CORPS',c.round(3).tolist(),'OS',json.dumps(J))

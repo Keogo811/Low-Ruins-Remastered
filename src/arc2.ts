@@ -4,71 +4,74 @@ import type { Arc1 } from './arc1';
 import { Appat } from './acte/appat';
 import { DEBOUT, jouerPoses } from './acte/allures';
 import type { Lampe } from './acte/decor';
-import { axe, avance, cageMine, DROITE, FAILLES2, GAUCHE, lieu, lieuDe, lireProfil, RIVE, solActe, ZA, type Profil } from './acte/plan';
-import type { Prises2 } from './acte/prises2';
+import { axe, avance, cageMine, DROITE, FAILLES2, GAUCHE, lieu, lieuDe, lireProfil, MINE, RIVE, solActe, SUITE, ZA, type Profil } from './acte/plan';
+import type { Prises3 } from './acte/prises3';
 import { Soeur, type Geste } from './acte/soeur';
 import { Veilleur } from './acte/veilleur';
 import { Vitrier } from './acte/vitrier';
+import { CHEMIN_FOND, Fond } from './arc2b';
+import { Reactions } from './acte/reactions';
 import type { Plan } from './cine';
 import type { Airs } from './musique';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lisse = THREE.MathUtils.smoothstep, doux = (k: number) => THREE.MathUtils.smootherstep(k, 0, 1), mel = THREE.MathUtils.lerp;
 /** Une étape de son chemin : [mètre, écart à l'axe, allure ?, geste à l'arrivée ?, vers quoi ?]. */
-type Etape = [number, number, number?, Geste?, [number, number, number]?];
+export type Etape = [number, number, number?, Geste?, [number, number, number]?];
 const CHEMIN: Record<string, Etape[]> = {
   gare: [[713.6, 1.0], [716.4, 2.5, 1.3, 'montre', [717.2, 4.4, 1.6]], [721.6, 0.8], [727, 0.4]],
   galerie: [[731, 0.3, 1.0], [734, 0.32, 0.9], [737, 0.32, 0.9], [740, 0.32, 0.9], [743, 0.32, 0.9], [746, 0.32, 0.9], [749.8, 0.62, 1.1], [753.6, 0]],
   pendus: [[758.6, 0.4, 1.1, 'chut'], [762.6, 0.7, 0.95], [766.6, -0.2, 0.95], [770, 0.4, 0.95], [775.4, 0.9, 1.2], [778.6, 0.3], [784.4, 0]],
   boyau: [[787.6, 0], [791.4, 0], [795, 0, 1.1, 'rien'], [799, 0], [803, 0], [807.6, 0]],
-  veine: [[836, 0], [839, 0], [842.4, 0], [846, 0], [849.8, 0.3], [853, 0]],
-  cristaux: [[857.4, 0.9, 1.2], [860.6, 2.2, 1.1, 'montre', [860.8, 1.8, 1.4]], [865, 0], [869, -0.8], [873.4, -0.6], [878, 0.9], [882.4, 1.2, 1.1, 'timide'], [887, 1.4], [892, -0.6], [897, 0.8], [902, -0.7], [907, 0], [911.6, 0]],
-  caverne: [[916.4, 0], [921.6, -0.6, 1.4], [928.4, 0, 1.6, 'rien', [950, 0, 6]], [932.6, 0.4, 1.1], [936.6, 1.2, 1.0]],
-  course: [[946, 1.4, 4.6], [953, -0.4, 4.7], [961, 0.4, 4.7], [969, 0, 4.7], [977, 0, 4.7], [984, 0, 4.4], [990.4, 0, 4.0]],
-  fuite: [[1048, 0, 4.4], [1052, 0, 4.9], [1056.6, 0, 4.9], [1062.6, 0, 5.4], [1066, 0, 4.9], [1069, 0, 4.9], [1074.8, 0, 5.4], [1080, 0, 4.9], [1086, 0, 4.9], [1091, 0, 4.9], [1097, 0, 4.4], [1101.4, 0.6, 3.2]],
-  plage: [[1106, -0.8, 2.4], [1112, 1.8, 2.2], [1117, 0.2, 1.8, 'tourne'], [1123, -1.8, 1.9], [1128.4, -1.9, 1.4, 'accroupie', [1129, -2.6, 0]]],
+  veine: [[836, 0], [839, 0], [842.4, 0], [846, 0], [849.8, 0.3], [853, 0], [857, 0]], ...CHEMIN_FOND,
+  cristaux: [[939.4, 0.9, 1.2], [942.6, 2.2, 1.1, 'montre', [942.8, 1.8, 1.4]], [947, 0], [951, -0.8], [955.4, -0.6], [960, 0.9], [964.4, 1.2, 1.1, 'timide'], [969, 1.4], [974, -0.6], [979, 0.8], [984, -0.7], [989, 0], [993.6, 0]],
+  caverne: [[1272.4, 0], [1277.6, -0.6, 1.4], [1284.4, 0, 1.6, 'rien', [1306, 0, 6]], [1288.6, 0.4, 1.1], [1292.6, 1.2, 1.0]],
+  course: [[1302, 1.4, 4.6], [1309, -0.4, 4.7], [1317, 0.4, 4.7], [1325, 0, 4.7], [1333, 0, 4.7], [1340, 0, 4.4], [1346.4, 0, 4.0]],
+  fuite: [[1404, 0, 4.4], [1408, 0, 4.9], [1412.6, 0, 4.9], [1418.6, 0, 5.4], [1422, 0, 4.9], [1425, 0, 4.9], [1430.8, 0, 5.4], [1436, 0, 4.9], [1442, 0, 4.9], [1447, 0, 4.9], [1453, 0, 4.4], [1457.4, 0.6, 3.2]],
+  plage: [[1462, -0.8, 2.4], [1468, 1.8, 2.2], [1473, 0.2, 1.8, 'tourne'], [1479, -1.8, 1.9], [1484.4, -1.9, 1.4, 'accroupie', [1485, -2.6, 0]]],
 };
 /** Où elle regarde quand elle joue. */ const MARELLE = [813.0, 813.5, 814.0, 814.55, 815.05, 815.6, 816.2];
 
 export class Arc2 {
-  readonly vitriers = [new Vitrier(), new Vitrier()]; readonly veilleur = new Veilleur(); readonly appat = new Appat(); readonly leurre: Soeur; readonly feu: Lampe; readonly feu2: Lampe; readonly cageL: Lampe; readonly E: Soeur;
-  /** Son chemin en cours. */ private suite: Etape[] = []; private i = 0; /** Rien ne la guide : une scène la tient. */ private libre = true; private ennui = 0; private petit = 6; private peurE = 0; private parole = 0; private chute = 0; private t0 = -1; private jeu = -1; private cherche = -1; private trouve = false; private ange = -1; private sens: 1 | -1 = 1; private choix = 0; private loin = 0; private noirci = 0; private fil = 0; private plageT = 0; private main = V(); private echappe = 0; private cache0 = false;
-  constructor(readonly a: Arc1, readonly prises: Prises2) {
+  readonly vitriers = [new Vitrier(), new Vitrier()]; readonly veilleur = new Veilleur(); readonly appat = new Appat(); readonly leurre: Soeur; readonly feu: Lampe; readonly feu2: Lampe; readonly cageL: Lampe; readonly E: Soeur; readonly fond: Fond; readonly mots: Reactions;
+  /** Son chemin en cours. */ suite: Etape[] = []; i = 0; /** Rien ne la guide : une scène la tient. */ libre = true; ennui = 0; petit = 6; peurE = 0; parole = 0; chute = 0; t0 = -1; jeu = -1; cherche = -1; trouve = false; ange = -1; sens: 1 | -1 = 1; choix = 0; loin = 0; noirci = 0; fil = 0; plageT = 0; main = V(); echappe = 0; cache0 = false;
+  constructor(readonly a: Arc1, readonly prises: Prises3) {
     const { d } = a, g = d.groupe; this.E = a.elle; this.leurre = new Soeur(d.flammeSeule()); g.add(this.leurre.groupe, this.appat.groupe, this.veilleur.groupe, ...this.vitriers.map((v) => v.groupe)); this.appat.groupe.visible = false; this.veilleur.groupe.visible = false; this.veilleur.groupe.scale.setScalar(6.4); this.feu = d.lampe(0, -99, 0, '#ff9f55', 13, 10, 1, false); this.feu2 = d.lampe(0, -99, 0, '#ff9f55', 13, 10, 1, false); this.cageL = d.lampe(0, -99, 0, '#ffbf80', 3.4, 7, 2, false); this.feu.mobile = this.feu2.mobile = this.cageL.mobile = true;
-    for (const E of [this.E, this.leurre]) E.surPas = (p) => { if (a.r.jouable()) a.son(p, 13, 'pas_' + (avance(p.z) > 1097 ? 'terre' : 'dalle'), 0.16, 1.5); };
+    for (const E of [this.E, this.leurre]) E.surPas = (p) => { if (a.r.jouable()) a.son(p, 13, 'pas_' + (avance(p.z) > 1453 ? 'terre' : 'dalle'), 0.16, 1.5); };
     this.vitriers.forEach((M) => { M.ev = { tinte: (p, q) => a.son(p.clone().setY(p.y + 1), 15, 'tinte', M.connu ? 0.5 : 0.34 * Math.min(1, q / 3 + 0.4), 0.9 + Math.random() * 0.3), prend: () => this.prisV(M), touche: (p) => { a.r.son.impact(); a.son(p, 40, 'verre', 0.7, 1.2); a.gore.eclater(p, V(0, 1, 0), 26, '#9fb4c6', 0.03); a.jet(p, 26, '#c6d8ea', { taille: 0.02, vitesse: 4, eclat: 1.6, poids: 8 }); }, brise: (p) => { a.son(p, 60, 'vitre', 1.3); a.gore.eclater(M.p.clone().setY(M.p.y + 1.2), V(0, 1.4, 0), 120, '#9fb4c6', 0.05); a.jet(p, 90, '#c6d8ea', { taille: 0.025, vitesse: 5, eclat: 1.6, poids: 9 }); a.r.peur.choc(0.3); this.dire('« Il va se refaire. Viens. »', 3.4, 1.6); } }; });
+    this.fond = new Fond(this); this.mots = new Reactions((m, d) => this.dire(m, d, 0, true), (g) => { const E = this.E; if (this.libre || E.but || E.geste !== 'rien') return; E.faire(g); a.r.plusTard(2.8, () => { if (E.geste === g && !this.libre) E.faire('rien'); }); });
     // ce qu'on peut faire avec elle, et pour elle
     a.o(this.main, () => 'Lui tendre la main', () => this.E.la && a.fait('ii_attend') && !a.fait('ii_main'), () => this.tendre(), 2.4); a.o(d.repere.fleur, 'Cueillir la fleur pour elle', () => a.fait('ii_fleur0') && !a.fait('ii_fleur'), () => this.cueillir(), 2.6); a.o(d.repere.coquillage, 'Ramasser le coquillage pour elle', () => a.fait('ii_coq0') && !a.fait('ii_coq'), () => this.ramasser(), 2.4); a.o(d.repere.barque, 'Monter dans la barque', () => a.fait('ii_barque') && !a.fait('ii_fin'), () => this.partir(), 3.4);
   }
   get dedans() { return this.a.n > 690; }
   airs(): Airs { return {}; }
   /** Elle parle bas. On n'entend que le souffle ; le reste s'écrit. */
-  dire(m: string, d = 3.6, apres = 0) { const { a } = this, f = () => { if (!this.E.la) return; a.r.dire(m, d); a.son(this.E.tete(), 14, 'murmure', 0.75, 0.95 + Math.random() * 0.12); this.parole = d * 0.8; }; if (apres) a.r.plusTard(apres, f); else f(); }
-  private route(k: string, i = 0) { this.suite = CHEMIN[k]; this.i = i; this.libre = false; this.ennui = 0; this.avancerElle(); }
-  private point([n, x]: Etape, P?: Profil) { return lieu(n, (P ? lireProfil(P, n)[0] : axe(n)) + x); }
-  private avancerElle() { const q = this.suite[this.i]; if (!q) return; this.E.faire('rien'); this.E.face = null; this.E.aller(this.point(q), q[2] ?? 1.3); }
+  dire(m: string, d = 3.6, apres = 0, seule = false) { const { a } = this; if (!seule) this.mots?.taire(apres + d + 5); const f = () => { if (!this.E.la) return; a.r.dire(m, d); a.son(this.E.tete(), 14, 'murmure', 0.75, 0.95 + Math.random() * 0.12); this.parole = d * 0.8; }; if (apres) a.r.plusTard(apres, f); else f(); }
+  route(k: string, i = 0) { this.suite = CHEMIN[k]; this.i = i; this.libre = false; this.ennui = 0; this.avancerElle(); }
+  point([n, x]: Etape, P?: Profil) { return lieu(n, (P ? lireProfil(P, n)[0] : axe(n)) + x); }
+  avancerElle() { const q = this.suite[this.i]; if (!q) return; this.E.faire('rien'); this.E.face = null; this.E.aller(this.point(q), q[2] ?? 1.3); }
 
   // ---------------------------------------------------------------- début, reprises
   commencer(suite = false) {
     const { a } = this, S = a.sac; if (!suite) { a.sac = { ...S, balles: 10, poche: 12, stg: 14, pansements: 2, pile: 0.9, aLampe: true, arme: 'c96', miroir: true, pouvoir: true, cle: false, manivelle: false }; } else { S.pansements = Math.max(1, S.pansements); S.pile = Math.max(0.6, S.pile); S.poche = Math.max(8, S.poche); }
     a.faits = new Set(['ii', 'c96', 'stg', 'pare', 'elan1', 'vu13', 'lampe', 'pouvoir', 'bougie1', 'passe13']); a.pierre.vider(); a.armer(); a.garder('cage2'); a.reprendre(); const { r } = a; r.changer('cine'); r.cine.jouer([{ duree: 3.4, debut: () => { r.paupieres(0); a.son(V(0, 44, ZA - 700), 90, 'treuil', 0.8); }, image: (k) => { this.descendre(0.016); r.paupieres(lisse(k, 0.4, 1)); const c = r.cam; c.position.set(0, cageMine.y + 1.62, ZA - 700.4); c.rotation.set(-0.16, 0, 0, 'YXZ'); } }], () => { r.paupieres(1); r.changer('jeu'); r.titre('Arc II', 'Le puits', 5); r.couperLampe(); a.guide.but('La cage descend.'); });
   }
-  vider() { for (const v of this.vitriers) v.vider(); this.veilleur.groupe.visible = this.appat.groupe.visible = false; this.leurre.vider(); this.feu.on = this.feu2.on = false; this.a.elle.bas = 0; }
+  vider() { this.fond.vider(); this.menace = 0; for (const v of this.vitriers) v.vider(); this.veilleur.groupe.visible = this.appat.groupe.visible = false; this.leurre.vider(); this.feu.on = this.feu2.on = false; this.a.elle.bas = 0; }
   /** Remet tout en place pour un point de reprise. */
   reprendre(k: string) {
     const { a } = this, { d, r } = a, M = d.mine, E = this.E; this.vider(); r.panne(0); this.libre = true; this.t0 = this.jeu = this.cherche = this.ange = -1; this.trouve = false; this.choix = 0; this.chute = 0; this.noirci = 0; this.loin = 0; this.plageT = 0; this.echappe = 0; this.peurE = 0; for (const v of this.vitriers) v.connu = a.fait('ii_connu'); const ici = a.n > 690; if (!ici) { E.aTorche = false; d.cage.position.z = ZA - 400; cageMine.y = 0; return; }
-    E.vider(); E.aTorche = true; E.equilibre = E.sautille = E.bas = 0; d.cage.position.z = ZA - 700; const debut = k === 'cage2'; cageMine.y = debut ? 38 : 0; d.cage.position.y = cageMine.y; M.barriere.poser(debut ? 0 : 1); if (debut) r.joueur.p.y = 38; M.eboulis.d.poser(0); M.eboulis.g.poser(0); M.paquet.o.position.y = M.paquet.y; M.fleur.visible = !a.fait('ii_fleur'); M.fleur.position.copy(d.repere.fleur); M.coquillage.visible = !a.fait('ii_coq'); (M.jour.material as THREE.ShaderMaterial).uniforms.c.value.set('#9db4ea'); (M.jour.material as THREE.ShaderMaterial).uniforms.a.value = 0.1; for (const l of M.bougies) l.on = true;
+    E.vider(); E.aTorche = true; E.equilibre = E.sautille = E.bas = 0; d.cage.position.z = ZA - 700; const debut = k === 'cage2'; cageMine.y = debut ? 38 : 0; d.cage.position.y = cageMine.y; M.barriere.poser(debut ? 0 : 1); if (debut) r.joueur.p.y = 38; M.eboulis.d.poser(1); M.eboulis.g.poser(1); M.paquet.o.position.y = M.paquet.y; M.fleur.visible = !a.fait('ii_fleur'); M.fleur.position.copy(d.repere.fleur); M.coquillage.visible = !a.fait('ii_coq'); (M.jour.material as THREE.ShaderMaterial).uniforms.c.value.set('#9db4ea'); (M.jour.material as THREE.ShaderMaterial).uniforms.a.value = 0.1; for (const l of M.bougies) l.on = true;
     const pres = (n: number, x = 0) => E.poser(lieu(n, axe(n) + x), r.joueur.p);
-    if (debut) { E.poser(d.repere.siege, lieu(700, 0)); E.siege = 0.62; E.geste = 'rien'; E.faire('assise'); this.t0 = -1; } if (k === 'pendus2') { pres(758); this.route('pendus'); } if (k === 'dortoir2') { pres(812.4, 0); this.t0 = 0; } if (k === 'cristaux2') { pres(856.6, 0.6); this.route('cristaux'); } if (k === 'caverne2') { pres(916, 0); this.route('caverne'); } if (k === 'fourche2') { pres(991, 0.4); this.carrefour(); } if (k === 'fuite2') { pres(1047.4, 0); this.route('fuite'); } if (k === 'plage2') { pres(1102, 0.6); this.route('plage'); }
+    if (debut) { E.poser(d.repere.siege, lieu(700, 0)); E.siege = 0.62; E.geste = 'rien'; E.faire('assise'); this.t0 = -1; } if (k === 'pendus2') { pres(758); this.route('pendus'); } if (k === 'dortoir2') { pres(812.4, 0); this.t0 = 0; } this.fond.reprendre(k, pres); if (k === 'cristaux2') { pres(938.6, 0.6); this.route('cristaux'); } if (k === 'caverne2') { pres(1272, 0); this.route('caverne'); } if (k === 'fourche2') { pres(1347, 0.4); this.carrefour(); } if (k === 'fuite2') { pres(1403.4, 0); this.route('fuite'); } if (k === 'plage2') { pres(1458, 0.6); this.route('plage'); }
   }
   annoncer(k: string) {
-    const { a } = this, G = a.guide; if (k === 'pendus2') G.but('Traverse la salle des pendus.'); if (k === 'dortoir2') G.but('Rejoins-la.'); if (k === 'cristaux2') G.but('Traverse la veine de cristal.'); if (k === 'caverne2') G.but('Suis-la.'); if (k === 'fourche2') G.but('Retrouve-la.'); if (k === 'fuite2') G.but('Cours. Suis sa torche.'); if (k === 'plage2') G.but('Sors.'); this.zone();
+    const { a } = this, G = a.guide; if (k === 'pendus2') G.but('Traverse la salle des pendus.'); if (k === 'dortoir2') G.but('Rejoins-la.'); if (k === 'cristaux2') G.but('Traverse la veine de cristal.'); if (k === 'caverne2') G.but('Suis-la.'); if (k === 'fourche2') G.but('Retrouve-la.'); if (k === 'fuite2') G.but('Cours. Suis sa torche.'); if (k === 'plage2') G.but('Sors.'); this.fond.annoncer(k); this.zone();
   }
   /** Où l'on se déplace, ici. */
-  private zone() { const n = this.a.n, C = this.a.chemins, z: [number, number, number, number] = n < 754 ? [-9, 6, 702, 757] : n < 808 ? [-16, 4, 753, 812] : n < 853 ? [-8, 10, 800, 856] : n < 912 ? [-12, 8, 850, 914] : n < 987 ? [-24, 24, 911, 992] : n < 1042 ? [-12, 12, 985, 1046] : n < 1096 ? [-7, 8, 1036, 1098] : [-20, 20, 1094, 1156]; C.zone(...z); }
+  zone() { const n = this.a.n, C = this.a.chemins, z: [number, number, number, number] = n < 754 ? [-9, 6, 702, 757] : n < 808 ? [-16, 4, 753, 812] : n < 854 ? [-8, 10, 800, 864] : n < 936 ? [-15, 9, 850, 940] : n < 994.4 ? [-12, 8, 931, 1000] : n < 1098 ? [-9, 9, 992, 1106] : n < 1212 ? [-7, 8, 1096, 1218] : n < 1268 ? [-13, 13, 1210, 1274] : n < 1343 ? [-24, 24, 1266, 1348] : n < 1398 ? [-12, 12, 1341, 1402] : n < 1452 ? [-7, 8, 1392, 1454] : [-20, 20, 1450, 1512]; C.zone(...z); }
 
   // ---------------------------------------------------------------- 1. la cage, la gare
-  private descendre(dt: number) { const { a } = this, h = cageMine.y; if (h <= 0) return; const y = Math.max(0, h - Math.min(1.32, 0.22 + h * 0.4) * dt); cageMine.y = y; a.d.cage.position.y = y; a.r.joueur.p.y = y; if (Math.floor(y / 5) !== Math.floor(h / 5)) a.son(V(0, y + 3, ZA - 700), 30, 'treuil', 0.4, 0.9 + Math.random() * 0.2); }
-  private arrivee(dt: number, t: number) {
+  descendre(dt: number) { const { a } = this, h = cageMine.y; if (h <= 0) return; const y = Math.max(0, h - Math.min(1.32, 0.22 + h * 0.4) * dt); cageMine.y = y; a.d.cage.position.y = y; a.r.joueur.p.y = y; if (Math.floor(y / 5) !== Math.floor(h / 5)) a.son(V(0, y + 3, ZA - 700), 30, 'treuil', 0.4, 0.9 + Math.random() * 0.2); }
+  arrivee(dt: number, t: number) {
     const { a, E } = this, { r, d } = a, J = r.joueur, y0 = cageMine.y; this.descendre(dt); const y = cageMine.y; if (y0 > 0) J.secousse = Math.max(J.secousse, 0.05 + 0.05 * Math.max(0, Math.sin(t * 2.3)));
     if (a.passe('ii_fredon', y < 29)) a.son(V(0, y - 8, ZA - 704), 60, 'fredon', 0.5); if (a.passe('ii_lueur', y < 16)) { r.son.acte('frisson', 0.4); a.guide.but('Quelqu’un attend, en bas.'); a.son(E.tete(), 60, 'fredon', 0.8); }
     E.regard = y > 6 ? V(E.p.x + 1.4 * Math.sin(t * 0.4), 0.2 + 0.4 * Math.sin(t * 0.7), E.p.z + 1.4) : J.p.clone().setY(J.p.y + 1.6); if (a.passe('ii_vue', y < 2.4)) J.attirer(E.tete(), 2.6, 0.8);
@@ -78,7 +81,7 @@ export class Arc2 {
     if (s > 7.6 && !a.fait('ii_main')) { E.regard = J.p.clone().setY(J.p.y + 1.55); if (E.arrivee && a.n > 703) { E.face = Math.atan2(J.p.x - E.p.x, J.p.z - E.p.z); if (E.geste === 'rien') E.faire('timide'); if (J.p.distanceTo(E.p) > 5.5) { this.petit -= dt; if (this.petit < 0) { this.petit = 9; E.faire('salut'); r.plusTard(1.8, () => { if (E.geste === 'salut') E.faire('rien'); }); } } } if (a.n > 713) { a.faits.add('ii_main'); this.route('gare'); } }
     this.main.copy(E.p).setY(E.p.y + 0.95);
   }
-  private tendre() { const { a, E } = this; a.faits.add('ii_main'); a.guide.taire(); this.prises.main_(E, (m) => this.dire(m, 3), () => { a.guide.but('Suis-la.'); this.route('gare'); }); }
+  tendre() { const { a, E } = this; a.faits.add('ii_main'); a.guide.taire(); this.prises.main_(E, (m) => this.dire(m, 3), () => { a.guide.but('Suis-la.'); this.route('gare'); }); }
 
   // ---------------------------------------------------------------- à chaque image
   scenario(dt: number, t: number, n: number) {
@@ -100,25 +103,26 @@ export class Arc2 {
     if (l === 'dortoir') this.jouer(dt, t, n);
     if (a.passe('ii_veine', n > 836.6)) { if (T.la && T.etat !== 'chasse') T.vider(); this.route('veine'); this.zone(); G.but('Suis-la.'); r.plusTard(3, () => a.son(E.tete(), 20, 'fredon', 0.6)); if (a.passe('ii_vupas')) this.dire('« Il ne me voit jamais. Personne, en bas. »', 4.4, 1.5); }
     // ---- les cristaux
+    if (n > 853 && n < 1272) this.fond.scenario(dt, t, n);
     if (l === 'cristaux') this.verre(dt, n);
     // ---- la caverne
-    if (a.passe('ii_caverne', n > 912.6)) { for (const v of this.vitriers) v.vider(); a.garder('caverne2'); this.zone(); this.route('caverne'); G.but('Suis-la.'); r.son.couper(1.4); r.plusTard(2.4, () => J.attirer(V(0, 10, ZA - 950), 4, 0.8)); }
+    if (a.passe('ii_caverne', n > 1268.6)) { for (const v of this.vitriers) v.vider(); a.garder('caverne2'); this.zone(); this.route('caverne'); G.but('Suis-la.'); r.son.couper(1.4); r.plusTard(2.4, () => J.attirer(V(0, 10, ZA - 1306), 4, 0.8)); }
     if (l === 'caverne') this.lumiere(dt, t, n);
     // ---- les deux galeries, la course, la plage
-    if (n > 987 && n < 1042) this.carrefour_(dt, n); if (n > 1041 && n < 1097) this.courir(n); if (n > 1093) this.plage(dt, n);
+    if (n > 1343 && n < 1398) this.carrefour_(dt, n); if (n > 1397 && n < 1453) this.courir(n); if (n > 1449) this.plage(dt, n);
     this.mener(dt); this.surveiller(dt, t);
-    if (FAILLES2.some(([p, q]) => n > p && n < q) && J.p.y < -8.4) { const f = FAILLES2.find(([p, q]) => n > p && n < q)!; J.replacer(ZA - (f[0] - 3.2), axe(f[0] - 3.2)); a.tueur = 'terre'; r.blesser(2, 0, 1); r.retro.negatif = 0.08; if (a.passe('ii_vide')) r.dire('Prends de la vitesse, puis deux fois Maj.', 3.5); if (T.etat === 'chasse') T.p.copy(lieu(Math.max(1042.6, f[0] - 11), axe(f[0] - 11))); }
+    if (FAILLES2.some(([p, q]) => n > p && n < q) && J.p.y < -8.4) { const f = FAILLES2.find(([p, q]) => n > p && n < q)!; J.replacer(ZA - (f[0] - 3.2), axe(f[0] - 3.2)); a.tueur = 'terre'; r.blesser(2, 0, 1); r.retro.negatif = 0.08; if (a.passe('ii_vide')) r.dire('Prends de la vitesse, puis deux fois Maj.', 3.5); if (T.etat === 'chasse') T.p.copy(lieu(Math.max(1398.6, f[0] - 11), axe(f[0] - 11))); }
   }
   /** Même quand on ne joue pas : elle vit, et sa flamme la suit. */
   image(dt: number, t: number) {
-    const { a, E } = this, { r, d } = a, J = r.joueur; if (!this.dedans) return; d.mine.barriere.avancer(dt); if (r.jouable()) { E.avancer(dt); this.leurre.avancer(dt); } for (const [X, l] of [[E, this.feu], [this.leurre, this.feu2]] as const) { l.on = X.la && X.aTorche && X.groupe.visible; if (l.on) l.p.copy(X.feu).add(V(0, 0.06, 0)); else l.p.y = -99; }
+    const { a, E } = this, { r, d } = a, J = r.joueur; if (!this.dedans) return; d.mine.barriere.avancer(dt); this.fond.image(dt, t); if (r.jouable()) { E.avancer(dt); this.leurre.avancer(dt); } for (const [X, l] of [[E, this.feu], [this.leurre, this.feu2]] as const) { l.on = X.la && X.aTorche && X.groupe.visible; if (l.on) l.p.copy(X.feu).add(V(0, 0.06, 0)); else l.p.y = -99; }
     this.cageL.on = a.n < 704; this.cageL.p.set(0.5, cageMine.y + 2.35, ZA - 700.8); const f = d.mine.fleurs.uniforms; f.j.value.copy(J.p); f.l.value.copy(this.feu.on ? this.feu.p : V(0, -99, 0)); (f.fc.value as THREE.Color).copy(a.brume); f.fd.value = a.dens; (d.mine.mer.uniforms.fc.value as THREE.Color).copy(a.brume); if (this.veilleur.groupe.visible) this.veilleur.avancer(dt); void t;
   }
   /** Dans l'éclat, il n'y a ni elle, ni sa lumière. L'autre, si. */
   refleter(oui: boolean) { const { a, E } = this; if (!this.dedans) return; for (const v of this.vitriers) v.refleter(oui); if (oui) { this.vis = E.groupe.visible; E.groupe.visible = false; a.d.taire(this.feu, true); } else { E.groupe.visible = this.vis; a.d.taire(this.feu, false); } }
-  private vis = false;
+  vis = false;
   /** Elle marche devant, elle attend, elle revient. Elle ne perd jamais personne. */
-  private mener(dt: number) {
+  mener(dt: number) {
     const { a, E } = this, { r } = a, J = r.joueur, o = J.p.clone().setY(J.p.y + 1.55), D = E.p.distanceTo(J.p); if (!E.la) return; this.parole -= dt; this.petit -= dt;
     E.bas = J.accroupi && !this.libre ? 1 : 0; const court = (this.suite[this.i]?.[2] ?? 1) > 3; if (this.libre) return;
     // sa peur : une bête tout près, un coup de feu
@@ -139,15 +143,38 @@ export class Arc2 {
     // elle s'écarte pour le laisser passer
     if (E.arrivee && D < 0.75) { const x = Math.sign(E.p.x - J.p.x || 1); E.p.x += x * dt * 0.9; }
   }
-  private oeil = 1;
+  oeil = 1;
   /** Ce que l'éclat montre d'elle ; ce que sa flamme fait de la pierre. */
-  private surveiller(dt: number, t: number) {
+  lampes: number[] = []; lampe0 = false; vie0 = 10; vise = 0; immobile = 0; elan0 = false; soin0 = false; morts0 = 0; ebloui = 0; cherche0 = false; miroirT = 0;
+  /** Tout ce que tu fais, elle le voit. Elle n'en dit presque rien. */
+  remarquer(dt: number) {
+    const { a, E, mots: M } = this, { r } = a, J = r.joueur, T = a.treize, t = r.temps(); M.avancer(dt); if (!E.la || !a.fait('ii_main') || !r.jouable()) return; const x = E.p.x - J.p.x, z = E.p.z - J.p.z, D = Math.hypot(x, z) || 1, face = (x * r.regard.x + z * r.regard.z) / D, F = this.fond, L = r.lampe(), vie = r.vie();
+    const calme = !T.traque && !a.sereins.some((s) => s.dangereux) && F.noirT < 0 && !F.couseuse.cherche && (this.suite[this.i]?.[2] ?? 1) < 3;
+    if (L !== this.lampe0) { this.lampe0 = L; this.lampes = [...this.lampes.filter((q) => t - q < 3), t]; if (this.lampes.length > 3 && calme && D < 9) { this.lampes = []; M.sur('clignote'); } }
+    this.ebloui = L && D < 3.4 && face > 0.985 ? this.ebloui + dt : 0; if (this.ebloui > 2.2 && calme) { this.ebloui = 0; M.sur('blouit'); }
+    if (vie < this.vie0 - 0.5) r.plusTard(4.5, () => { if (this.dedans && r.jouable()) M.sur(Math.random() < 0.5 ? 'touche' : 'saigne'); }); this.vie0 = vie;
+    const soin = a.soin > 0; if (this.soin0 && !soin && calme && D < 8) M.sur('soin'); this.soin0 = soin;
+    const morts = a.sereins.filter((s) => s.etat === 'mort').length; if (morts > this.morts0) r.plusTard(3.2, () => { if (r.jouable()) M.sur('tue'); }); this.morts0 = morts;
+    this.vise = J.vise && D < 7 && face > 0.98 ? this.vise + dt : 0; if (this.vise > 1.2 && calme) { this.vise = 0; M.sur('vise', true); }
+    const el = J.elan > 0; if (el && !this.elan0 && calme && D < 9) r.plusTard(0.7, () => { M.sur('elan'); }); this.elan0 = el;
+    this.immobile = J.vitesse < 0.1 && !a.cache && !this.libre ? this.immobile + dt : 0; if (this.immobile > 14 && calme && D < 8) { this.immobile = 0; M.sur('attend'); }
+    if (J.accroupi && calme && D < 4 && E.arrivee && !this.libre) M.sur('bas'); if (a.pierre.k > 0.45 && calme && D < 9) M.sur('froid'); if (D > 13 && E.arrivee && calme && !this.libre) M.sur('loin');
+    this.miroirT = J.arme.miroir > 0.8 ? this.miroirT + dt : 0; if (this.miroirT > 3.5 && calme && a.fait('ii_reflet') && D < 6) M.sur('miroir');
+    // il fouille tout près, et elle le regarde sous le nez
+    const ch = T.etat === 'inspecte' && !!a.cache; if (ch && D < 12 && T.e > 1.4 && M.sur('cherche', !this.cherche0)) this.cherche0 = true; if (!ch && this.cherche0 && !T.traque) { this.cherche0 = false; r.plusTard(3.4, () => { if (!T.traque) M.sur('parti', true); }); }
+    // une seule fois : il saigne, il n'a plus rien pour ça, et elle sait où il y en a
+    if (calme && vie < 5.5 && !a.sac.pansements && !this.libre && E.arrivee && D < 8 && avance(E.p.z) > a.n + 1 && !a.fait('ii_pans0') && lieuDe(a.n) !== 'cristaux' && this.parole <= 0) {
+      a.faits.add('ii_pans0'); const m = avance(E.p.z) + 0.9, [c, w] = lireProfil(m < 1359 ? MINE : SUITE, m), k = Math.sign(E.p.x - c) || 1, p = lieu(m, k > 0 ? Math.min(c + w - 0.75, E.p.x + 1.1) : Math.max(c - w + 0.75, E.p.x - 1.1)); F.pans.position.copy(p); F.pans.visible = true; F.pansP.copy(p); E.faire('montre', p.clone().setY(p.y + 0.1)); this.ennui = -7; this.dire('« Tu saignes. Y a des pansements, là. Je peux pas les porter. »', 5); a.guide.montrer('ii_p', p.clone().setY(p.y + 0.4), 'Des pansements');
+    }
+  }
+  surveiller(dt: number, t: number) {
+    this.remarquer(dt);
     const { a, E } = this, { r } = a, J = r.joueur; void t; if (!E.la) return; const x = E.p.x - J.p.x, z = E.p.z - J.p.z, D = Math.hypot(x, z) || 1, dos = -(x * r.regard.x + z * r.regard.z) / D; if (J.arme.miroir > 0.8 && dos > 0.8 && D < 9) { this.echappe += dt; if (this.echappe > 0.7 && a.passe('ii_reflet')) { r.son.acte('frisson', 0.6); r.dire('Dans l’éclat, il n’y a personne.', 3.4); this.dire('« Je sais. »', 2.4, 4.2); } }
   }
   /** Sa torche est un feu : la pierre recule. */ get chaleur() { const { E, a } = this; return this.dedans && E.la && E.aTorche ? E.p.distanceTo(a.r.joueur.p) + 0.9 : 99; }
 
   // ---------------------------------------------------------------- 3. on joue
-  private jouer(dt: number, t: number, n: number) {
+  jouer(dt: number, t: number, n: number) {
     const { a, E } = this, { r, d } = a, J = r.joueur, G = a.guide, T = a.treize, o = J.p.clone().setY(J.p.y + 1.5);
     if (a.passe('ii_dortoir', n > 809)) { a.garder('dortoir2'); this.zone(); this.libre = true; G.but('Rejoins-la.'); E.sautille = 1; E.aTorche = true; this.t0 = 0; E.poser(E.p.z > ZA - 812 ? lieu(811.8, 0.9) : E.p, lieu(816, 0.9)); a.son(E.tete(), 24, 'rire', 0.5, 1.05); }
     if (this.jeu < 0) { this.libre = true; if (this.t0 < 0) return; this.t0 += dt; // la marelle : elle recommence tant qu'on n'est pas venu
@@ -160,7 +187,7 @@ export class Arc2 {
     else this.chercher(dt); void T;
   }
   /** Elle le cherche. Quelqu'un d'autre aussi. */
-  private chercher(dt: number) {
+  chercher(dt: number) {
     const { a, E } = this, { r } = a, J = r.joueur, T = a.treize, c0 = this.cherche, c = (this.cherche += dt), q = (k: number) => c0 < k && c >= k;
     if (q(0.3)) E.aller(lieu(818.2, -3.2), 1.1); if (q(4.6)) { E.faire('accroupie'); E.regard = lieu(819.4, -4.8, 0.2); } if (q(6.6)) { this.dire('« Pas là. »', 2); E.faire('rien'); E.aller(lieu(822.6, 0.6), 1.2); } if (q(9.6)) { a.son(lieu(840, 0, 1), 60, 'pas13', 0.8); r.son.couper(0.4); } if (q(10.6)) { E.aller(lieu(825.6, 1.0), 1.0); E.regard = lieu(826, -5, 1); }
     // il entre par le fond ; il marche droit ; elle est sur son chemin
@@ -172,87 +199,87 @@ export class Arc2 {
     if (a.fait('ii_repart') && !T.la && a.passe('ii_trouve')) { this.retrouver(); } if (a.fait('ii_fouille') && !a.cache && !T.la && a.passe('ii_trouve')) this.retrouver();
     if (a.fait('ii_trouve') && !this.trouve && E.arrivee) { this.trouve = true; E.peur = 0; E.regard = J.p.clone().setY(J.p.y + 1.3); E.face = Math.atan2(J.p.x - E.p.x, J.p.z - E.p.z); E.faire('accroupie'); this.dire('« Trouvé. »', 2.6, 0.6); r.plusTard(2.4, () => { a.guide.but('Sors de là. Suis-la.'); if (a.cache) a.guide.demander({ touches: ['marche'], texte: 'Sors de sous le drap', progres: () => (a.cache ? 0 : 1) }); }); r.plusTard(3.8, () => { this.jeu = 1e6; this.libre = false; this.suite = CHEMIN.veine; this.i = 0; this.ennui = 0; this.avancerElle(); }); }
   }
-  private retrouver() { const { a, E } = this, J = a.r.joueur, p = a.cache ? a.cache.p.clone().lerp(a.cache.f, 1.15) : J.p.clone().add(V(0.9, 0, 0.4)); E.faire('rien'); E.aller(p, 1.6); }
+  retrouver() { const { a, E } = this, J = a.r.joueur, p = a.cache ? a.cache.p.clone().lerp(a.cache.f, 1.15) : J.p.clone().add(V(0.9, 0, 0.4)); E.faire('rien'); E.aller(p, 1.6); }
 
   // ---------------------------------------------------------------- 4. les cristaux
-  private verre(dt: number, n: number) {
-    const { a, E } = this, { r } = a, J = r.joueur, G = a.guide, [A, B] = this.vitriers; if (a.passe('ii_cristaux', n > 853.4)) { a.garder('cristaux2'); this.zone(); G.but('Traverse la veine de cristal.'); this.route('cristaux'); r.son.couper(0.8); for (const v of this.vitriers) v.vider(); }
+  verre(dt: number, n: number) {
+    const { a, E } = this, { r } = a, J = r.joueur, G = a.guide, [A, B] = this.vitriers; if (a.passe('ii_cristaux', n > 935.4)) { a.garder('cristaux2'); this.zone(); G.but('Traverse la veine de cristal.'); this.route('cristaux'); r.son.couper(0.8); for (const v of this.vitriers) v.vider(); }
     if (E.geste === 'montre' && J.p.distanceTo(E.p) < 5 && a.passe('ii_ciel')) { this.dire('« C’est du ciel. Il est tombé, et il a repoussé. »', 4.6); this.ennui = -3; }
-    if (a.passe('ii_v1', n > 869)) { A.poser(lieu(857.6, axe(857.6) + 0.6), J.p, 'suit'); a.son(A.p.clone().setY(1 + A.p.y), 40, 'tinte', 0.8, 0.8); r.plusTard(3.4, () => { G.demander({ touches: ['E'], texte: 'Tourne-lui le dos, et regarde dans l’éclat', progres: () => (A.connu || B.connu ? 1 : 0) }); }); r.plusTard(1.2, () => { if (this.a.r.jouable()) r.dire('Quelque chose a tinté derrière toi.', 3); }); }
-    if (a.passe('ii_v2', n > 884)) B.poser(lieu(898.6, axe(898.6) - 1.7), lieu(890, axe(890)), 'dort'); if (B.etat === 'dort' && n > 896.6) { B.passer('suit'); a.son(B.p, 20, 'pousse', 0.5); }
-    for (const v of this.vitriers) { if (!v.la) continue; const x = v.p.x - J.p.x, z = v.p.z - J.p.z, D = Math.hypot(x, z) || 1, dos = -(x * r.regard.x + z * r.regard.z) / D; if (!v.connu && J.arme.miroir > 0.75 && dos > 0.82 && D < 16 && !r.couvert(J.p.clone().setY(J.p.y + 1.6), v.p.clone().setY(v.p.y + 1.6))) { this.loinV += dt; if (this.loinV > 0.35) { for (const w of this.vitriers) w.connu = true; a.faits.add('ii_connu'); r.son.acte('coup', 0.9); r.sursaut(0.35); r.dire('Il ne bouge que si tu bouges.', 3.6); this.dire('« Il est fait en ciel, lui aussi. »', 3.4, 4.6); } } v.avancer(dt, { j: J.p, v: J.vitesse, regard: r.regard, chemins: a.chemins, t: r.temps(), treve: J.elan > 0 || J.pris }); if (v.etat === 'brise' && v.e > 0) v.e += dt; }
+    if (a.passe('ii_v1', n > 951)) { A.poser(lieu(939.6, axe(939.6) + 0.6), J.p, 'suit'); a.son(A.p.clone().setY(1 + A.p.y), 40, 'tinte', 0.8, 0.8); r.plusTard(3.4, () => { G.demander({ touches: ['E'], texte: 'Tourne-lui le dos, et regarde dans l’éclat', progres: () => (A.connu || B.connu ? 1 : 0) }); }); r.plusTard(1.2, () => { if (this.a.r.jouable()) r.dire('Quelque chose a tinté derrière toi.', 3); }); }
+    if (a.passe('ii_v2', n > 966)) B.poser(lieu(980.6, axe(980.6) - 1.7), lieu(972, axe(972)), 'dort'); if (B.etat === 'dort' && n > 978.6) { B.passer('suit'); a.son(B.p, 20, 'pousse', 0.5); }
+    for (const v of this.vitriers) { if (!v.la) continue; const x = v.p.x - J.p.x, z = v.p.z - J.p.z, D = Math.hypot(x, z) || 1, dos = -(x * r.regard.x + z * r.regard.z) / D; if (v.connu && J.arme.miroir > 0.75 && dos > 0.75 && D < 18) v.memoire = 6; if (!v.connu && J.arme.miroir > 0.75 && dos > 0.82 && D < 16 && !r.couvert(J.p.clone().setY(J.p.y + 1.6), v.p.clone().setY(v.p.y + 1.6))) { this.loinV += dt; if (this.loinV > 0.35) { for (const w of this.vitriers) w.connu = true; a.faits.add('ii_connu'); r.son.acte('coup', 0.9); r.sursaut(0.35); r.dire('Il ne bouge que si tu bouges.', 3.6); this.dire('« Il est fait en ciel, lui aussi. »', 3.4, 4.6); } } v.avancer(dt, { j: J.p, v: J.vitesse, regard: r.regard, chemins: a.chemins, t: r.temps(), treve: J.elan > 0 || J.pris }); if (v.etat === 'brise' && v.e > 0) v.e += dt; }
     // brisé, il se refait ailleurs, plus loin derrière
-    for (const v of this.vitriers) if (v.etat === 'brise' && (v.e += dt) > 16 && n > 860 && n < 904) { v.coups = 0; v.poser(lieu(Math.max(856, n - 13), axe(Math.max(856, n - 13))), J.p, 'suit'); a.son(v.p, 30, 'pousse', 0.7); }
+    for (const v of this.vitriers) if (v.etat === 'brise' && (v.e += dt) > 16 && n > 942 && n < 986) { v.coups = 0; v.poser(lieu(Math.max(938, n - 13), axe(Math.max(938, n - 13))), J.p, 'suit'); a.son(v.p, 30, 'pousse', 0.7); }
     const p = this.vitriers.filter((v) => v.etat === 'suit').reduce((m, v) => Math.min(m, v.p.distanceTo(J.p)), 99); this.menace = p < 12 ? 0.15 + 0.5 * (1 - p / 12) : 0;
   }
-  private loinV = 0; /** Ce que l'arc II ajoute à la peur. */ menace = 0;
-  private prisV(M: Vitrier) { const { a } = this, { r } = a; a.guide.taire(); a.tueur = 'vitrier'; this.preneur = M; M.connu = true; a.faits.add('ii_connu'); if (r.mortel(3.2)) { r.mourir(); return; } this.prises.saisieV(M, () => { r.blesser(3.2, 0, 0); a.pierre.ajouter(0.08); a.tueur = ''; M.passer('brise'); M.e = -4; }); }
+  loinV = 0; /** Ce que l'arc II ajoute à la peur. */ menace = 0;
+  prisV(M: Vitrier) { const { a } = this, { r } = a; a.guide.taire(); a.tueur = 'vitrier'; this.preneur = M; M.connu = true; a.faits.add('ii_connu'); if (r.mortel(3.2)) { r.mourir(); return; } this.prises.saisieV(M, () => { r.blesser(3.2, 0, 0); a.pierre.ajouter(0.08); a.tueur = ''; M.passer('brise'); M.e = -4; }); }
   preneur: Vitrier | null = null;
   /** Une balle, ou la lame. */
   viser(o: THREE.Vector3, d: THREE.Vector3, max: number): [number, Vitrier] | null { let m: [number, Vitrier] | null = null; for (const v of this.vitriers) { const l = v.viser(o, d, max); if (l >= 0 && (!m || l < m[0])) m = [l, v]; } return m; }
   lamer() { const { a } = this, J = a.r.joueur; for (const v of this.vitriers) { if (!v.la || v.etat === 'prend') continue; const x = v.p.x - J.p.x, z = v.p.z - J.p.z, D = Math.hypot(x, z); if (D < 2.3 && (x * a.r.regard.x + z * a.r.regard.z) / D > 0.5) { v.toucher(v.p.clone().setY(v.p.y + 1.4), 2); return true; } } return false; }
 
   // ---------------------------------------------------------------- 5. la lumière
-  private cueillir() { const { a, E } = this; a.faits.add('ii_fleur'); a.guide.vider(); this.libre = true; this.prises.fleur(E, a.d.mine.fleur, (m) => this.dire(m, 3.4), () => { this.ange = 0; }); }
-  private lumiere(dt: number, t: number, n: number) {
+  cueillir() { const { a, E } = this; a.faits.add('ii_fleur'); a.guide.vider(); this.libre = true; this.prises.fleur(E, a.d.mine.fleur, (m) => this.dire(m, 3.4), () => { this.ange = 0; }); }
+  lumiere(dt: number, t: number, n: number) {
     const { a, E, veilleur: W } = this, { r, d } = a, J = r.joueur, T = a.treize, G = a.guide, M = d.mine;
     if (this.suite === CHEMIN.caverne && this.i >= 4 && E.arrivee && !a.fait('ii_fleur0')) { a.faits.add('ii_fleur0'); this.libre = true; E.face = null; E.faire('prend', d.repere.fleur.clone().setY(d.repere.fleur.y + 0.3)); }
     if (a.fait('ii_fleur0') && !a.fait('ii_fleur')) { const f = d.repere.fleur; E.face = Math.atan2(f.x - E.p.x, f.z - E.p.z); if (E.geste === 'prend') { E.cible.set(f.x + 0.06 * Math.sin(t * 2.2), f.y + 0.3 + 0.03 * Math.sin(t * 3.1), f.z); E.regard = J.p.distanceTo(E.p) < 4 && Math.sin(t * 0.9) > 0.3 ? J.p.clone().setY(J.p.y + 1.5) : f; } if (J.p.distanceTo(E.p) < 5 && a.passe('ii_fleur1')) { this.dire('« J’y arrive pas. »', 3); G.but('Aide-la.'); G.montrer('ii_f', d.repere.fleur.clone().add(V(0, 0.6, 0)), 'La fleur'); } }
     if (this.ange < 0) return; const s0 = this.ange, s = (this.ange += dt), q = (k: number) => s0 < k && s >= k, U = (M.jour.material as THREE.ShaderMaterial).uniforms; // il descend
-    if (q(0.02)) { G.montrer('ii_f', null); G.vider(); W.groupe.visible = true; W.groupe.position.set(0, 60, ZA - 955); W.ouvert = 0; W.gloire.value = 0.1; W.regard = null; E.faire('rien'); E.face = Math.PI; r.son.couper(1.2); T.poser(lieu(931.4, -4.4), lieu(950, 0)); T.yeux(0); }
+    if (q(0.02)) { G.montrer('ii_f', null); G.vider(); W.groupe.visible = true; W.groupe.position.set(0, 60, ZA - 1311); W.ouvert = 0; W.gloire.value = 0.1; W.regard = null; E.faire('rien'); E.face = Math.PI; r.son.couper(1.2); T.poser(lieu(1287.4, -4.4), lieu(1306, 0)); T.yeux(0); }
     if (T.etat === 'pose' && s < 30) { jouerPoses(T.s, [[0, { ...DEBOUT, y: 0.53, torse: [0.42], tete: [0.55], hd: [-1.5], gd: [1.5], hg: [0.05], gg: [1.5], pg: [0.7], ed: [-0.4, 0, -0.1], cd: [-0.5], eg: [-0.4, 0, 0.1], cg: [-0.5] }]], 0); T.rafraichir(); }
-    if (q(1.2)) for (const l of M.bougies) l.on = false; if (q(1.8)) { r.son.acte('choeur', 1.1); r.panne(27); J.attirer(V(0, 17, ZA - 953), 6.5, 1.0); } if (q(13.5)) r.son.acte('choeur', 1.1, 1.0);
+    if (q(1.2)) for (const l of M.bougies) l.on = false; if (q(1.8)) { r.son.acte('choeur', 1.1); r.panne(27); J.attirer(V(0, 17, ZA - 1309), 6.5, 1.0); } if (q(13.5)) r.son.acte('choeur', 1.1, 1.0);
     const v = lisse(s, 1.5, 10) * (1 - lisse(s, 24.5, 29)); W.groupe.position.y = mel(46, 13.5, doux(Math.min(1, Math.max(0, (s - 1.5) / 9)))) + 30 * lisse(s, 25, 29.5) ** 2 + 0.3 * Math.sin(t * 0.5); W.gloire.value = 0.04 + 0.34 * v; W.ouvert = lisse(s, 12, 17) * (1 - lisse(s, 22.6, 25)); this.gloire = v; U.c.value.copy(new THREE.Color('#9db4ea')).lerp(new THREE.Color('#ffdf9e'), v); U.a.value = 0.1 + 0.16 * v * (1 - lisse(s, 26, 29)); if (s > 25) U.a.value *= 1 - lisse(s, 26, 29) * 0.85;
     // tous ses yeux la cherchent, elle. Lui ne compte pas
     if (s > 13) W.regard = E.tete(V()); if (s < 26) E.regard = W.groupe.position.clone(); if (q(13.4)) r.dire('Il ne te regarde pas.', 3); if (q(16.4)) { E.faire('salut'); } if (q(19)) { E.faire('rien'); this.dire('« Il me voit, lui. »', 3.6); }
     if (q(8)) r.dire('Autour de toi, tout ce qui a des genoux est à genoux.', 4); if (s > 17.5 && s < 29) r.peur.niveau *= Math.exp(-dt * 2);
     if (q(29.6)) { W.groupe.visible = false; r.son.couper(0.05); r.panne(1.4); } if (q(31.4)) { a.son(T.p, 60, 'tourne', 1.2, 0.7); J.retourner(T.p, 1.6, 1.0); T.yeux(4); this.dire('« Il se relève. »', 2.2); } if (q(33.2)) { T.chasser(null, J.p); T.acharne = true; G.but('Cours ! Suis-la !'); this.zone(); this.dire('« Cours ! »', 2); this.route('course'); this.gloire = 0; }
-    if (s < 33.2) { J.touches.delete('ShiftLeft'); if (n > 948) J.p.z = ZA - 948; }
+    if (s < 33.2) { J.touches.delete('ShiftLeft'); if (n > 1304) J.p.z = ZA - 1304; }
   }
-  /** Un coup de feu : elle se bouche les oreilles. */ coup() { if (this.dedans && !this.libre) this.peurE = 1.6; }
+  /** Un coup de feu : elle se bouche les oreilles. */ coup() { if (this.dedans && !this.libre) this.peurE = 1.6; const { a } = this; if (this.dedans && !a.treize.la && !a.sereins.some((s) => s.la) && !this.vitriers.some((v) => v.la) && !this.fond.couseuse.la) a.r.plusTard(2.4, () => { this.mots.sur('vide'); }); }
   gloire = 0;
 
   // ---------------------------------------------------------------- 6. laquelle
   /** Deux galeries. Deux torches. La même façon de se balancer. */
-  private carrefour() {
-    const { a, E, leurre: F } = this, M = a.d.mine; this.sens = Math.random() < 0.5 ? 1 : -1; this.libre = true; const p = (s: number) => lieu(1006.4, s * 4.1); E.poser(p(this.sens), lieu(990, 0)); F.poser(p(-this.sens), lieu(990, 0)); F.aTorche = true; F.geste = 'rien'; E.peur = F.peur = 0.3; M.eboulis.d.poser(this.sens > 0 ? 0 : 1); M.eboulis.g.poser(this.sens > 0 ? 1 : 0); this.choix = 1; this.pasE = [0, 0]; this.minuteries = [2 + Math.random() * 2, 2.5 + Math.random() * 3];
+  carrefour() {
+    const { a, E, leurre: F } = this, M = a.d.mine; this.sens = Math.random() < 0.5 ? 1 : -1; this.libre = true; const p = (s: number) => lieu(1362.4, s * 4.1); E.poser(p(this.sens), lieu(1346, 0)); F.poser(p(-this.sens), lieu(1346, 0)); F.aTorche = true; F.geste = 'rien'; E.peur = F.peur = 0.3; M.eboulis.d.poser(this.sens > 0 ? 1 : 0); M.eboulis.g.poser(this.sens > 0 ? 0 : 1); this.choix = 1; this.pasE = [0, 0]; this.minuteries = [2 + Math.random() * 2, 2.5 + Math.random() * 3];
   }
-  private pasE: [number, number] = [0, 0]; private minuteries: [number, number] = [2, 3];
-  private carrefour_(dt: number, n: number) {
-    const { a, E, leurre: F } = this, { r } = a, J = r.joueur, G = a.guide, T = a.treize; if (a.passe('ii_fourche', n > 987.4)) { const pres = T.la; T.vider(); T.acharne = false; a.garder('fourche2'); this.zone(); this.carrefour(); G.but('Retrouve-la.'); r.son.couper(0.4); if (pres) for (const [k, g] of [[1.2, 1], [2.1, 0.8]]) r.plusTard(k, () => a.son(lieu(985, 0, 1.4), 40, 'frappe', g)); r.plusTard(2.2, () => r.dire('Il y en a deux.', 3)); }
+  pasE: [number, number] = [0, 0]; minuteries: [number, number] = [2, 3];
+  carrefour_(dt: number, n: number) {
+    const { a, E, leurre: F } = this, { r } = a, J = r.joueur, G = a.guide, T = a.treize; if (a.passe('ii_fourche', n > 1343.4)) { const pres = T.la; T.vider(); T.acharne = false; a.garder('fourche2'); this.zone(); this.carrefour(); G.but('Retrouve-la.'); r.son.couper(0.4); if (pres) for (const [k, g] of [[1.2, 1], [2.1, 0.8]]) r.plusTard(k, () => a.son(lieu(1341, 0, 1.4), 40, 'frappe', g)); r.plusTard(2.2, () => r.dire('Il y en a deux.', 3)); }
     if (this.choix !== 1) return;
     // l'une et l'autre font la même chose, au même âge, pour les mêmes raisons
     for (const [i, X, s] of [[0, E, this.sens], [1, F, -this.sens]] as [0 | 1, Soeur, number][]) {
-      if (!X.la) continue; const P = s > 0 ? DROITE : GAUCHE, D = X.p.distanceTo(J.p), o = J.p.clone().setY(J.p.y + 1.55), k = this.pasE[i]; const L = [1006.4, 1011, 1015.6, 1020, 1024.6]; X.regard = (this.minuteries[i] -= dt) % 2.6 > -0.9 ? o : null; if (this.minuteries[i] < -5 && X.arrivee) { this.minuteries[i] = 3 + Math.random() * 3; const g = (['salut', 'timide', 'timide', 'rien'] as Geste[])[Math.floor(Math.random() * 4)]; X.faire(g); r.plusTard(2.2, () => { if (X.geste === g) X.faire('rien'); }); }
+      if (!X.la) continue; const P = s > 0 ? DROITE : GAUCHE, D = X.p.distanceTo(J.p), o = J.p.clone().setY(J.p.y + 1.55), k = this.pasE[i]; const L = [1362.4, 1367, 1371.6, 1376, 1380.6]; X.regard = (this.minuteries[i] -= dt) % 2.6 > -0.9 ? o : null; if (this.minuteries[i] < -5 && X.arrivee) { this.minuteries[i] = 3 + Math.random() * 3; const g = (['salut', 'timide', 'timide', 'rien'] as Geste[])[Math.floor(Math.random() * 4)]; X.faire(g); r.plusTard(2.2, () => { if (X.geste === g) X.faire('rien'); }); }
       if (X.arrivee && k < 4) { X.face = Math.atan2(J.p.x - X.p.x, J.p.z - X.p.z); if (D < 4.6) { this.pasE[i]++; X.faire('rien'); X.face = null; X.aller(lieu(L[k + 1], lireProfil(P, L[k + 1])[0]), 1.5); } } if (X.arrivee && k === 4) { X.regard = null; X.face = Math.PI; if (D < 2.3) { if (i) this.happer(); else this.bonne(); return; } }
-      if (i === 0 && n > 1022 && Math.sign(J.p.x) === s && D < 3) { this.bonne(); return; }
+      if (i === 0 && n > 1378 && Math.sign(J.p.x) === s && D < 3) { this.bonne(); return; }
     }
-    if (a.passe('ii_doute', n > 996)) { a.son(F.tete(), 30, 'fredon', 0.5); a.son(E.tete(), 30, 'fredon', 0.5, 1.0); }
+    if (a.passe('ii_doute', n > 1352)) { a.son(F.tete(), 30, 'fredon', 0.5); a.son(E.tete(), 30, 'fredon', 0.5, 1.0); }
   }
   /** Ce n'était pas elle. */
-  private happer() { const { a, leurre: F, appat: A } = this, { r } = a; this.choix = 2; a.guide.taire(); a.tueur = 'appat'; this.feu2.on = false; if (r.mortel(3.4)) { r.mourir(); return; } this.prises.saisieA(A, F, () => { r.blesser(3.4, 0, 0); a.pierre.ajouter(0.12); a.tueur = ''; this.choix = 1; a.faits.add('ii_leurre'); a.guide.but('Ce n’était pas elle. Rebrousse chemin.'); this.pasE[0] = 0; this.E.poser(lieu(1007.4, this.sens * 4.1), a.r.joueur.p); }); }
-  private bonne() { const { a, E, leurre: F } = this, { r } = a; this.choix = 3; F.vider(); E.face = Math.atan2(r.joueur.p.x - E.p.x, r.joueur.p.z - E.p.z); E.regard = r.joueur.p.clone().setY(r.joueur.p.y + 1.5); r.son.acte('frisson', 0.5); this.dire(a.fait('ii_leurre') ? '« C’est moi. Pour de vrai. »' : '« Tu m’as reconnue. »', 3, 0.7); if (!a.fait('ii_leurre')) r.plusTard(4, () => a.son(lieu(1010, -this.sens * 4), 60, 'fredon', 0.6, 0.72)); r.plusTard(3.4, () => { this.suite = [[1030, 0, 1.6], [1035, 0, 1.6], [1040, 0, 1.6], [1048.8, 0, 1.6]]; this.suite = this.suite.map(([n]) => [n, (n < 1039 ? lireProfil(this.sens > 0 ? DROITE : GAUCHE, n)[0] : lireProfil(DROITE, 1041)[0] * 0) - axe(n), 1.6]); this.i = 0; this.libre = false; this.ennui = 0; this.avancerElle(); a.guide.but('Suis-la.'); }); }
+  happer() { const { a, leurre: F, appat: A } = this, { r } = a; this.choix = 2; a.guide.taire(); a.tueur = 'appat'; this.feu2.on = false; if (r.mortel(9)) { r.mourir(); return; } this.prises.saisieA(A, F, () => { r.blesser(9, 0, 0); a.pierre.ajouter(0.12); a.tueur = ''; this.choix = 1; a.faits.add('ii_leurre'); a.guide.but('Ce n’était pas elle. Rebrousse chemin.'); this.pasE[0] = 0; this.E.poser(lieu(1363.4, this.sens * 4.1), a.r.joueur.p); }); }
+  bonne() { const { a, E, leurre: F } = this, { r } = a; this.choix = 3; F.vider(); E.face = Math.atan2(r.joueur.p.x - E.p.x, r.joueur.p.z - E.p.z); E.regard = r.joueur.p.clone().setY(r.joueur.p.y + 1.5); r.son.acte('frisson', 0.5); this.dire(a.fait('ii_leurre') ? '« C’est moi. Pour de vrai. »' : '« Tu m’as reconnue. »', 3, 0.7); if (!a.fait('ii_leurre')) r.plusTard(4, () => a.son(lieu(1366, -this.sens * 4), 60, 'fredon', 0.6, 0.72)); r.plusTard(3.4, () => { this.suite = [[1386, 0, 1.6], [1391, 0, 1.6], [1396, 0, 1.6], [1404.8, 0, 1.6]]; this.suite = this.suite.map(([n]) => [n, (n < 1395 ? lireProfil(this.sens > 0 ? DROITE : GAUCHE, n)[0] : lireProfil(DROITE, 1397)[0] * 0) - axe(n), 1.6]); this.i = 0; this.libre = false; this.ennui = 0; this.avancerElle(); a.guide.but('Suis-la.'); }); }
 
   // ---------------------------------------------------------------- 7. courir
-  private courir(n: number) {
-    const { a } = this, { r } = a, J = r.joueur, T = a.treize, G = a.guide; if (a.passe('ii_fuite', n > 1043.6)) { a.garder('fuite2'); this.zone(); this.leurre.vider(); } if (a.fait('ii_fuite') && n < 1042.6) J.p.z = ZA - 1042.6;
-    if (a.passe('ii_mur', n > 1047.4)) { const [x, w] = [axe(1044.4), 1.9]; r.panne(60); this.noirci = 1; a.chemins.depuis(J.p); a.trou = { p: lieu(1044.4, x - w + 0.1), n: V(1, 0, 0) }; T.points = []; T.surgir('mur', lieu(1044.4, x - w - 0.3), lieu(1044.4, x - 0.2), J.p); T.acharne = true; G.but('Cours. Suis sa torche.'); this.route('fuite', 1); r.plusTard(1.2, () => this.dire('« Par ici ! »', 2)); }
-    if (a.passe('ii_saut', n > 1052)) G.demander({ touches: ['Maj', 'Maj'], texte: 'Le sol manque. Prends de la vitesse, puis bondis', progres: () => (this.a.n > 1061.6 ? 1 : 0), urgent: true });
-    if (T.etat === 'chasse') { const m = avance(T.p.z), f = FAILLES2.find(([p, q]) => m > p - 0.4 && m < q + 0.5); if (f) { if (n > f[1]) T.p.z = ZA - (f[1] + 0.7); T.p.y = solActe(T.p.x, T.p.z); } if (T.p.distanceTo(J.p) > 13 && n < 1084) { const k = n - 8.5; if (!FAILLES2.some(([p, q]) => k > p - 0.5 && k < q + 0.5)) { T.p.copy(lieu(k, axe(k))); } } }
-    if (a.passe('ii_jour', n > 1079)) { r.son.acte('frisson', 0.5); }
+  courir(n: number) {
+    const { a } = this, { r } = a, J = r.joueur, T = a.treize, G = a.guide; if (a.passe('ii_fuite', n > 1399.6)) { a.garder('fuite2'); this.zone(); this.leurre.vider(); } if (a.fait('ii_fuite') && n < 1398.6) J.p.z = ZA - 1398.6;
+    if (a.passe('ii_mur', n > 1403.4)) { const [x, w] = [axe(1400.4), 1.9]; r.panne(60); this.noirci = 1; a.chemins.depuis(J.p); a.trou = { p: lieu(1400.4, x - w + 0.1), n: V(1, 0, 0) }; T.points = []; T.surgir('mur', lieu(1400.4, x - w - 0.3), lieu(1400.4, x - 0.2), J.p); T.acharne = true; G.but('Cours. Suis sa torche.'); this.route('fuite', 1); r.plusTard(1.2, () => this.dire('« Par ici ! »', 2)); }
+    if (a.passe('ii_saut', n > 1408)) G.demander({ touches: ['Maj', 'Maj'], texte: 'Le sol manque. Prends de la vitesse, puis bondis', progres: () => (this.a.n > 1417.6 ? 1 : 0), urgent: true });
+    if (T.etat === 'chasse') { const m = avance(T.p.z), f = FAILLES2.find(([p, q]) => m > p - 0.4 && m < q + 0.5); if (f) { if (n > f[1]) T.p.z = ZA - (f[1] + 0.7); T.p.y = solActe(T.p.x, T.p.z); } if (T.p.distanceTo(J.p) > 13 && n < 1440) { const k = n - 8.5; if (!FAILLES2.some(([p, q]) => k > p - 0.5 && k < q + 0.5)) { T.p.copy(lieu(k, axe(k))); } } }
+    if (a.passe('ii_jour', n > 1435)) { r.son.acte('frisson', 0.5); }
   }
   // ---------------------------------------------------------------- 8. la plage
-  private plage(dt: number, n: number) {
-    const { a, E } = this, { r, d } = a, J = r.joueur, T = a.treize, G = a.guide; this.plageT += dt; if (n < 1097.4 && a.fait('ii_plage')) J.p.z = ZA - 1097.4;
-    if (a.passe('ii_plage', n > 1098.4)) { r.panne(0); a.garder('plage2'); G.vider(); G.but('Rejoins-la.'); if (this.suite !== CHEMIN.plage) this.route('plage'); if (T.la) { T.poser(lieu(1094.6, 0), J.p); T.yeux(3); } r.son.couper(0.8); r.plusTard(1.2, () => { if (T.etat === 'pose') { a.son(T.p, 40, 'respire13', 1.2, 0.9); } }); r.plusTard(6, () => r.dire('Il reste au bord. Il n’aime pas le jour.', 4)); }
-    if (T.etat === 'pose' && n > 1111) { const x = T.p.x - J.p.x, z = T.p.z - J.p.z, l = Math.hypot(x, z); if ((x * r.regard.x + z * r.regard.z) / l < 0.4 || n > 1122) T.vider(); }
+  plage(dt: number, n: number) {
+    const { a, E } = this, { r, d } = a, J = r.joueur, T = a.treize, G = a.guide; this.plageT += dt; if (n < 1453.4 && a.fait('ii_plage')) J.p.z = ZA - 1453.4;
+    if (a.passe('ii_plage', n > 1454.4)) { r.panne(0); a.garder('plage2'); G.vider(); G.but('Rejoins-la.'); if (this.suite !== CHEMIN.plage) this.route('plage'); if (T.la) { T.poser(lieu(1450.6, 0), J.p); T.yeux(3); } r.son.couper(0.8); r.plusTard(1.2, () => { if (T.etat === 'pose') { a.son(T.p, 40, 'respire13', 1.2, 0.9); } }); r.plusTard(6, () => r.dire('Il reste au bord. Il n’aime pas le jour.', 4)); }
+    if (T.etat === 'pose' && n > 1467) { const x = T.p.x - J.p.x, z = T.p.z - J.p.z, l = Math.hypot(x, z); if ((x * r.regard.x + z * r.regard.z) / l < 0.4 || n > 1478) T.vider(); }
     if (this.suite === CHEMIN.plage) { E.sautille = this.i < 2 || this.i === 3 ? 1 : 0; if (this.i === 2 && E.arrivee && a.passe('ii_rit')) a.son(E.tete(), 40, 'rire', 0.7, 1.05); if (this.i === 4 && E.arrivee) { this.libre = true; E.sautille = 0; a.faits.add('ii_coq0'); const c = d.repere.coquillage; E.regard = J.p.distanceTo(E.p) < 3.6 && Math.sin(this.plageT) > 0 ? J.p.clone().setY(J.p.y + 1.5) : c; E.face = Math.atan2(c.x - E.p.x, c.z - E.p.z); if (E.geste !== 'accroupie' && !a.fait('ii_coq')) E.faire('accroupie'); if (J.p.distanceTo(E.p) < 6 && a.passe('ii_coq1')) { this.dire('« Prends-le, toi. »', 3); G.montrer('ii_c', c.clone().add(V(0, 0.5, 0)), 'Le coquillage'); } } }
     if (a.fait('ii_coq') && !a.fait('ii_barque') && E.arrivee && E.geste !== 'assise' && this.libre && this.plageT > 0) { const B = d.mine.barque; if (E.p.distanceTo(B.position) < 2.6) { a.faits.add('ii_barque'); this.asseoir(); G.but('Monte dans la barque.'); G.montrer('ii_b', d.repere.barque.clone().add(V(0, 0.4, 0)), 'La barque', { loin: 60 }); this.dire('« Il fait beau, on dirait. »', 3.6, 1.4); } } if (E.geste === 'assise') E.regard = J.p.clone().setY(J.p.y + 1.5);
   }
   /** Assise à la proue. */
-  private asseoir() { const { E, a } = this, B = a.d.mine.barque; B.updateMatrixWorld(true); const p = B.localToWorld(V(0.02, 0, -1.42)); E.p.copy(p); E.haut = p.y - solActe(p.x, p.z) + 0.0; E.p.y = p.y; E.siege = 0.45; E.cap = E.face = B.rotation.y + 0.15; E.but = null; E.aTorche = false; E.faire('assise'); }
-  private ramasser() { const { a, E } = this, { r } = a; a.faits.add('ii_coq'); a.guide.montrer('ii_c', null); a.d.mine.coquillage.visible = false; r.son.acte('eclat', 0.25, 1.4); E.regard = r.joueur.p.clone().setY(r.joueur.p.y + 1.5); this.dire('« On entend quelqu’un qui compte. »', 4, 0.8); r.plusTard(4.6, () => { E.faire('rien'); E.face = null; const B = a.d.mine.barque.position; E.aller(lieu(avance(B.z) - 1.6, B.x - 1.5), 1.9); E.sautille = 1; a.guide.but('Suis-la.'); }); }
-  private partir() {
+  asseoir() { const { E, a } = this, B = a.d.mine.barque; B.updateMatrixWorld(true); const p = B.localToWorld(V(0.02, 0, -1.42)); E.p.copy(p); E.haut = p.y - solActe(p.x, p.z) + 0.0; E.p.y = p.y; E.siege = 0.45; E.cap = E.face = B.rotation.y + 0.15; E.but = null; E.aTorche = false; E.faire('assise'); }
+  ramasser() { const { a, E } = this, { r } = a; a.faits.add('ii_coq'); a.guide.montrer('ii_c', null); a.d.mine.coquillage.visible = false; r.son.acte('eclat', 0.25, 1.4); E.regard = r.joueur.p.clone().setY(r.joueur.p.y + 1.5); this.dire('« On entend quelqu’un qui compte. »', 4, 0.8); r.plusTard(4.6, () => { E.faire('rien'); E.face = null; const B = a.d.mine.barque.position; E.aller(lieu(avance(B.z) - 1.6, B.x - 1.5), 1.9); E.sautille = 1; a.guide.but('Suis-la.'); }); }
+  partir() {
     const { a, E } = this, { r, d } = a, B = d.mine.barque, F = d.mine.fleur, Q = d.mine.coquillage, c = r.cam, H = r.cine.heros; a.faits.add('ii_fin'); a.guide.vider(); r.changer('fin'); d.groupe.add(F); this.asseoir(); const b0 = B.position.clone(), r0 = B.rotation.clone(); let fin = false; E.regard = null;
     const poser = (o: THREE.Object3D, x: number, y: number, z: number, rx: number) => { o.visible = true; o.position.copy(B.localToWorld(V(x, y, z))); o.rotation.set(rx, B.rotation.y + 0.5, o === F ? -1.35 : 0.2, 'YXZ'); }, loin = (s: number) => { const u = Math.max(0, s); const x = b0.x - 0.18 * u, z = b0.z - 0.9 * u - 0.03 * u * u; B.position.set(x, Math.max(-5.22 + 0.07 * Math.sin(u * 1.1), solActe(x, z) + 0.16), z); B.rotation.set(0.03 * Math.sin(u * 0.9), -0.12, 0.05 * Math.sin(u * 0.7), 'YXZ'); B.updateMatrixWorld(true); }, elle = (dt: number) => { const p = B.localToWorld(V(0.02, 0, -1.42)); E.p.x = p.x; E.p.z = p.z; E.haut = p.y - solActe(p.x, p.z); E.p.y = p.y; E.face = B.rotation.y + 0.2; E.avancer(dt); }, lui = (s: number, dt: number) => { const p = B.localToWorld(V(0, -0.42, 0.78)), k = Math.sin(s * 1.5); H.groupe.visible = true; H.groupe.position.copy(p); H.groupe.rotation.set(0, B.rotation.y + Math.PI, 0); jouerPoses(H, [[0, { ...DEBOUT, y: 0.72, bassin: [0.05], torse: [0.2 + 0.2 * k], tete: [-0.1 - 0.1 * k], hd: [-1.45, 0, -0.12], gd: [1.3], hg: [-1.45, 0, 0.12], gg: [1.3], ed: [-0.85 - 0.3 * k, 0, -0.1], cd: [-0.7 + 0.5 * k], eg: [-0.85 - 0.3 * k, 0, 0.1], cg: [-0.7 + 0.5 * k] }]], 0); a.habit.dt = dt; };
     const vue = (p: THREE.Vector3, m: THREE.Vector3, f: number) => { c.position.copy(p); c.lookAt(m); c.fov = f; c.updateProjectionMatrix(); }; const L: Plan[] = [

@@ -20,7 +20,7 @@ const ARRETS: Pose[] = [
 export type EtatV = 'absent' | 'dort' | 'suit' | 'prend' | 'brise';
 export interface VuV { j: THREE.Vector3; /** Vitesse de Brother. */ v: number; regard: THREE.Vector3; chemins: Chemins; t: number; treve: boolean }
 export class Vitrier {
-  readonly groupe = new THREE.Group(); readonly s = new Personnage('nu'); p = V(); cap = 0; etat: EtatV = 'absent'; e = 0; /** Coups reçus. */ coups = 0; /** On l'a vu, une fois, dans l'éclat. */ connu = false; /** À quel point on le voit, 0 à 1. */ vu = 0;
+  readonly groupe = new THREE.Group(); readonly s = new Personnage('nu'); p = V(); cap = 0; etat: EtatV = 'absent'; e = 0; /** Coups reçus. */ coups = 0; /** On l'a vu, une fois, dans l'éclat. */ connu = false; /** À quel point on le voit, 0 à 1. */ vu = 0; /** Secondes pendant lesquelles on sait encore où il est, après l'avoir vu dans l'éclat. */ memoire = 0;
   private os = {} as Record<Os, THREE.Bone>; private uVu = { value: 0 }; private uT = { value: 0 }; private uB = { value: 0 }; private phase = 0; private depuis = 0; private arret = 0; private dir = V(); private corps: THREE.Object3D[] = [];
   ev: { tinte(p: THREE.Vector3, d: number): void; prend(): void; touche(p: THREE.Vector3): void; brise(p: THREE.Vector3): void } = { tinte() {}, prend() {}, touche() {}, brise() {} };
   constructor() {
@@ -30,7 +30,7 @@ export class Vitrier {
   }
   /** Il se fond dans ce qu'il y a derrière : il n'en reste qu'un bord, qui tremble. */
   private cacher(m: THREE.MeshStandardMaterial, chair: boolean) {
-    const f = m.onBeforeCompile.bind(m), c = m.customProgramCacheKey(); m.transparent = true; m.onBeforeCompile = (s, r) => { f(s, r); s.uniforms.uVu = this.uVu; s.uniforms.uT = this.uT; s.uniforms.uB = this.uB; s.fragmentShader = 'uniform float uVu,uT,uB;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>\n{ float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.6); float d=length(vViewPosition); float g=fract(sin(dot(floor(gl_FragCoord.xy*.5),vec2(12.98,78.2)))*43758.5); float bord=${chair ? '0.' : 'fr*(.10+.05*sin(uT*1.7+d*3.))*smoothstep(1.2,3.5,d)'}; if(uVu<.985&&g>max(uVu,.0)+${chair ? '0.' : '.999'}) discard; gl_FragColor.a=max(uVu,bord); }`); }; m.customProgramCacheKey = () => c + '|cache' + chair; return m;
+    const f = m.onBeforeCompile.bind(m), c = m.customProgramCacheKey(); m.transparent = true; m.onBeforeCompile = (s, r) => { f(s, r); s.uniforms.uVu = this.uVu; s.uniforms.uT = this.uT; s.uniforms.uB = this.uB; s.fragmentShader = 'uniform float uVu,uT,uB;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>\n{ float fr=pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.6); float d=length(vViewPosition); float g=fract(sin(dot(floor(gl_FragCoord.xy*.5),vec2(12.98,78.2)))*43758.5); float bord=${chair ? '0.' : 'fr*fr*(.022+.02*sin(uT*1.7+d*3.))*smoothstep(1.2,3.5,d)'}; if(uVu<.985&&g>max(uVu,.0)+${chair ? '0.' : '.999'}) discard; gl_FragColor.a=max(uVu,bord); }`); }; m.customProgramCacheKey = () => c + '|cache' + chair; return m;
   }
   get la() { return this.etat !== 'absent' && this.etat !== 'brise'; } tete(v = V()) { return this.os.tete.getWorldPosition(v).add(V(0, 0.12, 0)); }
   passer(e: EtatV) { this.etat = e; this.e = 0; this.groupe.visible = e !== 'absent' && e !== 'brise'; }
@@ -39,9 +39,9 @@ export class Vitrier {
   /** Repose le corps là où il est. */ poserLa() { this.figer(); }
   /** Dans l'éclat, il est tout entier. */ refleter(oui: boolean) { this.uVu.value = oui ? 1 : this.vu; }
   viser(o: THREE.Vector3, d: THREE.Vector3, max: number) { if (!this.la) return -1; let m = -1; for (const [h, r] of [[1.95, 0.2], [1.5, 0.34], [1.0, 0.3], [0.45, 0.26]]) { const a = this.p.clone().add(V(0, h, 0)).sub(o), l = a.dot(d); if (l < 0 || l > max + 0.4 || a.lengthSq() - l * l > r * r) continue; if (m < 0 || l < m) m = l; } return m; }
-  toucher(p: THREE.Vector3, n = 1) { if (!this.la || this.etat === 'prend') return; this.connu = true; this.vu = 1; this.coups += n; if (this.coups >= 4) { this.passer('brise'); this.ev.brise(p); } else { this.passer('suit'); this.ev.touche(p); } }
+  toucher(p: THREE.Vector3, n = 1) { if (!this.la || this.etat === 'prend') return; this.connu = true; this.vu = 0.7; this.memoire = 6; this.coups += n; if (this.coups >= 4) { this.passer('brise'); this.ev.brise(p); } else { this.passer('suit'); this.ev.touche(p); } }
   avancer(dt: number, c: VuV) {
-    this.uT.value = c.t; if (!this.la) return; this.e += dt; const dx = c.j.x - this.p.x, dz = c.j.z - this.p.z, d = Math.hypot(dx, dz) || 1; const but = this.etat === 'prend' ? 1 : this.connu ? 0.34 + 0.4 * lisse(c.v, 0.5, 3) : 0; this.vu += (but - this.vu) * Math.min(1, dt * (but > this.vu ? 5 : 0.8)); this.uVu.value = this.vu;
+    this.uT.value = c.t; if (!this.la) return; this.e += dt; const dx = c.j.x - this.p.x, dz = c.j.z - this.p.z, d = Math.hypot(dx, dz) || 1; this.memoire = Math.max(0, this.memoire - dt); const but = this.etat === 'prend' ? 1 : this.connu ? (0.05 + 0.13 * lisse(c.v, 0.5, 3)) * lisse(this.memoire, 0, 3) : 0; for (const o of this.corps) o.castShadow = this.vu > 0.6; this.vu += (but - this.vu) * Math.min(1, dt * (but > this.vu ? 5 : 0.8)); this.uVu.value = this.vu;
     if (this.etat === 'suit' && !c.treve && c.v > 0.25) { // exactement tant que tu marches, et un peu plus vite que toi
       const v = Math.min(5.6, c.v * (d > 9 ? 1.45 : d > 3.2 ? 1.12 : 0.98)) * dt; c.chemins.aller(this.p, c.j, v / dt, dt, this.dir); this.p.y += (solActe(this.p.x, this.p.z) - this.p.y) * Math.min(1, dt * 10); this.phase += v * cadence(1.4, 1.1); this.depuis += v; const w = Math.atan2(dx, dz) - this.cap; this.cap += Math.atan2(Math.sin(w), Math.cos(w)) * Math.min(1, dt * 6);
       if (this.depuis > 0.62) { this.depuis = 0; let a = Math.floor(Math.random() * ARRETS.length); if (a === this.arret) a = (a + 1) % ARRETS.length; this.arret = a; this.ev.tinte(this.p, d); }

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 export const ZA = 3000;
-export const enActe = (z: number) => z > 1780 && z < 3100;
+export const enActe = (z: number) => z > 1400 && z < 3100;
 const lisse = (a: number, b: number, v: number) => { const k = Math.min(1, Math.max(0, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 const hz = (a: number, b: number) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 export const bruit = (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return (hz(i, j) * (1 - a) + hz(i + 1, j) * a) * (1 - b) + (hz(i, j + 1) * (1 - a) + hz(i + 1, j + 1) * a) * b; };
@@ -10,7 +10,7 @@ export const bruit = (x: number, y: number) => { const i = Math.floor(x), j = Ma
 /** Le fond de la tranchée, de coude en coude. */
 export const TRANCHEE: [number, number][] = [[0, -3], [0, 10], [5, 16], [5, 28], [-1.5, 34], [-1.5, 53]];
 /** Les lieux, de n à n. */
-export const LIEUX = { tranchee: [-4, 53], abri: [53, 63], escalier: [63, 71], front: [71, 135], maison: [135, 173], cour: [173, 186], eglise: [186, 226], descente: [226, 237], crypte: [237, 310], sortie: [310, 322], tempete: [322, 380], puits: [380, 430], rue: [430, 512], immeuble: [512, 541], marche: [541, 690], cage: [690, 702], gare: [702, 730], galerie: [730, 755], pendus: [755, 785], boyau: [785, 809], dortoir: [809, 837], veine: [837, 853], cristaux: [853, 912], caverne: [912, 987], fourche: [987, 1041], fuite: [1041, 1093], plage: [1093, 1200] } as const;
+export const LIEUX = { tranchee: [-4, 53], abri: [53, 63], escalier: [63, 71], front: [71, 135], maison: [135, 173], cour: [173, 186], eglise: [186, 226], descente: [226, 237], crypte: [237, 310], sortie: [310, 322], tempete: [322, 380], puits: [380, 430], rue: [430, 512], immeuble: [512, 541], marche: [541, 690], cage: [690, 702], gare: [702, 730], galerie: [730, 755], pendus: [755, 785], boyau: [785, 809], dortoir: [809, 837], veine: [837, 860], atelier: [860, 935], cristaux: [935, 994], minerai: [994, 1100], geant: [1100, 1212], noir: [1212, 1268], caverne: [1268, 1343], fourche: [1343, 1397], fuite: [1397, 1449], plage: [1449, 1556] } as const;
 export type Lieu = keyof typeof LIEUX;
 export const lieuDe = (n: number): Lieu => { for (const k of Object.keys(LIEUX) as Lieu[]) if (n < LIEUX[k][1]) return k; return 'plage'; };
 /** Le sol s'ouvre : on ne passe que d'un élan. */
@@ -30,6 +30,9 @@ export function dehors(x: number, n: number) {
   h += lisse(404, 424, n) * (10 + 14 * bruit(x * 0.03, n * 0.03)) * lisse(-1, 6, n - 402 - 0 * a);
   return h;
 }
+/** Le sol des grandes salles : ce qui se gonfle, ce qui se creuse. */
+export const salles2 = (x: number, n: number) => { const a = Math.abs(x), m = lisse(1010, 1024, n) * (1 - lisse(1072, 1084, n)), g = lisse(1112, 1126, n) * (1 - lisse(1180, 1194, n)), l = m ? Math.abs(x - 3 * Math.sin((n - 1018) * 0.105)) : 0; return m * (-1.5 * lisse(2.6, 5.2, l) * (1 - lisse(19, 25, a)) + 4 * lisse(20, 30, a) + (bruit(x * 0.4, n * 0.4) - 0.5) * 0.3) + g * ((bruit(x * 0.08, n * 0.08) - 0.5) * 1.6 * lisse(9, 20, a) + 6 * lisse(24, 40, a)); };
+/** Le chemin sur l'eau, dans la salle de minerai. */ export const digue = (n: number) => 3 * Math.sin((n - 1018) * 0.105) * lisse(1010, 1020, n) * (1 - lisse(1076, 1086, n));
 /** Le sol sous les pieds. */
 export function solActe(x: number, z: number) {
   const n = ZA - z; if (n > 690) return solMine(x, n); if (n > 440) return 0; // la rue de la démo : à plat
@@ -43,27 +46,38 @@ export function solActe(x: number, z: number) {
 export const lieu = (n: number, x = 0, y = 0) => new THREE.Vector3(x, solActe(x, ZA - n) + y, ZA - n);
 export const avance = (z: number) => ZA - z;
 /** Ce qu'on foule. */
-export const matiereSol = (x: number, n: number): 'terre' | 'bois' | 'dalle' | 'sable' => n < 53 ? (n > 14 && n < 30 ? 'bois' : 'terre') : n < 71 ? 'bois' : n < 135 ? 'sable' : n < 173 ? 'bois' : n < 186 ? 'terre' : n > 690 ? (n < 702 ? 'bois' : n > 922 && n < 978 ? 'terre' : n > 1097 ? 'sable' : 'dalle') : n < 311 ? 'dalle' : n < 430 ? 'sable' : n > 512 && n < 541 ? 'bois' : 'dalle';
+export const matiereSol = (x: number, n: number): 'terre' | 'bois' | 'dalle' | 'sable' => n < 53 ? (n > 14 && n < 30 ? 'bois' : 'terre') : n < 71 ? 'bois' : n < 135 ? 'sable' : n < 173 ? 'bois' : n < 186 ? 'terre' : n > 690 ? (n < 702 ? 'bois' : (n > 1278 && n < 1334) || (n > 1112 && n < 1200) ? 'terre' : n > 1453 ? 'sable' : 'dalle') : n < 311 ? 'dalle' : n < 430 ? 'sable' : n > 512 && n < 541 ? 'bois' : 'dalle';
 
 // ---------------------------------------------------------------- l'arc II : la mine
 export type Profil = [number, number, number, number, number][];
 /** Un seul long boyau, qui s'élargit en salles. [n, écart, demi-largeur, voûte, sol] */
-export const MINE: Profil = [[701.4, 0, 1.75, 3, 0], [703, 0, 1.9, 3, 0], [705, 0, 5, 4.7, 0], [726, 0, 5, 4.6, 0], [729.5, 0, 1.9, 2.8, 0], [738, -2.4, 1.7, 2.6, -0.2], [746, -5, 1.65, 2.5, -0.6], [753, -6, 1.9, 2.8, -0.9], [756.5, -6, 8.6, 11, -0.9], [781, -6, 8.6, 11, -0.9], [785, -6, 1.7, 2.6, -1], [794, -3, 1.35, 2.4, -1.4], [802, 1, 1.5, 2.5, -1.7], [806.5, 1, 1.8, 2.7, -1.8], [809.5, 1, 7.2, 4.5, -1.8], [833.5, 1, 7.2, 4.5, -1.8], [837, 1, 1.8, 2.7, -1.9], [846, -2, 1.7, 2.8, -2.5], [853, -3, 2.6, 3.8, -2.8],
-  [860, -3, 4.8, 6.4, -3.1], [872, 2, 3.4, 5, -3.6], [886, -4, 5.4, 7.6, -4.2], [900, 0, 3.6, 5.4, -4.7], [911, 2, 2.1, 3.3, -5.2], [919, 2, 9, 9, -5.6], [934, 0, 33, 34, -6], [966, 0, 33, 34, -6], [981, 0, 9, 8, -6], [986, 0, 1.9, 2.8, -6], [991, 0, 2, 3, -6], [994, 0, 6.6, 4.7, -6], [1002, 0, 6.6, 4.7, -6], [1005, 0, 0.3, 3.8, -6]];
+export const MINE: Profil = [[701.4, 0, 1.75, 3, 0], [703, 0, 1.9, 3, 0], [705, 0, 5, 4.7, 0], [726, 0, 5, 4.6, 0], [729.5, 0, 1.9, 2.8, 0], [738, -2.4, 1.7, 2.6, -0.2], [746, -5, 1.65, 2.5, -0.6], [753, -6, 1.9, 2.8, -0.9], [756.5, -6, 8.6, 11, -0.9], [781, -6, 8.6, 11, -0.9], [785, -6, 1.7, 2.6, -1], [794, -3, 1.35, 2.4, -1.4], [802, 1, 1.5, 2.5, -1.7], [806.5, 1, 1.8, 2.7, -1.8], [809.5, 1, 7.2, 4.5, -1.8], [833.5, 1, 7.2, 4.5, -1.8], [837, 1, 1.8, 2.7, -1.9], [846, -2, 1.7, 2.8, -2.5], [853, -3, 1.6, 2.6, -2.8], [860, -3, 1.7, 2.7, -2.8],
+  // l'atelier de la Couseuse : deux salles, un étranglement
+  [864, -3, 8.6, 7.4, -2.8], [884, -3, 9.4, 8.2, -2.8], [889, -5, 2.4, 3.6, -2.8], [893, -5, 2.4, 3.6, -2.8], [898, -3, 10, 9.4, -2.8], [914, -3, 10, 9.4, -2.8], [919, -3, 1.6, 2.6, -2.8], [931, -3, 1.6, 2.6, -2.8], [935, -3, 2.6, 3.8, -2.8],
+  // la veine de cristal
+  [942, -3, 4.8, 6.4, -3.1], [954, 2, 3.4, 5, -3.6], [968, -4, 5.4, 7.6, -4.2], [982, 0, 3.6, 5.4, -4.7], [993, 2, 2.1, 3.3, -5.2],
+  // la grande salle de minerai
+  [1001, 1, 1.7, 2.7, -5.4], [1006, 0, 9, 9, -5.8], [1018, 0, 30, 32, -6], [1078, 0, 30, 32, -6], [1090, 0, 8, 8, -6], [1095, 0, 1.8, 2.8, -6], [1103, 0, 1.8, 2.8, -6],
+  // la salle de jeu du géant
+  [1108, 0, 10, 10, -6], [1121, 0, 40, 44, -6], [1185, 0, 40, 44, -6], [1198, 0, 8, 8, -6], [1203, 0, 1.7, 2.7, -6], [1214, 0, 1.7, 2.7, -6],
+  // la salle sans lumière
+  [1219, 0, 13, 7, -6], [1250, 0, 13, 7, -6], [1255, 0, 1.7, 2.7, -6], [1266, 1.4, 1.8, 2.8, -5.7],
+  // la caverne aux fleurs, et la fourche
+  [1275, 2, 9, 9, -5.6], [1290, 0, 33, 34, -6], [1322, 0, 33, 34, -6], [1337, 0, 9, 8, -6], [1342, 0, 1.9, 2.8, -6], [1347, 0, 2, 3, -6], [1350, 0, 6.6, 4.7, -6], [1358, 0, 6.6, 4.7, -6], [1361, 0, 0.3, 3.8, -6]];
 /** À droite, à gauche : deux galeries, que rien ne distingue. */
-export const DROITE: Profil = [[1001, 3.7, 1.5, 2.5, -6], [1008, 4.2, 1.5, 2.5, -6], [1017, 7.6, 1.55, 2.6, -6], [1022, 8.4, 2.1, 3.6, -6], [1028, 8.2, 2.1, 3.6, -6], [1034, 5.4, 1.5, 2.5, -6], [1041, 1.0, 1.5, 2.5, -6]];
+export const DROITE: Profil = [[1357, 3.7, 1.5, 2.5, -6], [1364, 4.2, 1.5, 2.5, -6], [1373, 7.6, 1.55, 2.6, -6], [1378, 8.4, 2.1, 3.6, -6], [1384, 8.2, 2.1, 3.6, -6], [1390, 5.4, 1.5, 2.5, -6], [1397, 1.0, 1.5, 2.5, -6]];
 export const GAUCHE: Profil = DROITE.map(([n, x, w, h, y]) => [n, -x, w, h, y]);
-export const SUITE: Profil = [[1038, 0, 0.3, 3, -6], [1040.5, 0, 3.6, 3.4, -6], [1044, 0, 1.9, 2.8, -6], [1054, 3, 1.75, 2.7, -6], [1064, -1.6, 1.75, 2.7, -5.6], [1076, 1.4, 1.75, 2.7, -4.8], [1086, 0, 1.75, 2.7, -4.0], [1091, 0, 2.1, 3, -3.8], [1097, 0, 3.4, 4.4, -3.7]];
+export const SUITE: Profil = [[1394, 0, 0.3, 3, -6], [1396.5, 0, 3.6, 3.4, -6], [1400, 0, 1.9, 2.8, -6], [1410, 3, 1.75, 2.7, -6], [1420, -1.6, 1.75, 2.7, -5.6], [1432, 1.4, 1.75, 2.7, -4.8], [1442, 0, 1.75, 2.7, -4.0], [1447, 0, 2.1, 3, -3.8], [1453, 0, 3.4, 4.4, -3.7]];
 /** Le profil, à cet endroit : [écart, demi-largeur, voûte, sol]. */
 export function lireProfil(P: Profil, n: number): [number, number, number, number] { let i = 0; while (i < P.length - 2 && n > P[i + 1][0]) i++; const a = P[i], b = P[i + 1], k = lisse(a[0], b[0], n); return [1, 2, 3, 4].map((j) => a[j] + (b[j] - a[j]) * k) as [number, number, number, number]; }
-export const axe = (n: number) => (n < 1003 ? lireProfil(MINE, n)[0] : n < 1039 ? 0 : n < 1097 ? lireProfil(SUITE, n)[0] : 0);
+export const axe = (n: number) => (n < 1359 ? lireProfil(MINE, n)[0] : n < 1395 ? 0 : n < 1453 ? lireProfil(SUITE, n)[0] : 0);
 /** La cage qui descend : son plancher est un sol. */
 export const cageMine = { y: 0 };
 /** Le sol manque : on ne passe que d'un élan. */
-export const FAILLES2: [number, number][] = [[1058, 1061.4], [1070, 1073.6]];
-/** Où commence la mer. */ export const RIVE = 1150;
+export const FAILLES2: [number, number][] = [[1414, 1417.4], [1426, 1429.6]];
+/** Où commence la mer. */ export const RIVE = 1506;
 export function solMine(x: number, n: number) {
-  if (n < 702) return cageMine.y; if (n > 1094) { const m = lisse(1094, 1104, n), a = Math.abs(x); return -3.7 + m * ((bruit(x * 0.09, n * 0.09) - 0.5) * 0.7 - 1.1 * lisse(1108, RIVE, n) - 2.4 * lisse(RIVE - 2, RIVE + 16, n) + 9 * lisse(16, 34, a) * (1 - lisse(RIVE - 12, RIVE + 6, n)) * (0.6 + bruit(x * 0.05, n * 0.05))); }
-  if (FAILLES2.some(([a, b]) => n > a && n < b)) return -20; const P = n < 1004 ? MINE : n < 1039 ? DROITE : SUITE, y = lireProfil(P, n)[3], c = lisse(916, 930, n) * (1 - lisse(970, 982, n)); if (n > 754 && n < 783) return y; if (n > 809 && n < 835) return y;
-  return y + (bruit(x * 0.7, n * 0.7) - 0.5) * 0.16 * lisse(703, 706, n) + c * ((bruit(x * 0.13, n * 0.13) - 0.5) * 1.1 + 5 * lisse(17, 31, Math.abs(x)));
+  if (n < 702) return cageMine.y; if (n > 1450) { const m = lisse(1450, 1460, n), a = Math.abs(x); return -3.7 + m * ((bruit(x * 0.09, n * 0.09) - 0.5) * 0.7 - 1.1 * lisse(1464, RIVE, n) - 2.4 * lisse(RIVE - 2, RIVE + 16, n) + 9 * lisse(16, 34, a) * (1 - lisse(RIVE - 12, RIVE + 6, n)) * (0.6 + bruit(x * 0.05, n * 0.05))); }
+  if (FAILLES2.some(([a, b]) => n > a && n < b)) return -20; const P = n < 1360 ? MINE : n < 1395 ? DROITE : SUITE, y = lireProfil(P, n)[3], c = lisse(1272, 1286, n) * (1 - lisse(1326, 1338, n)); if (n > 754 && n < 783) return y; if ((n > 861 && n < 932) || (n > 1216 && n < 1253)) return y; if (n > 809 && n < 835) return y;
+  return y + salles2(x, n) + (bruit(x * 0.7, n * 0.7) - 0.5) * 0.16 * lisse(703, 706, n) + c * ((bruit(x * 0.13, n * 0.13) - 0.5) * 1.1 + 5 * lisse(17, 31, Math.abs(x)));
 }
