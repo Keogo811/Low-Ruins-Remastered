@@ -23,15 +23,15 @@ Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 38 Mo) et d
 
 **Stone.** Ton uniforme, en pierre. Les balles le ralentissent, rien ne le tue. Parfois, ce n'est qu'une statue aux yeux éteints. Il passe par les fenêtres, les murs et les toits, et ce que tu as vu au bout de la rue n'y était peut-être pas. Il ne t'attrape jamais, et ne fouille jamais ta cachette, deux fois de suite de la même façon. Glisse-toi sous un drap vide, près d'une bougie, et ne respire plus.
 
-**L'Ombre.** Un visage de marbre calme, sur une bouche qui ne l'est pas. Trois de ses coups te tuent. Ton couteau a besoin de trois luttes : la gorge, le masque, la fin.
+**L'Ombre.** Un visage de marbre calme, sur une bouche qui ne l'est pas. Elle se cache dans le sol, dans les murs, au plafond, et elle bondit. Deux de ses coups te tuent. Ton couteau a besoin de trois luttes : la gorge, le masque, la fin.
 
 **Le Vitrier** (arc II). Il est fait du même cristal que la veine où il vit, et il ne bouge que si tu bouges. À l'œil, il n'y a rien. L'éclat de miroir le montre ; ensuite, tu le devines quelques secondes, puis il s'efface de nouveau.
 
 **L'Appât** (arc II). Elle a la même robe, la même torche, les mêmes gestes. Rien ne la distingue à l'œil nu. La suivre coûte presque toute ta vie.
 
-**La Couseuse** (arc II). Elle est aveugle et sourde. Ses fils sentent pour elle : touche-en un, elle vient. Une balle dans un fil, au loin, l'envoie là-bas.
+**La Couseuse** (arc II). On sent ses mains avant de la voir. Elle est aveugle et sourde. Ses fils sentent pour elle : touche-en un, elle vient. Une balle dans un fil, au loin, l'envoie là-bas.
 
-**La Ronde** (arc II). Six sœurs de pierre, dans une salle sans lumière. Elles n'avancent que dans le noir, et ta pile est fatiguée.
+**La Ronde** (arc II). Six sœurs de pierre, dans une salle sans lumière. Elles n'avancent que dans le noir, et ta pile est fatiguée. La sortie est derrière la pierre qui frappe trois coups.
 
 **Le Géant** (arc II). Il joue aux petits soldats. Il ne sait pas que tu es là, et c'est tout le danger.
 

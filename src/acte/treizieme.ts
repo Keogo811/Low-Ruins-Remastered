@@ -14,7 +14,7 @@ export type Entree = 'toit' | 'vitre' | 'mur';
 /** Comment il court en ce moment. On ne doit jamais pouvoir prendre son rythme. */
 type Allure = 'course' | 'rue' | 'marche' | 'arret';
 /** Le joueur marche à 3,15 m/s et court à 6. */
-export const TREIZE = { ronde: 1.25, marche: 1.7, course: 5.05, rue: 7.7, sonne: 4.5, balles: 3, degats: 4, vue: 17, entend: 11, /** Il lève la lame, puis il frappe. */ arme: 0.66, allonge: 2.25 };
+export const TREIZE = { ronde: 1.25, marche: 1.7, course: 5.05, rue: 7.7, sonne: 4.5, balles: 3, degats: 6, vue: 17, entend: 11, /** Il lève la lame, puis il frappe. */ arme: 0.66, allonge: 2.25 };
 export interface VuT { t: number; j: THREE.Vector3; yeux: number; cache: boolean; /** Devant la place prise. */ devant: THREE.Vector3 | null; /** Il s'est trahi. */ trahi: boolean; /** Mètres à la ronde. */ bruit: number; lampe: boolean; accroupi: boolean; /** On le regarde. */ regarde: boolean; /** Il traverse l'instant. */ elan: boolean; chemins: Chemins; couvert(a: THREE.Vector3, b: THREE.Vector3): boolean }
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lisse = THREE.MathUtils.smoothstep;
 

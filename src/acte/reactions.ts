@@ -15,7 +15,7 @@ export class Reactions {
   private dites = new Set<string>(); private repos = 6; constructor(private dire: (m: string, d: number) => void, private geste: (g: Geste) => void) {}
   avancer(dt: number) { this.repos -= dt; }
   /** Elle a quelque chose à dire là-dessus, ou elle n'a plus rien à en dire. */
-  sur(k: string, force = false) { if (this.repos > 0 && !force) return false; const q = MOTS[k].find(([m]) => !this.dites.has(m)); if (!q) return false; this.dites.add(q[0]); this.repos = 13 + 9 * Math.random(); this.dire(q[0], q[1]); if (q[2]) this.geste(q[2]); return true; }
+  sur(k: string, force = false) { if (this.repos > 0 && !force) return false; const q = MOTS[k].find(([m]) => !this.dites.has(m)); if (!q) return false; this.dites.add(q[0]); this.repos = 38 + 30 * Math.random(); this.dire(q[0], q[1]); if (q[2]) this.geste(q[2]); return true; }
   /** Une scène parle : elle ne coupe pas la parole. */ taire(s = 9) { this.repos = Math.max(this.repos, s); }
 }
 void THREE;

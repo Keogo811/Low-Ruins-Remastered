@@ -65,6 +65,7 @@ export class Joueur {
   /** L'arme est rangée : il tient les rames. */ range = false;
   /** Assis dans la barque : sa place, et rien d'autre ne le déplace. */ abord: THREE.Vector3 | null = null;
   /** Assez près d'un point du sol. */ auSolA(p: THREE.Vector3) { return Math.abs(p.y - this.p.y) < 1 && !this.abord && !this.pris; }
+  /** Ailleurs, tourné autrement, sans rien changer d'autre. */ perdre(x: number, y: number, z: number, lacet: number) { this.p.set(x, y, z); this.v.set(0, 0, 0); this.lacet = this.lacetCorps = lacet; }
   replacer(z: number, x = 0) { this.p.set(x, hauteur(x, z), z); this.v.set(0, 0, 0); this.lacet = this.lacetCorps = 0; this.tangage = 0.02; this.arme.remplir(); this.stress = 0; this.accroupi = false; }
 
   tourner(dx: number, dy: number, s: number) {

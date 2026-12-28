@@ -23,15 +23,15 @@ To play, download [`dist/jeu.html`](dist/jeu.html) (about 38 MB) and double-clic
 
 **Stone.** Your uniform, in stone. Bullets slow him down, nothing kills him. Sometimes he is only a statue with his eyes off. He comes through windows, walls and roofs, and what you saw at the end of the street may not have been there. He never grabs you, or searches your hiding place, the same way twice in a row. Slip under an empty sheet, by a candle, and stop breathing.
 
-**The Shadow.** A calm marble face over a mouth that is not. Three of its blows kill you. Your knife needs three struggles: the throat, the mask, the end.
+**The Shadow.** A calm marble face over a mouth that is not. It hides in the floor, in the walls, on the ceiling, and it leaps. Two of its blows kill you. Your knife needs three struggles: the throat, the mask, the end.
 
 **The Glazier** (Arc II). He is made of the same crystal as the vein he lives in, and he only moves when you move. To the eye there is nothing. The mirror shard shows him; you can make him out for a few seconds after that, then he fades again.
 
 **The Lure** (Arc II). It has the same dress, the same torch, the same gestures. Nothing sets it apart to the naked eye. Following it costs almost your whole life.
 
-**The Seamstress** (Arc II). She is blind and deaf. Her threads feel for her: touch one, and she comes. A bullet through a distant thread sends her over there.
+**The Seamstress** (Arc II). You feel her hands before you see her. She is blind and deaf. Her threads feel for her: touch one, and she comes. A bullet through a distant thread sends her over there.
 
-**The Round** (Arc II). Six stone sisters in a room with no light. They only move in the dark, and your battery is tired.
+**The Round** (Arc II). Six stone sisters in a room with no light. They only move in the dark, and your battery is tired. The way out is behind the stone that knocks three times.
 
 **The Giant** (Arc II). He is playing with toy soldiers. He does not know you are there, and that is the whole danger.
 

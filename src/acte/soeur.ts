@@ -66,9 +66,16 @@ export class Soeur {
     // ---- le regard : les yeux d'abord, les épaules un peu, jamais d'un coup
     S.groupe.position.copy(this.p); S.groupe.rotation.set(0, this.cap, 0); const cache = this.geste === 'blottie' || this.geste === 'oreilles' || this.geste === 'yeux' ? 1 - w : this.avant === 'blottie' || this.avant === 'yeux' ? w : 1;
     { const L = this.regard ? this.regard : this.p.clone().add(V(Math.sin(this.cap) * 5, 1.2, Math.cos(this.cap) * 5)); if (this.oeil.lengthSq() < 1) this.oeil.copy(L); this.oeil.lerp(L, 1 - Math.exp(-dt * 5)); const h = this.p.clone().add(V(0, 1.18 * (S.bassin.position.y / 0.95), 0)), y = borne(tour(Math.atan2(this.oeil.x - h.x, this.oeil.z - h.z) - this.cap), -1.5, 1.5), x = borne(-Math.atan2(this.oeil.y - h.y, Math.hypot(this.oeil.x - h.x, this.oeil.z - h.z)), -0.75, 0.6); this.yaw += (y - this.yaw) * Math.min(1, dt * 7); this.pit += (x - this.pit) * Math.min(1, dt * 7); S.torse.rotation.y += this.yaw * 0.24 * cache * (1 - co); S.tete.rotation.y += this.yaw * 0.7 * cache; S.tete.rotation.x += (this.pit - S.torse.rotation.x * 0.7) * cache; S.tete.rotation.z += -0.12 * this.yaw * cache; }
-    this.habit.dt = dt; this.habit.suivre(S); this.mains(this.avant, 1 - w); this.mains(this.geste, w); this.placerTorche(dt);
+    this.articuler(dt); this.habit.dt = dt; this.habit.suivre(S); this.mains(this.avant, 1 - w); this.mains(this.geste, w); this.placerTorche(dt);
   }
   private yaw = 0; private pit = 0;
+  /** Sa bouche : un trait sur un visage qui ne bouge pas. Quand elle parle, le trait s'ouvre. */ private bouche: THREE.Mesh | null = null; private dit = 0; private ouv = 0; private syl = 0;
+  parler(s: number) { this.dit = s; }
+  private articuler(dt: number) {
+    if (!this.bouche) { const g = new THREE.CircleGeometry(1, 20), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setY(i, -0.35 * p.getY(i) * 0 - 0.32 * (1 - p.getX(i) ** 2)); const o = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#4a1f1b', roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide })); o.visible = false; this.habit.os('head').add(o); this.bouche = o; }
+    this.dit -= dt; this.syl -= dt; if (this.syl < 0) { this.syl = 0.075 + Math.random() * 0.075; this.but_ = this.dit > 0 ? (Math.random() < 0.22 ? 0 : 0.35 + 0.65 * Math.random()) : 0; } this.ouv += (this.but_ - this.ouv) * Math.min(1, dt * 26); const o = this.bouche; o.visible = this.ouv > 0.06; o.position.set(BOUCHE[0], BOUCHE[1], BOUCHE[2]); o.rotation.x = BOUCHE[3]; o.scale.set(0.021 - 0.005 * this.ouv, 0.004 + 0.018 * this.ouv, 1);
+  }
+  private but_ = 0;
   private vers(o: THREE.Object3D, x: number, y: number, z: number, k: number) { o.quaternion.slerp(Q.setFromEuler(E.set(x, y, z)), k); }
   private poserGeste(g: Geste, k: number) { if (k <= 0 || g === 'rien') return; const S = this.s, q = GESTES[g](this.depuis, this.t, this.siege) as Record<string, number | number[]>, J: Record<string, THREE.Object3D> = { bassin: S.bassin, torse: S.torse, tete: S.tete, ed: S.epaules[0], cd: S.coudes[0], md: S.mains[0], eg: S.epaules[1], cg: S.coudes[1], mg: S.mains[1], hd: S.hanches[0], gd: S.genoux[0], pd: S.pieds[0], hg: S.hanches[1], gg: S.genoux[1], pg: S.pieds[1] }; for (const n of OS) { const v = q[n] as number[] | undefined; if (!v) continue; const torche = this.aTorche && !this.plante && this.porte > 0.4 && (n === 'ed' || n === 'cd') && g !== 'salut'; if (torche) continue; this.vers(J[n], v[0], v[1] ?? 0, v[2] ?? 0, k); } if (q.y !== undefined) S.bassin.position.y += ((q.y as number) - S.bassin.position.y) * k; }
   /** Les mains qui vont quelque part vraiment. */
@@ -85,4 +92,5 @@ export class Soeur {
     if (this.flamme) this.flamme.scale.set(0.2, 0.2 * (1 + 0.08 * Math.sin(this.t * 13)), 0.2);
   }
 }
+/** Où est sa bouche, sur l'os de la tête : x, y, z, bascule. */ export const BOUCHE = [0, 0.006, 0.1235, 0.45];
 const Q = new THREE.Quaternion(), E = new THREE.Euler();

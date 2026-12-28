@@ -146,7 +146,7 @@ function lancer() {
     joueur.stress = peur.niveau; joueur.miroir = libre && joueur.touches.has('KeyE') && joueur.aMiroir;
     joueur.avancer(dt, t, libre); if (gachette && libre) tirer(true); vivreObjets(); panne = Math.max(0, panne - dt);
     if (etat === 'menu') arc1.accueillir(dt, t); if (etat === 'mort') cam.rotation.z += 0.12;
-    cine.avancer(dt); arc1.avancer(dt, t); sansCoup += dt; if (sansCoup > 6 && vie < 5 && libre) { vie++; sansCoup = 4.5; }
+    cine.avancer(dt); arc1.avancer(dt, t); sansCoup += dt; if (sansCoup > 20 && vie < 2 && libre) { vie = 2; }
     son.zone = arc1.clos ? 'clos' : 'oasis'; son.tension = libre ? Math.min(1, peur.niveau * 0.55) : 0.15; son.avancer(dt, 99, 0); musique.avancer(dt, airs());
     // braises et cendres portées par le vent
     trainee -= dt; if (trainee < 0 && arc1.braises) { trainee = 0.09; const a = Math.random() * 6.283, d = 3 + Math.random() * 20; part.jet(V(cam.position.x + Math.cos(a) * d, cam.position.y - 1 + Math.random() * 4, cam.position.z + Math.sin(a) * d), { n: 1, couleur: Math.random() < 0.3 ? '#d9683a' : '#a89b84', taille: 0.045, vie: 5, vitesse: 0.6, etale: 0.6, dir: V(0.8, 0.5, 0.2), poids: -0.12, frein: 0.1, eclat: 1.3 }); }
