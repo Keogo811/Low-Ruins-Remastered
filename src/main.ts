@@ -121,7 +121,7 @@ function lancer() {
   };
 
   // ---------------------------------------------------------- l'arc I
-  const regie: Regie = { lampe: () => lampeOn && panne <= 0, couperLampe: () => { if (lampeOn) { lampeOn = false; son.clic(); } }, allumer: () => { lampeOn = true; }, vie: () => vie, panne: (s) => { panne = Math.max(panne, s); }, obstacles, couvert, cam, scene, joueur, cine, son, peur, part, retro, ciel, hemi, soleil, regard, dire, plusTard, ici, titre, paupieres, sursaut,
+  const regie: Regie = { lampe: () => lampeOn && panne <= 0, couperLampe: () => { if (lampeOn) { lampeOn = false; son.clic(); } }, allumer: () => { lampeOn = true; }, vie: () => vie, panne: (s) => { panne = s ? Math.max(panne, s) : 0; }, obstacles, couvert, cam, scene, joueur, cine, son, peur, part, retro, ciel, hemi, soleil, regard, dire, plusTard, ici, titre, paupieres, sursaut,
     mourir, gicler: (c, f) => sang.gicler(c, f), mortel: (d) => !invincible && vie <= d, soigner: (n) => { vie = Math.min(VIE_MAX, vie + n); }, retour: () => location.reload(), changer: (e) => changer(e),
     blesser: (d, x, z) => { if (!invincible) vie -= d; sansCoup = 0; sang.gicler(joueur.heurter(x, z, 1.6), 1); son.blesse(2); peur.choc(0.3); if (vie <= 0) mourir(); },
     fin: () => { document.exitPointerLock?.(); document.body.dataset.etat = 'credits'; }, jouable: () => etat === 'jeu', temps: () => t };
@@ -180,7 +180,7 @@ function lancer() {
   const pauser = () => { gachette = false; avantPause = etat; document.body.classList.toggle('sauve', etat === 'jeu'); joueur.touches.clear(); joueur.vise = false; changer('pause'); son.pause(); musique.pause(); };
   document.addEventListener('pointerlockchange', () => { const avait = capture; capture = document.pointerLockElement === vue; if (avait && !capture && (etat === 'jeu' || etat === 'cine')) pauser(); });
   const lancer = (id: string, f: () => void) => { $(id).onclick = () => { son.demarrer(); void capturer(); accueil.volet(''); f(); }; };
-  lancer('jouer', () => changer(avantPause)); lancer('sauvegarde', revenir); lancer('arc1', () => ouvrir(() => arc1.commencer())); lancer('ville2', () => ouvrir(() => arc1.commencerDemo())); $('monstres').onclick = () => { son.demarrer(); accueil.volet(''); ouvrir(() => arc1.visiter()); };
+  lancer('jouer', () => changer(avantPause)); lancer('sauvegarde', revenir); lancer('arc1', () => ouvrir(() => arc1.commencer())); lancer('arc2', () => ouvrir(() => arc1.mine.commencer())); lancer('ville2', () => ouvrir(() => arc1.commencerDemo())); $('monstres').onclick = () => { son.demarrer(); accueil.volet(''); ouvrir(() => arc1.visiter()); };
   $('retour').onclick = () => location.reload(); for (const b of document.querySelectorAll<HTMLElement>('.fermer')) b.onclick = () => accueil.volet('');
   $('langue').onclick = changerLangue; surClavier.push(traduirePage);
   const force = () => { const v = +$<HTMLInputElement>('volume').value; son.regler(v); musique.volume = v * +$<HTMLInputElement>('volmus').value; };
@@ -226,7 +226,7 @@ function lancer() {
   // Prise pour les tests automatiques et pour la console du navigateur
   (window as unknown as Record<string, unknown>).jeu = {
     arc1, decor, scene, lampe, joueur, rendu, cam, avancer, image, tirer, changer, ciel, cine, part, retro, monde: { obstacles, couvert }, peur, son, sang, objets, interagir, appuyer, plusTard, dire, accueil, musique, hauteur: solActe, mode: 'sable',
-    commencer: () => ouvrir(() => arc1.commencer()), essayerRefonte: () => ouvrir(() => arc1.commencerDemo()), visiter: () => ouvrir(() => arc1.visiter()),
+    commencer: () => ouvrir(() => arc1.commencer()), descendre: () => ouvrir(() => arc1.mine.commencer()), essayerRefonte: () => ouvrir(() => arc1.commencerDemo()), visiter: () => ouvrir(() => arc1.visiter()),
     set vie(n: number) { vie = n; }, get vie() { return vie; }, set gachette(b: boolean) { gachette = b; }, arreter: () => { manuel = true; }, get etat() { return etat; },
   };
   son.preparer('c96', ARSENAL.c96.son); arc1.entrer(); chauffer(); paupieres(0); changer('menu'); requestAnimationFrame(boucle);

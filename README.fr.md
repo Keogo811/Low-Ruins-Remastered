@@ -15,14 +15,31 @@ Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 37 Mo) et d
 ## Ce qu'il contient
 
 - **Arc I : le sable.** Une tranchée, une plaine de soldats de pierre, une ferme trop calme, une église, une crypte, une tempête.
+- **Arc II : le puits.** Une mine sous le sable, et quelqu'un à suivre. Il suit l'arc I ; le menu permet d'y aller directement.
 - **Démo Remastered.** Quelques minutes dans une rue sous la pluie, un immeuble, un marché sous des draps blancs.
-- **Galerie.** Huit monstres du jeu d'origine, sculptés à nouveau. Ils bougent à peine : on tourne autour, et on juge.
+- **Galerie.** Huit monstres du jeu d'origine, sculptés à nouveau. On tourne autour, et on juge.
 
 ## Ce qui te poursuit
 
 **Stone.** Ton uniforme, en pierre. Les balles le ralentissent, rien ne le tue. Parfois, ce n'est qu'une statue aux yeux éteints. Il passe par les fenêtres, les murs et les toits, et ce que tu as vu au bout de la rue n'y était peut-être pas. Il ne t'attrape jamais, et ne fouille jamais ta cachette, deux fois de suite de la même façon. Glisse-toi sous un drap vide, près d'une bougie, et ne respire plus.
 
 **L'Ombre.** Un visage de marbre calme, sur une bouche qui ne l'est pas. Trois de ses coups te tuent. Ton couteau a besoin de trois luttes : la gorge, le masque, la fin.
+
+**Le Vitrier** (arc II). Il est fait du même cristal que la veine où il vit, et il ne bouge que si tu bouges. À l'œil, il n'y a presque rien. L'éclat de miroir, lui, le montre ; ensuite, tu le devines.
+
+**L'Appât** (arc II). Elle a la même robe, la même torche, les mêmes gestes. Rien ne la distingue, et le miroir ne t'aidera pas.
+
+**Le Veilleur** (arc II). Il ne te poursuit pas. Il ne te regarde même pas.
+
+## La petite sœur
+
+Dans l'arc II, elle marche devant, sa torche à la main. Elle attend, s'ennuie, joue à la marelle, fait l'équilibre sur les rails, se bouche les oreilles quand tu tires. Elle ne touche à rien, les monstres ne la voient pas, aucun miroir ne la montre. Près de sa flamme, la pierre recule.
+
+![Le Veilleur](docs/images/watcher.jpg)
+
+| ![La marelle](docs/images/hopscotch.jpg) | ![L'éclat](docs/images/mirror.jpg) |
+|---|---|
+| La marelle | Ce que l'éclat montre, et ce qu'il ne montre pas |
 
 | ![Sous le drap](docs/images/hiding.jpg) | ![La lutte](docs/images/struggle.jpg) |
 |---|---|
@@ -43,7 +60,7 @@ Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 37 Mo) et d
 | Bandage | H |
 | Retenir son souffle, sous un drap | Espace, maintenir |
 | Se baisser | Ctrl |
-| Esquiver | Deux fois une direction, une fois le pouvoir obtenu |
+| Esquiver | Deux fois une direction, ou deux fois Maj pour bondir en avant, une fois le pouvoir obtenu |
 | Agir, ramasser | A (Q en QWERTY) |
 | Lampe, inspecter l'arme | L, T |
 | Passer une scène | Entrée |
@@ -54,6 +71,11 @@ Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 37 Mo) et d
 | Fichier | Rôle |
 |---|---|
 | `src/arc1.ts` | Le déroulé de l'arc I et de la démo |
+| `src/arc2.ts` | Le déroulé de l'arc II : chemin de la petite sœur (`CHEMIN`), scènes, textes |
+| `src/acte/soeur.ts` | La petite sœur : marche, gestes, regard, torche |
+| `src/acte/mine.ts`, `plan.ts` | La mine en dur, et son tracé (`MINE`) |
+| `src/acte/vitrier.ts`, `appat.ts`, `veilleur.ts` | Les monstres de l'arc II |
+| `src/acte/prises2.ts` | Leurs prises et leurs morts, et les deux scènes avec elle |
 | `src/acte/treizieme.ts` | Stone : marche, recherche, poursuite, surgissements |
 | `src/acte/serein.ts` | L'Ombre |
 | `src/acte/fouilles.ts` | Ce que Stone fait devant ta cachette |
@@ -77,6 +99,8 @@ npm run construire   # refait dist/jeu.html
 - Stone revient dans tout le jeu : à chaque arc, une façon nouvelle d'arriver, d'attraper, de fouiller et de crier.
 - Quand il sort du décor, le joueur doit le voir sortir.
 - Le Sonneur ne voit pas : il cogne sa cloche, contre un mur ou de la main, et se repère à ce qu'elle lui renvoie.
+- La petite sœur ne touche à rien, n'est vue par aucun monstre, et n'est dans aucun miroir. Son leurre ne doit jamais avoir d'indice.
+- Le Veilleur n'est pas un adversaire.
 - Le masque de statue brisé est la marque des monstres.
 
 ## Crédits

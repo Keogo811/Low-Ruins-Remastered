@@ -6,6 +6,7 @@ import { creerAlea, type Obstacle } from '../monde';
 import { decor, surface, type Matiere } from './matieres';
 import { drape } from './details';
 import { enrichir } from './interieurs';
+import { mine, type Mine } from './mine';
 import { rue } from './rue';
 import { salle } from './salle';
 import { statues, type Pose } from './modeles';
@@ -13,7 +14,7 @@ import { bruit, dansFaille, dehors, FAILLES, lieu, solActe, TRANCHEE, ZA } from 
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), H = 2.5;
 const M4 = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, e = 1) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), V(e, e, e));
-export interface Lampe { p: THREE.Vector3; c: string; i: number; d: number; on: boolean; /** Tremblement : 0 fixe, 1 flamme, 2 ampoule qui meurt. */ v: 0 | 1 | 2; flamme?: THREE.Object3D; globe?: THREE.MeshBasicMaterial; k?: number; /** Plus ou moins fort, selon l'instant. */ f?: number }
+export interface Lampe { p: THREE.Vector3; c: string; i: number; d: number; on: boolean; /** Tremblement : 0 fixe, 1 flamme, 2 ampoule qui meurt. */ v: 0 | 1 | 2; flamme?: THREE.Object3D; globe?: THREE.MeshBasicMaterial; k?: number; /** Plus ou moins fort, selon l'instant. */ f?: number; /** Quelqu'un la porte. */ mobile?: boolean }
 export interface Trou { a: number; b: number; bas?: number; haut?: number }
 export interface Secteur { g: THREE.Group; vu: [number, number]; tas: Map<Matiere, Tas>; st: Map<Pose, THREE.Matrix4[]> }
 const BOIS = '#8b6d50', BOIS2 = '#6d533c', NOIR = '#3a2f28', PLATRE = '#a9a396', PIERRE = '#8f8c86', DALLE = '#8d8a86', FER = '#6f6a66', ROUILLE = '#8a5a3c', TOILE = '#8d8268', ROUGE = '#7d2a26', BLANC = '#c9c6bd';
@@ -41,8 +42,9 @@ export class Decor {
   portes: Record<string, Mobile> = {}; repere: Record<string, THREE.Vector3> = {}; /** Statues dont la tête suit : on échange les deux. */ tetes: { a: THREE.InstancedMesh; b: THREE.InstancedMesh }[] = [];
   private lustres: THREE.PointLight[] = []; private balances: { o: THREE.Object3D; k: number; f: number }[] = []; private pas_!: THREE.InstancedMesh; private nPas = 0; rayons: THREE.Mesh[] = []; cage = new THREE.Group(); private neige!: THREE.Points; tempete = { value: 0 };
 
+  /** L'arc II. */ mine!: Mine;
   constructor() {
-    this.tranchee(); this.abri(); this.front(); this.maison(); this.cour(); this.eglise(); this.crypte(); this.dunes(); this.puits(); enrichir(this); rue(this); salle(this); this.finir();
+    this.tranchee(); this.abri(); this.front(); this.maison(); this.cour(); this.eglise(); this.crypte(); this.dunes(); this.puits(); enrichir(this); rue(this); this.mine = mine(this); salle(this); this.finir();
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#ffa552', 0, 14, 1.5); if (!i) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.camera.near = 0.14; l.shadow.bias = -0.004; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.autoUpdate = false; } this.lustres.push(l); this.groupe.add(l); } this.poussieres();
     this.groupe.visible = false;
   }
@@ -335,6 +337,7 @@ export class Decor {
     const N = 700, a = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) a[i] = Math.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const o = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: this.uT, l: this.lampeU }, vertexShader: 'uniform float t,l; varying float vA; void main(){ vec3 B=vec3(9.,5.,9.); vec3 p=position*B+vec3(sin(t*.11+position.y*20.)*.5+t*.05,sin(t*.17+position.x*30.)*.3-t*.03,cos(t*.13+position.z*25.)*.5); vec3 c=cameraPosition; p=mod(p-c+B*.5,B)-B*.5+c; vec4 q=viewMatrix*vec4(p,1.); float d=length(q.xyz),k=dot(normalize(q.xyz),vec3(0.,-.03,-1.)); vA=(.05+l*.95*smoothstep(.86,.985,k))*smoothstep(5.,2.5,d)*smoothstep(.35,1.1,d)*(.5+.5*sin(t*.9+position.x*60.)); gl_PointSize=clamp(5.5/d,1.,5.); gl_Position=projectionMatrix*q; }', fragmentShader: 'varying float vA; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vec3(.95,.9,.78)*vA*.5*smoothstep(.5,.1,r),1.); }' })); o.frustumCulled = false; this.groupe.add(o);
   }
   get temps_() { return this.uT; } get lampeV() { return this.lampeU; } r_() { return this.r(); } cadenas2!: THREE.Object3D;
+  /** Le temps d'un reflet, cette lampe n'existe pas. */ taire(q: Lampe, oui: boolean) { for (const o of this.lustres) if (o.userData.q === q) { if (oui) { o.userData.i = o.intensity; o.intensity = 0; } else o.intensity = o.userData.i ?? o.intensity; } }
   eclairer(k: number) { this.lampeU.value = k; }
   /** On cherche où se cacher : les bougies montent, les draps bougent. 0 à 1. */
   briller(k: number, t: number) { this.places.forEach((q, i) => { q.l.f = 0.9 + 1.5 * k; q.o.scale.set(1 + 0.05 * k * Math.sin(t * 2.3 + i), 1, 1 + 0.07 * k * Math.sin(t * 2.3 + i + 1)); }); }
@@ -350,7 +353,7 @@ export class Decor {
     const l = this.lampes.filter((q) => { q.k = q.on ? (q.v === 1 ? 0.84 + 0.1 * Math.sin(t * 11 + q.p.x) + 0.08 * Math.sin(t * 7.3 + q.p.z) : q.v === 2 ? (Math.sin(t * 1.7 + q.p.z) > -0.55 || Math.sin(t * 41) > 0.2 ? 0.9 + 0.1 * Math.sin(t * 23) : 0.08) : 1) : 0; if (q.globe) q.globe.color.set(q.c).multiplyScalar(0.05 + 2.3 * q.k); return q.on; }).sort((a, b) => a.p.distanceToSquared(j) - b.p.distanceToSquared(j));
     // quatre lumières pour toutes les lampes : chacune garde la sienne tant qu'elle peut ; la première porte les ombres
     { const V4 = l.slice(0, 4).filter((q) => q.p.distanceTo(j) < 46), S = this.tenues, d0 = (q: Lampe | null) => (q ? q.p.distanceTo(j) : 999); if (S[0] && (!V4.includes(S[0]) || (V4[0] !== S[0] && d0(V4[0]) < d0(S[0]) * 0.75 - 0.4))) { const k = S.indexOf(V4[0] ?? null); if (k > 0) S[k] = null; S[0] = V4[0] ?? null; } if (!S[0]) { const q = V4.find((x) => !S.includes(x)); S[0] = q ?? null; } for (let i = 1; i < 4; i++) { if (S[i] && !V4.includes(S[i]!)) S[i] = null; if (!S[i]) S[i] = V4.find((x) => !S.includes(x)) ?? null; }
-      this.lustres.forEach((o, i) => { const q = S[i]; if (!q) { o.intensity *= Math.exp(-dt * 8); return; } if (o.position.distanceToSquared(q.p) > 0.01) { if (o.intensity > 0.25) { o.intensity *= Math.exp(-dt * 16); return; } o.position.copy(q.p); if (!i) o.shadow.needsUpdate = true; } o.color.set(q.c); o.distance = q.d; o.intensity += (q.i * q.k! * (q.f ?? 1) * this.gene(q.p) - o.intensity) * Math.min(1, dt * 14); });
+      this.lustres.forEach((o, i) => { const q = S[i]; if (!q) { o.intensity *= Math.exp(-dt * 8); return; } if (q.mobile && o.userData.q === q) { o.position.copy(q.p); if (!i && this.image_ % 3 === 0) o.shadow.needsUpdate = true; } else if (o.position.distanceToSquared(q.p) > 0.01) { if (o.intensity > 0.25) { o.intensity *= Math.exp(-dt * 16); return; } o.position.copy(q.p); o.userData.q = q; if (!i) o.shadow.needsUpdate = true; } o.color.set(q.c); o.distance = q.d; o.intensity += (q.i * q.k! * (q.f ?? 1) * this.gene(q.p) - o.intensity) * Math.min(1, dt * 14); });
       const o = this.lustres[0]; o.castShadow = this.ombres; if (++this.image_ % (this.mouvant(o.position) ? 2 : 15) === 0) o.shadow.needsUpdate = true; }
     const m = this.mur311; if (m.t >= 0 && m.t < 3) { m.t += dt; for (const p of m.pierres) { if (p.o.position.y < -1.5 && m.t > 0.2) continue; const q = m.t; p.o.position.set(p.p.x + p.v.x * q, Math.max(-1.52, p.p.y + p.v.y * q - 6 * q * q), p.p.z + p.v.z * q * Math.min(1, 1)); p.o.rotation.set(p.w.x * q, p.w.y * q, p.w.z * q); } }
   }

@@ -15,14 +15,31 @@ To play, download [`dist/jeu.html`](dist/jeu.html) (about 37 MB) and double-clic
 ## What is in it
 
 - **Arc I: The Sand.** A trench, a plain full of stone soldiers, a farmhouse that is too quiet, a church, a crypt, a storm.
+- **Arc II: The Shaft.** A mine under the sand, and someone to follow. It comes after Arc I; the menu also takes you straight there.
 - **Remastered Demo.** A few minutes in a street in the rain, a building, and a market under white sheets.
-- **Monster gallery.** Eight monsters of the original game, sculpted again. They barely move yet: turn around them and judge.
+- **Monster gallery.** Eight monsters of the original game, sculpted again. Turn around them and judge.
 
 ## What hunts you
 
 **Stone.** Your uniform, in stone. Bullets slow him down, nothing kills him. Sometimes he is only a statue with his eyes off. He comes through windows, walls and roofs, and what you saw at the end of the street may not have been there. He never grabs you, or searches your hiding place, the same way twice in a row. Slip under an empty sheet, by a candle, and stop breathing.
 
 **The Shadow.** A calm marble face over a mouth that is not. Three of its blows kill you. Your knife needs three struggles: the throat, the mask, the end.
+
+**The Glazier** (Arc II). He is made of the same crystal as the vein he lives in, and he only moves when you move. To the eye there is almost nothing. The mirror shard does show him; after that, you can make him out.
+
+**The Lure** (Arc II). It has the same dress, the same torch, the same gestures. Nothing sets it apart, and the mirror will not help you.
+
+**The Watcher** (Arc II). It does not hunt you. It does not even look at you.
+
+## The little sister
+
+In Arc II she walks ahead, torch in hand. She waits, gets bored, plays hopscotch, balances on the rails, covers her ears when you shoot. She can touch nothing, monsters cannot see her, and no mirror shows her. Near her flame, the stone in you retreats.
+
+![The Watcher](docs/images/watcher.jpg)
+
+| ![Hopscotch](docs/images/hopscotch.jpg) | ![The shard](docs/images/mirror.jpg) |
+|---|---|
+| Hopscotch | What the shard shows, and what it does not |
 
 | ![Under the sheet](docs/images/hiding.jpg) | ![The struggle](docs/images/struggle.jpg) |
 |---|---|
@@ -43,7 +60,7 @@ To play, download [`dist/jeu.html`](dist/jeu.html) (about 37 MB) and double-clic
 | Bandage | H |
 | Hold your breath, under a sheet | Space, hold |
 | Crouch | Ctrl |
-| Dodge | Double-tap a direction, once you have the power |
+| Dodge | Double-tap a direction, or double-tap Shift to dash forward, once you have the power |
 | Interact, pick up | Q |
 | Flashlight, inspect weapon | L, T |
 | Skip a scene | Enter |

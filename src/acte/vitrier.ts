@@ -50,6 +50,8 @@ export class Vitrier {
   }
   /** Une pose, et c'est tout : il passe de l'une à l'autre sans qu'on voie comment. */
   private figer(vers?: THREE.Vector3) { const S = this.s; jouerPoses(S, [[0, ARRETS[this.arret]]], 0); const T = new Map([...S.epaules, ...S.coudes, S.torse, S.tete].map((o) => [o, o.rotation.clone()])); foulee(S, { phase: this.phase, a: 1, t: 0, penche: 0.1 }); T.forEach((r, o) => o.rotation.copy(r)); S.groupe.position.copy(this.p); S.groupe.rotation.y = this.cap; if (vers) regarder(S, vers.clone().setY(vers.y + 1.6), 0.85); this.suivre(); }
+  /** Son visage, exactement là, tourné vers quelqu'un : le corps suit comme il peut. */
+  approcher(ou: THREE.Vector3, vers: THREE.Vector3, roulis = 0) { const t = this.os.tete, g = this.groupe; g.updateMatrixWorld(true); const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(vers, ou, V(0, 1, 0))).multiply(new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), roulis)); t.quaternion.copy(t.parent!.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); t.updateMatrixWorld(true); g.position.add(ou.clone().sub(t.localToWorld(V(0, 0.06, 0.1)))); g.updateMatrixWorld(true); }
   /** Prend la pose de son squelette. */
   suivre() {
     const S = this.s, o = this.os, g = this.groupe; g.position.copy(S.groupe.position); g.rotation.copy(S.groupe.rotation); const c = (n: Os, q: THREE.Object3D, k = 0) => { o[n].quaternion.copy(q.quaternion); if (k) o[n].quaternion.multiply(PLI.setFromAxisAngle(X, k)); }; const h = S.bassin.position; o.bassin.position.set(h.x * 1.2, 1.284 + (h.y - 0.95) * 1.32, 0.007 + h.z * 1.2);

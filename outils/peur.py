@@ -185,6 +185,48 @@ met('surgit', dans(pose((0, env(bas(souffle_(2.2), 700) * 4, (0, 0), (.02, 1), (
 for v in (.7, .6): met('renifle', pose((0, env(bande(souffle_(.28), 500, 3800), (0, 0), (.2, 1), (.28, 0))), (.4, env(bande(souffle_(.3), 420, 3200), (0, 0), (.22, 1), (.3, 0))), (.95, env(gorge(bande(souffle_(1.1), 160, 1600), ((460 * v / .6, 4, 1), (1100, 5, .5)), .2), (0, 0), (.15, 1), (1.1, 0))), crete=.8))
 n_ = souffle_(2.2); w_ = np.interp(np.arange(len(n_)) / SR, np.linspace(0, 2.2, 60), u(.2, 1, 60)); met('gratte', pose((0, env(bande(n_ * w_, 1100, 6800), (0, 0), (.3, 1), (1.9, .8), (2.2, 0))), (.0, tissu(2.0, .35)), crete=.75))
 
+# ---------------------------------------------------------------- l'arc II : elle, le cristal, l'ange, la mer. Tout est fabriqué ici
+def note(f0, d, port=None, vib=.012, h=(1, .22, .08, .03)): t = np.arange(int(d * SR)) / SR; f = f0 * (1 + vib * np.sin(2 * np.pi * 5.4 * t) * np.clip(t / .25, 0, 1)) * (1 if port is None else 1 + (port / f0 - 1) * np.exp(-t * 22)); w = 2 * np.pi * np.cumsum(f) / SR; return sum(g * np.sin(w * (i + 1)) for i, g in enumerate(h))
+def fredon(l, k=1.0):
+    """Bouche fermée, un peu à côté, comme quand on se croit seule."""
+    o = []; av = None
+    for f, d in l:
+        d *= k; q = f * (1 + u(-.007, .007)); x = note(q, d, av); t = np.arange(len(x)) / SR; x = x * np.clip(t / .07, 0, 1) * np.clip((d - t) / .10, 0, 1) * (.75 + .25 * np.sin(np.pi * t / d)); x = x + bande(souffle_(d)[:len(x)], 500, 2600) * .035; o.append(x); av = q
+        if u() < .28: z = np.zeros(int(.16 * SR)); o.append(z); av = None
+    x = bas(np.concatenate(o), 2600); return x / np.abs(x).max()
+MI, RE, DO, SI, LA, SOL, FA = 659.3, 587.3, 523.3, 493.9, 440., 392., 349.2
+met('fredon', dans(fredon([(LA, .5), (DO, .5), (MI, .9), (RE, .35), (DO, .35), (SI, 1.0), (SOL, .5), (SI, .5), (RE, .8), (DO, .4), (LA, 1.4)], 1.05), COULOIR, .32, .8))
+met('fredon', dans(fredon([(MI, .45), (MI, .45), (RE, .9), (DO, .45), (LA, .9), (FA, .5), (LA, .5), (DO, .6), (SI, .5), (LA, 1.5)], 1.1), COULOIR, .32, .8))
+met('fredon', dans(fredon([(LA, .5), (SOL, .4), (LA, .9), (DO, .5), (SI, .5), (MI, 1.6)], 1.15), COULOIR, .32, .8))
+def murmure(n, k=1.0):
+    """Des syllabes sans voix : de quoi entendre qu'elle parle, pas ce qu'elle dit."""
+    V_ = [((980, 6, 1), (1650, 8, .8), (3700, 9, .6)), ((520, 6, 1), (2700, 9, .8), (4100, 9, .6)), ((620, 6, 1), (1250, 8, .8), (3500, 9, .5)), ((760, 6, 1), (2300, 8, .9), (3900, 9, .6))]; l = []; p = 0
+    for i in range(n): d = u(.12, .21) * k; x = gorge(haut(souffle_(d + .05), 500), V_[int(u(0, 4))], .1); t = np.arange(len(x)) / SR; l.append((p, x * np.clip(t / .03, 0, 1) * np.clip((d - t) / .06, 0, 1) * u(.6, 1))); u() < .5 and l.append((max(0, p - .02), haut(souffle_(.05), 4500) * u(.2, .5))); p += d * u(.85, 1.15) + (.12 if u() < .2 else 0)
+    return dans(haut(pose(*l, crete=.8, sat=.9), 350), COULOIR, .16, .5)
+for n_ in (3, 4, 5, 6, 8, 9): met('murmure', murmure(n_))
+for i in range(5): f = u(2700, 3900); met('tinte', dans(pose((0, tinte([(f, 26, 1), (f * 1.51, 34, .7), (f * 2.13, 44, .5), (f * .61, 20, .25)], 1.1, .8)), *([(u(.07, .16), tinte([(f * 1.19, 30, 1), (f * 1.83, 40, .5)], .8, .4))] if i % 2 else []), crete=.7, sat=.8), COULOIR, .4, .8))
+for i in range(2): met('pousse', dans(pose(*[(k * .055 + u(0, .02), tinte([(u(1500, 3400), 14, 1), (u(3800, 6200), 24, .6)], .5, u(.3, .8))) for k in range(9)], (0, haut(c('3-203374-A', .02, .6, v=.8, g=.7), 900)), (.05, c('3-103401-D', .1, .5, v=.8, g=.7)), sat=1.4), COULOIR, .22, .4))
+def chant(F, d, voy=((820, 7, 1), (1180, 9, .8), (2900, 11, .35)), nb=5, vib=.006):
+    t = np.arange(int(d * SR)) / SR; o = np.zeros(len(t))
+    for f in F:
+        for _ in range(nb): q = f * (1 + u(-.006, .006)) * (1 + vib * np.sin(2 * np.pi * u(4.6, 5.8) * t + u(0, 6)) + .003 * np.sin(2 * np.pi * u(.2, .5) * t + u(0, 6))); w = 2 * np.pi * np.cumsum(q) / SR + u(0, 6); o += (np.sin(w) + .5 * np.sin(2 * w) + .33 * np.sin(3 * w) + .22 * np.sin(4 * w) + .15 * np.sin(5 * w) + .1 * np.sin(6 * w)) / np.sqrt(f / 200)
+    return bas(gorge(o, voy, .22), 5200)
+RE2 = 73.4
+met('choeur', dans(env(chant([RE2 * k for k in (2, 3, 4, 4.5, 6, 8)], 13) + env(chant([RE2 * k for k in (10, 12, 15)], 13, nb=4) * .55, (0, 0), (4.5, 0), (8.5, 1), (13, .8)), (0, 0), (5, .8), (9, 1), (13, 0)), NEF, .55, .9))
+met('choeur', dans(env(chant([RE2 * k for k in (2, 3, 3.6, 4.8, 6)], 7, ((430, 7, 1), (900, 9, .6), (2500, 11, .25))), (0, 0), (2.5, 1), (7, 0)), NEF, .5, .8))
+met('f_choeur', boucle(chant([RE2 * k for k in (2, 3, 4, 4.5, 6)], 13.5, ((430, 7, 1), (860, 9, .6), (2500, 11, .2)), 4) + bas(souffle_(13.5), 300) * .5, 12))
+def vague(d): t = np.linspace(0, 1, int(d * SR)); x = r.normal(size=len(t)); return bas(x, 700) * np.sin(np.pi * t ** .7) ** 2 * 2.2 + haut(bas(x, 5200), 900) * np.where(t > .35, np.exp(-(t - .35) * 5), np.exp((t - .35) * 14)) * .55
+m_ = np.zeros(int(18 * SR))
+for a_, d_, g_ in ((0, 7.5, 1), (4.2, 6, .6), (8.1, 7.8, .9), (12.4, 5.6, .7)): v_ = vague(d_) * g_; m_[int(a_ * SR):int(a_ * SR) + len(v_)] += v_[:len(m_) - int(a_ * SR)]
+met('f_mer', boucle(m_ + bas(r.normal(size=len(m_)), 260) * .35, 16))
+g_ = np.zeros(int(15 * SR)); g_ += bas(r.normal(size=len(g_)), 120) * 3 + bande(r.normal(size=len(g_)), 180, 420) * .16 * (1 + np.sin(2 * np.pi * np.arange(len(g_)) / SR * .13))
+for k in range(9): i = int(u(0, 13) * SR); x = tinte([(u(900, 2100), 30, 1), (u(2400, 3300), 40, .4)], .5, u(.06, .2)); g_[i:i + len(x)] += x[:len(g_) - i]
+met('f_caverne', boucle(fftconvolve(g_, LOIN)[:len(g_)], 13.5))
+# l'Appât : ce qui s'ouvre derrière elle, puis ce qui se referme
+met('ouvre', dans(pose((0, env(gorge(bas(sature(mouille(1.6, 260, g=.9), 2), 2600), ((300, 5, 1), (820, 7, .7), (1500, 9, .4)), .3), (0, 0), (.3, .7), (1.4, 1), (1.6, 0))), (.1, bas(c('3-103401-D', .1, .9, v=.36), 1800) * .8), (.2, env(gorge(souffle_(1.4), ((260, 5, 1), (640, 7, .7)), .1), (0, 0), (1.2, 1), (1.4, 0)) * .6), sat=1.8), COULOIR, .25, .5))
+met('happe', dans(pose((0, claque_(.8, 1)), (0, grave(150, 30, .6, 1.3)), (.0, bas(c('5-250026-A', .25, .2, v=.6, g=1), 1800)), (.03, mouille(.5, 120, g=.9)), (.06, c('3-103401-B', 1.0, .4, v=.7, g=.8)), sat=2.4), SEC, .15, .4))
+met('happe', dans(pose((0, claque_(.6, 1)), (0, grave(120, 26, .7, 1.4)), (.02, mouille(.7, 160, g=1)), (.1, c('3-103401-D', 1.6, .5, v=.6, g=.8)), sat=2.4), SEC, .15, .4))
+
 # ---------------------------------------------------------------- une seule piste
 o, T, p = [], {}, 0
 for n, l in G.items():
