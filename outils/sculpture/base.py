@@ -1,8 +1,8 @@
 """Pose un modèle de Ruins Wrath et le fige : sommets, faces, matière de chaque face."""
-import os, base64, json
+import base64, json
 import numpy as np
 from playwright.sync_api import sync_playwright
-D=os.environ.get('MODELES', 'modeles-ruins-wrath'); JS=os.environ.get('CHARGEUR', 'chargeur.js')
+D='/home/claude/keogo811/ruins-wrath/modeles'; JS='/home/claude/essais/bro/l.out.js'
 def poser(l):
     """l : {nom: (modele, pose)}"""
     R={}

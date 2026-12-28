@@ -1,41 +1,47 @@
-"""Le Veilleur : une auréole, six ailes de bras, et dans chaque paume un œil. Le visage s'est ouvert pour laisser passer le grand."""
+"""Le Veilleur : un visage qui s'ouvre, l'œil derrière, des ailes de bras, des roues d'yeux. Il n'est pas d'ici. Quatre morceaux, que le jeu assemble."""
 from pieces import *
 from voir import voir
 r=np.random.default_rng(61)
-def faire():
-    P=[]; O=A(0,2.05,0); YE=[]
-    # l'œil
-    oeil(P,O+A(0,0,.13),(0,-.10,1),.235,r,(0,0,0),True,None,(.16,.11,.02))
-    # le visage, fendu : deux moitiés qui s'écartent comme des portes
-    for s in (-1,1):
-        def fente(K,pt,s=s): K.boule(pt(-s*.075,0,.02),np.array([.0745,.2,.2])*3.4,'gorge',.004,-1); [K.boule(pt(s*.001,y,.09),np.array([.012,.012,.05])*3.4*(.5+r.random()),'gorge',.003,-1) for y in np.linspace(-.11,.12,16)]
-        R=rot(Y,s*.26)@rot(Z,-s*.07); K,pt=coquille(O+A(s*.165,.0,.10),R,3.4,31+s,True,0,(((.05,.07,.07,.030),) if s>0 else ((-.045,-.09,.07,.030),)),.62,h_=.0085,avant=fente); V,F,C=tirer_masque(K,pt,3.4,15000); P.append((V,F,C))
-    # ce qui retient les moitiés, et ce qui coule derrière
-    T=Terre(O-A(.62,1.35,.55),O+A(.62,.60,.35),.0095); T.boule(O+A(0,0,-.10),(.25,.29,.20),'chair',.05); T.boule(O+A(0,-.30,-.14),(.15,.22,.14),'chair',.08)
-    for j in range(54): a=r.random()*6.283; e=A(np.cos(a),np.sin(a)*1.15,0); T.fil([O+e*.20+A(0,0,-.04),O+e*(.25+.03*r.random())+A(0,0,.06),O+e*(.30+.05*r.random())+A(0,0,.02+.08*r.random())],.013,.006,'tendon' if j%3 else 'boyau',.014)
-    for j in range(17): y=-.10-j*.066; z=-.20+.10*np.sin(j*.35); T.boule(O+A(.02*np.sin(j*.9),y-.18,z),(.044-.0016*j,.026,.040),'os',.012); [T.os(O+A(.02*np.sin(j*.9),y-.18,z),O+A(.02*np.sin(j*.9)+s*(.13-.006*j)*(1+.2*r.random()),y-.21-.05*r.random(),z+.10),.013,.004,'os',.008) for s in (-1,1)]
-    for j in range(60): a=r.random()*6.283; q=O+A(.17*np.cos(a),-.34-.1*r.random(),-.12+.13*np.sin(a)); L=.12+.75*r.random()**1.7; T.fil([q,q+A(.02*r.normal(),-L*.5,.02*r.normal()),q+A(.05*r.normal(),-L,.05*r.normal())],.014,.003,'chair' if j%2 else 'boyau',.014)
-    T.grain(.010,(22,14,22)); V,F=T.tirer(42000); C,_=peindre(T,V,['chair','tendon','boyau','os'],.007,1.); C[:,:3]*=(.35+.9*bruit(V,26))[:,None]; P.append((V,F,C))
-    # l'auréole : de la pierre, des doigts tout autour, des yeux dedans
-    H=Terre(O-A(.98,.98,.40),O+A(.98,.98,-.06),.0100); c=O+A(0,.10,-.23); an=np.linspace(0,6.283,60)
-    for ra,e in ((.80,.034),(.66,.020)): H.fil([c+A(np.cos(a)*ra,np.sin(a)*ra,.02*np.sin(a*3)) for a in an],e,e,'platre',.02)
-    for a in np.linspace(0,6.283,24,endpoint=False): H.os(c+A(np.cos(a),np.sin(a),0)*.66,c+A(np.cos(a),np.sin(a),0)*.80,.017,.017,'platre',.014)
-    for a in (.9,2.6,4.4): H.boule(c+A(np.cos(a),np.sin(a),0)*.75,(.09,.07,.10),'chair',.006,-1)
-    H.grain(.010,(28,28,28)); V,F=H.tirer(16000); C=chair(V,(.34,.32,.28),.12,.75); P.append((V,F,C))
-    for j,a in enumerate(np.linspace(0,6.283,24,endpoint=False)+.13):
-        if min(abs(np.angle(np.exp(1j*(a-b)))) for b in (.9,2.6,4.4))<.13: continue
-        oeil(P,c+A(np.cos(a),np.sin(a),0)*.73+A(0,0,.012),(0,0,1),.048+.014*(j%3==0),r,A(-np.cos(a),-np.sin(a),0)*.25,True)
-    # les ailes : des os, puis des bras en guise de plumes
-    for s in (-1,1):
-        for w,(pts,nb,l0,l1,t0,t1) in enumerate((([(.16,.20,-.24),(.50,.80,-.36),(.96,1.18,-.30),(1.36,1.16,-.16)],17,.50,.82,(.95,-.15),(1.0,.35)),([(.20,.02,-.26),(.82,.26,-.40),(1.45,.22,-.30),(1.98,-.02,-.14)],21,.62,1.02,(.10,-1.),(.75,-.55)),([(.16,-.20,-.24),(.50,-.42,-.38),(.84,-.86,-.30),(.96,-1.22,-.16)],14,.46,.70,(.55,-.75),(.10,-1.)))):
-            p=np.array([A(s*x,y,z)+O for x,y,z in pts]); t=np.linspace(0,1,30); q=np.stack([np.interp(t,np.linspace(0,1,4),p[:,k]) for k in range(3)],1)
-            for _ in range(5): q[1:-1]=(q[:-2]+2*q[1:-1]+q[2:])/4
-            v_,f_=tube(q,np.linspace(.062,.024,30)*(1+.25*np.sin(np.arange(30)*1.3)),9); P.append((v_,f_,chair(v_,(.20,.055,.04),.8,.7)))
-            for j in range(nb*2):
-                rang=j>=nb; u=((j%nb)+.5+.3*r.normal())/nb; u=np.clip(u,.03,.99); i_=u*29; b=q[int(i_)]; d0=np.array([s*t0[0],t0[1],0.]); d1=np.array([s*t1[0],t1[1],0.]); e=d0*(1-u)+d1*u+r.normal(size=3)*.07; e/=np.linalg.norm(e); L=(l0+(l1-l0)*np.sin(u*2.6)**1.)*(.62 if rang else 1)*(.9+.2*r.random()); z=-.02 if rang else -.07; E=b+A(0,0,z*-1 if rang else 0); W=E+e*L*.66+A(0,0,.05+.10*r.random()); V,F,tt=bras(E,W,A(.12*r.normal(),.1,1),'R' if (s>0)^(r.random()<.12) else 'L',.80,1.42 if not rang else 1.25,700)
-                C=chair(V,(.40,.38,.335),.12,.8); m=liss(.55,.05,tt+.5*(bruit(V,18)-.5)); C[:,:3]=C[:,:3]*(1-m[:,None])+A(.13,.018,.014)*m[:,None]*(.5+.9*bruit(V,30))[:,None]; C[:,3]=C[:,3]*(1-m)+.85*m; P.append((V,F,C))
-                if not rang: # l'œil dans la paume
-                    a1=(W-E)/np.linalg.norm(W-E); n1=A(0,0,1)-a1*a1[2]; n1/=np.linalg.norm(n1); o=W+a1*.062*1.42+n1*.022; oeil(P,o,n1,.027,r,None,True,(.15,.03,.024,.95))
+OR=A(.42,.27,.075); MARBRE=(.60,.575,.52)
+def dorer(C,V,m,k=1.): m=np.clip(m,0,1)[:,None]; q=C.copy(); q[:,:3]=C[:,:3]*(1-m)+OR*(.55+.9*bruit(V,30))[:,None]*m*k; q[:,3]=C[:,3]*(1-m[:,0])+.85*m[:,0]; return q
+def visage():
+    """Une moitié de visage, calme, les yeux clos. L'autre est son reflet. La déchirure est à x=0."""
+    def avant(K,pt):
+        for s_ in (-1,1): # des paupières baissées
+            K.boule(pt(s_*.036,.020,.080),np.array([.021,.014,.018])*3.4,'platre',.05); K.fil([pt(s_*.036+x,.011-14*(x*x)*-.55-.004,.105-abs(x)*.4) for x in np.linspace(-.020,.020,9)],.0055,.0045,'gorge',.006,-1)
+        K.boule(pt(-.1,0,.02),np.array([.0985,.22,.22])*3.4,'gorge',.003,-1)
+        K.fil([pt(.004+.007*np.sin(y*61)+.006*np.sin(y*143),y,.10-(abs(y)*.9)**2*3) for y in np.linspace(-.15,.17,60)],.022,.022,'gorge',.006,-1); K.fil([pt(.004+.007*np.sin(y*61)+.006*np.sin(y*143),y,.05) for y in np.linspace(-.15,.17,60)],.030,.030,'gorge',.006,-1)
+    K,pt=coquille(A(0,0,0),np.eye(3),3.4,32,False,0,((.055,.095,.05,.022),),.55,h_=.0082,avant=avant); V,F,C=tirer_masque(K,pt,3.4,20000,False); m=V[:,0]>-.004; rg=np.clip((C[:,0]-C[:,1]*1.35)/(C[:,0]+1e-5)*3,0,1)[:,None]; C[:,:3]=C[:,:3]*(1-rg)+C[:,1:2]*A(1.05,1,.9)*rg; C[:,:3]*=np.array(MARBRE)/A(.5,.475,.43)
+    n=np.abs(bruit(V+3,7)-.5)+.5*np.abs(bruit(V+13,15)-.5); C=dorer(C,V,liss(.034,.016,n)+liss(.055,.0,V[:,0])*(V[:,2]>.1)); return V,F,C
+def roue():
+    """Rayon 1, dans le plan xy. Des yeux sur le bord, dehors, devant, derrière."""
+    P=[]; H=Terre(A(-1.16,-1.16,-.12),A(1.16,1.16,.12),.0125); an=np.linspace(0,6.283,121)
+    for ra,z,e in ((1.0,0,.040),(.90,.045,.018),(.90,-.045,.018),(1.09,.030,.014),(1.09,-.030,.014)): H.fil([A(np.cos(a)*ra,np.sin(a)*ra,z) for a in an],e,e,'platre',.018)
+    for a in np.linspace(0,6.283,72,endpoint=False): u=A(np.cos(a),np.sin(a),0); H.os(u*.885+A(0,0,-.05),u*.885+A(0,0,.05),.011,.011,'platre',.010); H.os(u*1.08,u*(1.12+.035*(int(a*11.46)%3==0)),.013,.003,'platre',.010)
+    H.grain(.006,(20,20,20)); V,F=H.tirer(30000); C=chair(V,MARBRE,.15,.45); q=np.hypot(V[:,0],V[:,1]); C=dorer(C,V,liss(.93,.90,q)+liss(1.055,1.075,q)); P.append((V,F,C))
+    for j,a in enumerate(np.linspace(0,6.283,36,endpoint=False)):
+        u=A(np.cos(a),np.sin(a),0)
+        for z in (-1,1): oeil(P,u*(1.0+.012*(j%2))+A(0,0,z*.034),A(0,0,z)+u*.25,.031+.010*(j%3==0),r,A(0,0,0),True,(*OR*.9,.8),(.30,.19,.02))
+        if j%2: oeil(P,u*1.045,u,.028,r,A(0,0,0),True,(*OR*.9,.8),(.30,.19,.02))
     return joindre(*P)
+def aile():
+    """Une aile, l'épaule à l'origine, qui part vers +x. Les plumes sont des bras, tendus vers le bas et le dehors ; un œil dans chaque paume."""
+    P=[]; U=[]; t=np.linspace(0,1,40); q=np.stack([2.0*t,.42*np.sin(t*2.6)*(1-.35*t),-.10*np.sin(t*3.1)],1)
+    def mettre(v,f,c): P.append((v,f,c)); U.append(np.clip(v[:,0]*0+ (v[:,0].mean() if len(v)<400 else 0),0,2))
+    T=Terre(q.min(0)-.14,q.max(0)+.14,.0105)
+    for j in range(39): T.os(q[j],q[j+1],.075-.050*t[j],.075-.050*t[j+1],'platre',.02)
+    T.grain(.008,(22,22,22)); V,F=T.tirer(9000); C=dorer(chair(V,MARBRE,.2,.5),V,.85*liss(.5,.7,bruit(V,9))+liss(.5,.0,V[:,0])*.8); P.append((V,F,C)); U.append(V[:,0]/2)
+    for rang,(nb,l0,l1,z,g) in enumerate(((26,.62,1.12,-.06,1.35),(24,.40,.70,.02,1.18),(20,.22,.38,.075,1.0))):
+        for j in range(nb):
+            u=np.clip((j+.5+.25*r.normal())/nb,.02,.995); b=q[int(u*39)]; an=-1.72+1.55*u**1.5+.05*r.normal(); e=A(np.cos(an),np.sin(an),.04*r.normal()); L=(l0+(l1-l0)*np.sin(.35+u*2.1)); E=b+A(0,0,z); W=E+e*L*.72+A(0,0,.03*r.random()); v,f,tt=bras(E,W,A(.10*r.normal(),.1,1),'L' if r.random()<.9 else 'R',.82,g,760)
+            C=chair(v,MARBRE,.14,.40); C=dorer(C,v,liss(.42,.0,tt+.5*(bruit(v,18)-.5))); P.append((v,f,C)); U.append(np.full(len(v),u))
+            if rang<2: a1=(W-E)/np.linalg.norm(W-E); n1=A(0,0,1)-a1*a1[2]; n1/=np.linalg.norm(n1); k=len(P); oeil(P,W+a1*.062*g+n1*.022,n1,.027 if rang==0 else .021,r,A(0,0,0),True,(*OR*.8,.8),(.30,.19,.02)); U+=[np.full(len(x[0]),u) for x in P[k:]]
+    V,F,C=joindre(*P); return V,F,C,np.concatenate(U)
+def regard():
+    P=[]; oeil(P,A(0,0,0),(0,-.0,1),.30,r,(0,0,0),True,(*OR,.8),(.40,.24,.03)); return joindre(*P)
 if __name__=='__main__':
-    V,F,C=faire(); ecrire('veilleur.bin',V,F,C); np.savez('/tmp/veilleur.npz',V=V,F=F,C=C); voir(V,F,C,[(.0,2.0,6.4,38),(.35,2.1,2.3,36),(1.1,2.0,5.4,38),(2.9,2.0,6.4,38)],'veilleur.jpg',600,600)
+    a=visage(); b=roue(); c=aile(); e=regard()
+    ecrire('veilleur_visage.bin',*a); ecrire('veilleur_roue.bin',*b); ecrire('veilleur_aile.bin',*c[:3],np.clip(c[3]*255,0,255)); ecrire('veilleur_oeil.bin',*e)
+    m=lambda x,k,o,R=np.eye(3),s=1: ((x[0]*A(s,1,1)*k)@np.array(R).T+A(*o),x[1][:,::-1] if s<0 else x[1],x[2]); L=[m(a,1,(.03,2,.3)),m(a,1,(-.03,2,.3),s=-1),m(e,1,(0,2,.1)),m(b,1.5,(0,2,-.2)),m(b,1.1,(0,2,-.2),rot(X,1.1))]
+    for s in (-1,1): L+=[m(c,1,(s*.2,2.2,-.2),rot(Z,s*.55),s),m(c,1,(s*.2,1.8,-.2),rot(Z,-s*.5),s)]
+    voir(*joindre(*L),[(.0,2.0,2.3,38),(.35,2.1,2.3,36)],'veilleur.jpg',900,700)

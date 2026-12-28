@@ -49,7 +49,7 @@ def cheveux(h,R,k,n=900,g_=3,face=True):
             continue
         L.append((l,(.0045+.0055*q.random())))
     return L
-JS=os.environ.get('CHARGEUR','chargeur.js')
+from voir import JS
 PAGE="""([parts,W,H,x0,y0,ech])=>{const T=TT,d=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer,R=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.setSize(W,H);R.outputColorSpace=T.LinearSRGBColorSpace;const w=W/ech,hh=H/ech,cam=new T.OrthographicCamera(-w/2,w/2,hh/2,-hh/2,.1,20);cam.position.set(x0,y0,6);
  const S=new T.Scene(),M=[];parts.forEach(([v,f,c],i)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(d(v)),3));g.setIndex(new T.BufferAttribute(new Uint32Array(d(f)),1));g.setAttribute('color',new T.BufferAttribute(new Float32Array(d(c)),4));g.computeVertexNormals();const m=new T.Mesh(g);m.userData.i=i;S.add(m);M.push(m)});const out=[];
  const sh=(fs)=>new T.ShaderMaterial({side:T.DoubleSide,vertexColors:true,uniforms:{id:{value:0}},vertexShader:'varying vec3 n;varying vec3 p;varying vec3 k;void main(){n=normalize(normalMatrix*normal);p=position;k=color.rgb;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float id;varying vec3 n;varying vec3 p;varying vec3 k;void main(){vec3 m=normalize(n);if(!gl_FrontFacing)m=-m;'+fs+'}'});

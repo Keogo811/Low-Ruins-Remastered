@@ -1,9 +1,9 @@
 """Montre un maillage peint, sous plusieurs angles."""
-import os, base64, json, io
+import base64, json, io
 import numpy as np
 from playwright.sync_api import sync_playwright
 from PIL import Image
-JS=os.environ.get('CHARGEUR', 'chargeur.js')
+JS='/home/claude/essais/bro/l.out.js'
 def voir(V,F,C,vues,out,W=520,H=720,lum=1.0):
     """vues : [(angle, hauteur visée, distance, champ, dx)]"""
     e=lambda a:base64.b64encode(a.tobytes()).decode()

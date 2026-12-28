@@ -187,7 +187,7 @@ function lancer() {
   reglage('sens', (v) => { sens = +v; }); reglage('volume', force); reglage('volmus', force); reglage('doux', (v) => { retro.doux = !!v; }, 'change'); reglage('finesse', (v) => { retro.acte.hauteur = +v * 1.5; taille(); }, 'change');
   $<HTMLInputElement>('invincible').onchange = (e) => { invincible = (e.target as HTMLInputElement).checked; };
   // deux appuis rapprochés sur une direction : esquive
-  const DIRS: Record<string, [number, number]> = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] }; let dernierAppui = '', quandAppui = -9, ctrlDepuis = 0;
+  const DIRS: Record<string, [number, number]> = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0], ShiftLeft: [0, -1], ShiftRight: [0, -1] }; let dernierAppui = '', quandAppui = -9, ctrlDepuis = 0;
   const appuyer = (c: string) => { const d = DIRS[c]; if (!d || !arc1.pouvoir) return; if (c === dernierAppui && t - quandAppui < 0.27) { quandAppui = -9; if (joueur.esquiver(d[0], d[1])) arc1.elancer(); } else { dernierAppui = c; quandAppui = t; } };
   // Ctrl + une lettre ferme ou recharge la page dans certains navigateurs : on demande avant de quitter
   addEventListener('beforeunload', (e) => { if (etat === 'jeu' && capture) e.preventDefault(); });

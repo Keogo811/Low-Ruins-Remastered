@@ -3,20 +3,37 @@ from pieces import *
 from voir import voir
 from scipy.ndimage import gaussian_filter
 r=np.random.default_rng(72)
+def fente(x,larg=.010,h0=-.13,h1=.12):
+    def f(K,pt): K.fil([pt(x+.012*np.sin(i*2.1),h0+(h1-h0)*i/11,.10-.35*(h0+(h1-h0)*i/11)**2*8) for i in range(12)],larg*1.3,larg*1.3,'gorge',.003,-1); K.fil([pt(x+.012*np.sin(i*2.1),h0+(h1-h0)*i/11,.07) for i in range(12)],larg*1.3,larg*1.3,'gorge',.003,-1)
+    return f
+def bouche(l,h_,y=-.066,z=.11):
+    def f(K,pt): K.os(pt(-l,y,z),pt(l,y,z),h_*1.3,h_*1.3,'gorge',.006,-1); K.os(pt(-l,y,z-.05),pt(l,y,z-.05),h_*1.3,h_*1.3,'gorge',.006,-1)
+    return f
+def sans_yeux(K,pt): # la pierre s'est refermée dessus, puis on a creusé, une fois, au milieu
+    for s_ in (-1,1): K.boule(pt(s_*.036,.016,.083),np.array([.024,.019,.014])*1.3,'platre',.030)
+    K.boule(pt(.0,.050,.13),np.array([.019,.030,.08])*1.3,'gorge',.010,-1); bouche(.016,.010)(K,pt)
+VISAGES=[dict(ouvre=.95,etire=2.5,casse=((.055,.075,.06,.028),)), # le cri, qui n'en finit pas de descendre
+ dict(sourire=1.5,dents=(0,.092,-.034,-.052,15),casse=((-.05,.10,.05,.034),)), # le sourire, et des dents d'homme
+ dict(avant=lambda K,pt:(fente(.004)(K,pt),bouche(.012,.008)(K,pt)),ouvre=.25,etire=1.25,casse=((.06,-.02,.06,.030),(-.06,.05,.05,.024))), # fendu de haut en bas
+ dict(yeux=False,avant=sans_yeux,etire=1.35), # un seul trou
+ dict(casse=((0,.075,.08,.052),(.04,.04,.09,.036),(-.035,.05,.09,.040)),ouvre=.55,etire=1.7,dents=(0,.05,-.050,-.112,9)), # plus rien au-dessus de la bouche
+ dict(ouvre=.5,etire=1.5,larg=.92,oeil=(-.036,.020,.074,.021),casse=((.04,-.06,.07,.026),))] # il en reste un, dedans
 def soeur(j,ang,R0,ht,ouvre,pench):
     """Une sœur, debout en (0,0), tournée vers -z (vers le centre)."""
-    P=[]; k=1.14; h=A(0,ht,-.02); R=rot(Y,np.pi)@rot(Z,pench)@rot(X,.18); K=Terre(h-.24*k,h+.26*k,.0044); tete(K,R=R,c=(0,1.745,.06),o=h,ouvre=ouvre,k=k,cou=1.60,creux=1.5,dents=False,yeux=False,mat='platre')
-    # le drap : tout gonfle un peu, les creux se tendent
-    r5=np.random.default_rng(90+j); pt=lambda x,y,z:h+R@(A(x,y,z)*k)
-    K.boule(pt(0,-.070,.128),np.array([.021,.030*ouvre+.010,.034])*k,'gorge',.016,-1,np.array(R).T); K.D=np.ascontiguousarray(gaussian_filter(K.D-.004,2.1),np.float32)
-    for s_ in (-1,1): K.boule(pt(s_*.037,.020,.112),np.array([.017,.014,.022])*k,'platre',.022,-1)
-    for q_ in range(7): # le drap tombe du menton, et se tend sur les joues
-        x=(q_-3)/3; K.fil([K.vers(h,R@A(x*.62,.55-1.25*t,1.),-.0015,.26*k) for t in np.linspace(.35+.25*abs(x),1.35,8)],.0025,.0062,'platre',.016)
-    K.boule(pt(0,-.074,.118),np.array([.0165,.026*ouvre+.006,.040])*k,'gorge',.008,-1,np.array(R).T); K.grain(.0022,(26,40,26)); V,F=K.tirer(13000); C,_=peindre(K,V,['platre','gorge','chair'],.004,0,{'platre':([.27,.265,.25],.10),'gorge':([.006,.004,.004],.6)}); C[:,:3]*=((.45+.8*bruit(V+j,(11,7,11)))*(1-.6*liss(.5,.72,bruit(V+j*3,6)*.6+bruit(V,30)*.4)))[:,None]
-    C=saigner(C,V,[pt(0,-.088,.12)],.028*k,.95,.55); C=saigner(C,V,[pt(s*.036,.012,.10) for s in (-1,1)],.014*k,.8,.4); P.append((V,F,C))
+    P=[]; k=1.30; h=A(0,ht+.01,.035); R=rot(Z,pench)@rot(X,.16)
+    # la tête a fait un demi-tour : le dos prie, le visage regarde dehors. Un masque de statue, et derrière, rien
+    V=VISAGES[j]; K,pt=coquille(h,R,k,140+j*7,V.get('yeux',True),V.get('sourire',0),V.get('casse',()),1.0,V.get('ouvre',0),h_=.0040,larg=V.get('larg',1.),avant=V.get('avant'))
+    v,f,C=tirer_masque(K,pt,k,17000,V.get('yeux',True)); q=(v-h)@R/k; e=V.get('etire',1.); bas_=np.maximum(0,-.030-q[:,1]); q[:,1]-=bas_*(e-1); q[:,2]-=bas_*(e-1)*.16; v=h+(q*k)@R.T; C[:,:3]*=.80; P.append((v,f,C))
+    N_=trimesh.creation.icosphere(4,1.); nv=np.array(N_.vertices)*A(.074,.104,.066)*k; nv[:,1]=np.where(nv[:,1]<0,nv[:,1]*(1+.62*(e-1)),nv[:,1]); P.append((h+(nv+A(0,-.004,-.012)*k)@R.T,np.array(N_.faces,np.int32),np.array([.0035,.003,.003,.35])))
+    if V.get('dents'): # des dents d'homme, dans une bouche de pierre
+        o,l_,y0,y1,n_=V['dents']
+        for q_ in range(n_):
+            x=(q_/(n_-1)-.5)*l_; z=.100-9*x*x
+            for y,s_ in ((y0,-1),(y1,1)): D=trimesh.creation.icosphere(1,1.); d_=np.array(D.vertices)*A(.0037,.0095+.004*r.random(),.0034)+A(x+.001*r.normal(),y+s_*.006,z+.002*r.normal()); P.append((h+(d_*k)@R.T,np.array(D.faces,np.int32),np.array([.42,.33,.19,.7])*(.6+.5*r.random())))
+    if V.get('oeil'): x,y,z,ra=V['oeil']; oeil(P,h+R@(A(x,y,z)*k),R@A(0,.0,1),ra*k,r,A(0,0,0),True,None)
     # le voile, puis la robe
     pl=r.random()*9
-    def voile(u,v): a=(u-.5)*5.35; t=v; ra=k*(.108+.02*t)+.17*t**1.5; pli=.012*np.sin(a*13+pl+2*t)*t**.6+.006*np.sin(a*27+pl); y=h[1]+k*.125*np.cos(np.minimum(t*3.4,1.571))-.52*np.maximum(0,t-.25); ra=np.where(t<.46,k*.128*np.sin(np.minimum(t*3.4,1.571))+pli,k*.128+.21*np.maximum(0,t-.46)**1.1+pli); return np.stack([np.sin(a)*ra,y,np.cos(a)*ra*.95+.012],1)
+    def voile(u,v): a=(u-.5)*5.35; t=v; ra=k*(.108+.02*t)+.17*t**1.5; pli=.012*np.sin(a*13+pl+2*t)*t**.6+.006*np.sin(a*27+pl); y=h[1]+k*.125*np.cos(np.minimum(t*3.4,1.571))-.52*np.maximum(0,t-.25); ra=np.where(t<.46,k*.128*np.sin(np.minimum(t*3.4,1.571))+pli,k*.128+.21*np.maximum(0,t-.46)**1.1+pli); return np.stack([-np.sin(a)*ra*1.08,y+.015,-np.cos(a)*ra*1.02+.0],1)
     v_,f_=nappe(voile,90,34); P.append((v_,f_,'pierre'))
     def robe(u,v): a=(u-.5)*6.283; y=(ht-.17)*(1-v)-.0; e=v; ra=.165+.075*np.exp(-((e-.06)/.09)**2)-.02*np.exp(-((e-.30)/.12)**2)+.20*e**1.5; ra=ra*(1-.62*np.exp(-e*26)); p=(.018*np.sin(a*9+pl)+.012*np.sin(a*17+pl*2+3*e))*e**.6; tr=.10*np.maximum(0,e-.86)*7*(.5+.5*np.sin(a*3+pl)); return np.stack([np.sin(a)*(ra*1.06+p+tr*.3),y+.02*np.sin(a*5+pl)*(e>.98),np.cos(a)*(ra*.88+p+tr*.3)],1)
     v_,f_=nappe(robe,130,56); P.append((v_,f_,'pierre'))
@@ -47,4 +64,4 @@ def faire():
         p=d[-1]-A(0,.05,0); v_,f_=tube([p+A(0,.04,0),p-A(0,.05,0)],.0065,6); P.append((v_,f_,np.array([.12,.10,.07,.6]))); v_,f_=tube([p-u*.028+A(0,-.018,0),p+u*.028+A(0,-.018,0)],.0065,6); P.append((v_,f_,np.array([.12,.10,.07,.6])))
     return joindre(*P)
 if __name__=='__main__':
-    V,F,C=faire(); V[:,1]-=V[:,1].min(); ecrire('ronde.bin',V,F,C); np.savez('/tmp/ronde.npz',V=V,F=F,C=C); voir(V,F,C,[(.0,1.0,5.2,38),(.52,1.25,3.4,36),(.52,1.60,.32,60),(.5,1.0,2.0,40)],'ronde.jpg',600,600)
+    V,F,C=faire(); V[:,1]-=V[:,1].min(); ecrire('ronde.bin',V,F,C); np.savez('/tmp/ronde.npz',V=V,F=F,C=C); voir(V,F,C,[(.0,1.1,4.6,38)]+[(i*np.pi/3,1.50,2.15,24) for i in range(6)],'ronde.jpg',420,620)

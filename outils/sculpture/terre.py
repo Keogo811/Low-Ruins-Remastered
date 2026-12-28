@@ -1,11 +1,11 @@
 """De la terre à modeler : on ajoute, on creuse, on fond, on peint."""
-import os, ctypes, json, struct, zlib
+import ctypes, json, struct, zlib
 __all__=["np","A","rot","bruit","normales","Terre","tube","nappe","joindre","ecrire","trimesh"]
 import numpy as np
 from skimage.measure import marching_cubes
 from scipy.spatial import cKDTree
 import fast_simplification as fs, trimesh
-L=ctypes.CDLL(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sdf.so')); d=ctypes.c_double; i=ctypes.c_int
+L=ctypes.CDLL('/home/claude/sculpt/sdf.so'); d=ctypes.c_double; i=ctypes.c_int
 P=lambda a:a.ctypes.data_as(ctypes.c_void_p); A=lambda *p:np.array(p,float)
 def rot(axe,k): a=np.array(axe,float); a/=np.linalg.norm(a); K=np.array([[0,-a[2],a[1]],[a[2],0,-a[0]],[-a[1],a[0],0]]); return np.eye(3)+np.sin(k)*K+(1-np.cos(k))*K@K
 def bruit(p,f):
@@ -72,6 +72,6 @@ def joindre(*l):
     V,F,C,k=[],[],[],0
     for v,f,c in l: V.append(v); F.append(f+k); C.append(np.broadcast_to(c,(len(v),4))); k+=len(v)
     return np.concatenate(V),np.concatenate(F),np.concatenate(C)
-def ecrire(nom,V,F,C):
+def ecrire(nom,V,F,C,os_=None):
     mi,ma=V.min(0),V.max(0); q=np.round((V-mi)/(ma-mi)*65535).astype('<u2').tobytes(); q+=b'\0'*(-len(q)%4); c=np.clip(np.round(np.sqrt(np.clip(C,0,1))*255),0,255).astype(np.uint8).tobytes(); big=len(V)>65535; ix=F.astype('<u4' if big else '<u2').tobytes(); ix+=b'\0'*(-len(ix)%4)
-    h=json.dumps({'n':len(V),'f':len(F)*3,'b':int(big),'min':mi.round(5).tolist(),'max':ma.round(5).tolist()}).encode(); h+=b' '*(-len(h)%4); o=struct.pack('<I',len(h))+h+q+c+ix; open(nom,'wb').write(o); print(nom,len(V),'points',len(F),'faces',len(o)//1024,'Ko, compressé',len(zlib.compress(o,9))//1024)
+    h=json.dumps({'n':len(V),'f':len(F)*3,'b':int(big),'min':mi.round(5).tolist(),'max':ma.round(5).tolist(),**({'o':1} if os_ is not None else {})}).encode(); h+=b' '*(-len(h)%4); o=struct.pack('<I',len(h))+h+q+c+ix+(b'' if os_ is None else np.asarray(os_,np.uint8).tobytes()); open(nom,'wb').write(o); print(nom,len(V),'points',len(F),'faces',len(o)//1024,'Ko, compressé',len(zlib.compress(o,9))//1024)
