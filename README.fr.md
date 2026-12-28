@@ -2,22 +2,47 @@
 
 **Game made by Keogo** · [English](README.md)
 
-![La rue](docs/images/street.jpg)
+![Quelques secondes de l'arc II](docs/images/trailer.webp)
 
 Le ciel s'est brisé comme un miroir. Derrière, un œil regarde et ne fait rien. Les gens ont durci là où ils étaient. Un soldat qui a perdu la raison, et presque toute sa peur, est certain que sa petite sœur est encore en vie.
 
-**Low Ruins Remastered** est un jeu d'horreur à la première personne, refait depuis zéro d'après [Low Ruins](https://github.com/Keogo811/Low-Ruins). Il est repris arc par arc, et seul ce qui a été refait se trouve ici. **En cours de création.**
+**Low Ruins Remastered** est un jeu d'horreur gratuit, solo, à la première personne, refait depuis zéro d'après [Low Ruins](https://github.com/Keogo811/Low-Ruins). Il est repris arc par arc, et seul ce qui a été refait se trouve ici : deux arcs sur cinq, une démo et une galerie. **En cours de création.**
 
-Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 38 Mo) et double-cliquer dessus, dans Chrome, Edge ou Firefox. Il faut un clavier et une souris. Un casque aide.
+### [▶ Jouer dans le navigateur](https://keogo811.github.io/Low-Ruins-Remastered/)
+
+Il faut un ordinateur, un clavier et une souris. Un casque aide. La page pèse environ 40 Mo : laisse-lui un moment si la connexion est lente.
+
+Pour jouer hors ligne : télécharger [`dist/jeu.html`](dist/jeu.html) et double-cliquer dessus (Chrome, Edge ou Firefox).
 
 **Attention :** sursauts, sons forts, flashs, sang et corps à corps violents. « Effets doux », dans les réglages, atténue les flashs et les déformations.
 
-## Ce qu'il contient
+## Le voyage
 
-- **Arc I : le sable.** Une tranchée, une plaine de soldats de pierre, une ferme trop calme, une église, une crypte, une tempête.
-- **Arc II : le puits.** Une mine sous le sable, et quelqu'un à suivre. Il suit l'arc I ; le menu permet d'y aller directement. Compter une bonne demi-heure la première fois.
-- **Démo Remastered.** Quelques minutes dans une rue sous la pluie, un immeuble, un marché sous des draps blancs.
-- **Galerie.** Huit monstres du jeu d'origine, sculptés à nouveau. On tourne autour, et on juge.
+### Arc I : le sable
+
+Une tranchée, une plaine de soldats de pierre, une ferme trop calme, une église, une crypte, une tempête. Tu te réveilles sans rien, et tu apprends chaque geste au moment où tu en as besoin. Les balles sont rares. Quelqu'un porte ton uniforme, en pierre, et compte les statues ; rien ne le tue.
+
+| ![Sous le drap](docs/images/hiding.jpg) | ![La lutte](docs/images/struggle.jpg) |
+|---|---|
+| Sous le drap | La lutte |
+
+### Arc II : le puits
+
+Quatre cent cinquante mètres sous le sable, une enfant marche devant toi avec une torche. Une salle de vêtements pendus, un dortoir où elle veut jouer, un atelier plein de fils, une salle de cristal, un géant et ses petits soldats, cent secondes sans lumière, une fourche avec deux torches, et une mer rouge. Compter une bonne demi-heure la première fois.
+
+| ![La salle de minerai](docs/images/minerals.jpg) | ![Il y a plus de draps qu'avant](docs/images/sheets.jpg) |
+|---|---|
+| La salle de minerai | Il y a plus de draps qu'avant |
+| ![Le géant qui joue](docs/images/giant.jpg) | ![La plage](docs/images/beach.jpg) |
+| Le géant qui joue | Là où tout a commencé |
+
+### Peu de temps ?
+
+La **démo Remastered** : quelques minutes dans une rue sous la pluie, un immeuble, un marché sous des draps blancs. Le menu mène aussi directement à l'arc II, et à une **galerie** où l'on tourne autour de huit monstres du jeu d'origine, sculptés à nouveau.
+
+![La rue](docs/images/street.jpg)
+
+![La galerie](docs/images/monsters.jpg)
 
 ## Ce qui te poursuit
 
@@ -25,11 +50,15 @@ Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 38 Mo) et d
 
 **L'Ombre.** Un visage de marbre calme, sur une bouche qui ne l'est pas. Elle se cache dans le sol, dans les murs, au plafond, et elle bondit. Deux de ses coups te tuent. Ton couteau a besoin de trois luttes : la gorge, le masque, la fin.
 
+![Au plafond](docs/images/shadow.jpg)
+
 **Le Vitrier** (arc II). Il est fait du même cristal que la veine où il vit, et il ne bouge que si tu bouges. À l'œil, il n'y a rien. L'éclat de miroir le montre ; ensuite, tu le devines quelques secondes, puis il s'efface de nouveau.
 
 **L'Appât** (arc II). Elle a la même robe, la même torche, les mêmes gestes. Rien ne la distingue à l'œil nu. La suivre coûte presque toute ta vie.
 
 **La Couseuse** (arc II). On sent ses mains avant de la voir. Elle est aveugle et sourde. Ses fils sentent pour elle : touche-en un, elle vient. Une balle dans un fil, au loin, l'envoie là-bas.
+
+![Ses mains](docs/images/seamstress.jpg)
 
 **La Ronde** (arc II). Six sœurs de pierre, dans une salle sans lumière. Elles n'avancent que dans le noir, et ta pile est fatiguée. La sortie est derrière la pierre qui frappe trois coups.
 
@@ -37,27 +66,27 @@ Pour jouer : télécharger [`dist/jeu.html`](dist/jeu.html) (environ 38 Mo) et d
 
 **Le Veilleur** (arc II). Il ne te poursuit pas. Il ne te regarde même pas.
 
+![Le Veilleur](docs/images/watcher.jpg)
+
 ## La petite sœur
 
 Dans l'arc II, elle marche devant, sa torche à la main. Elle attend, s'ennuie, joue à la marelle, fait l'équilibre sur les rails, se bouche les oreilles quand tu tires. Elle remarque ce que tu fais : la lampe qui clignote, une blessure, un pansement de travers. Elle ne dit jamais deux fois la même chose. Elle ne touche à rien, les monstres ne la voient pas, aucun miroir ne la montre. Près de sa flamme, la pierre recule.
 
-![Le Veilleur](docs/images/watcher.jpg)
-
-| ![La salle de minerai](docs/images/minerals.jpg) | ![L'atelier de la Couseuse](docs/images/seamstress.jpg) |
-|---|---|
-| La salle de minerai | L'atelier de la Couseuse |
-| ![Le géant qui joue](docs/images/giant.jpg) | ![La mer](docs/images/sea.jpg) |
-| Le géant qui joue | La mer |
+Quand elle ne dit rien, regarde-la. Quand elles sont deux, regarde deux fois.
 
 | ![La marelle](docs/images/hopscotch.jpg) | ![L'éclat](docs/images/mirror.jpg) |
 |---|---|
 | La marelle | Ce que l'éclat montre, et ce qu'il ne montre pas |
 
-| ![Sous le drap](docs/images/hiding.jpg) | ![La lutte](docs/images/struggle.jpg) |
-|---|---|
-| Sous le drap | La lutte |
+## Rester en vie
 
-![La galerie](docs/images/monsters.jpg)
+- **Deux coups tuent.** La plupart des prises enlèvent plus de la moitié de la vie, et rien ne la rend gratuitement.
+- **Les plaies restent ouvertes.** Tu saignes, tu boites, ta vue se ferme. Seul un pansement arrête ça.
+- **La peur te change en pierre.** Les doigts d'abord, puis une jambe. Le feu la fait reculer, sa torche aussi.
+- **Le couteau** sert au moment où le coup part, pas avant.
+- **La cachette** marche s'il ne t'a pas vu entrer, et si tu retiens ton souffle.
+- **L'éclat de miroir** montre ce qu'il y a derrière toi. Certaines choses n'existent que là. Une autre n'y est pas.
+- **La lampe** s'use. Dans la salle sans lumière, elle ne tient pas longtemps.
 
 ## Commandes
 
@@ -78,6 +107,8 @@ Dans l'arc II, elle marche devant, sa torche à la main. Elle attend, s'ennuie, 
 | Passer une scène | Entrée |
 | Pause | Échap |
 
+Les touches suivent le clavier (AZERTY ou QWERTY). Le jeu est en anglais par défaut ; le bouton **Français** du menu change la langue. Les réglages comprennent aussi la vitesse de la souris, les volumes, la finesse de l'image et un mode invincible.
+
 ## Où trouver quoi
 
 | Fichier | Rôle |
@@ -91,9 +122,9 @@ Dans l'arc II, elle marche devant, sa torche à la main. Elle attend, s'ennuie, 
 | `src/acte/soeur.ts` | La petite sœur : marche, gestes, regard, torche |
 | `src/acte/mine.ts`, `plan.ts` | La mine en dur, et son tracé (`MINE`) |
 | `src/acte/vitrier.ts`, `appat.ts`, `veilleur.ts` | Les monstres de l'arc II |
-| `src/acte/prises2.ts` | Leurs prises et leurs morts, et les deux scènes avec elle |
+| `src/acte/prises2.ts`, `prises3.ts` | Leurs prises et leurs morts, et les scènes avec elle |
 | `src/acte/treizieme.ts` | Stone : marche, recherche, poursuite, surgissements |
-| `src/acte/serein.ts` | L'Ombre |
+| `src/acte/serein.ts` | L'Ombre : marche, cachettes dans le décor (`cache`), bond, coulée dans le sol |
 | `src/acte/fouilles.ts` | Ce que Stone fait devant ta cachette |
 | `src/acte/lutte.ts`, `prises.ts`, `variantes.ts` | Les corps à corps, les prises et les morts, filmés |
 | `src/acte/allures.ts`, `scene.ts` | Le mouvement des corps et la caméra portée |
@@ -109,15 +140,32 @@ npm run verifier     # vérifie les types
 npm run construire   # refait dist/jeu.html
 ```
 
+## Mettre en ligne une nouvelle version
+
+Le site est la branche `gh-pages`, qui ne contient que `index.html`, `apercu.jpg` et `.nojekyll`. Copier `dist/jeu.html` à la place de `index.html` sur cette branche, puis pousser : la page se met à jour en une ou deux minutes.
+
 ## Règles à tenir pour la suite
 
-- Les animations de l'arc I sont le minimum : lutte difficile, violente, caméra lisible mais jamais reposante.
+- Les arcs I et II sont le nouveau minimum, en peur, en décor et en animation. Un minimum se dépasse.
+- Corps à corps : lutte difficile, violente, caméra lisible mais jamais reposante.
 - Stone revient dans tout le jeu : à chaque arc, une façon nouvelle d'arriver, d'attraper, de fouiller et de crier.
 - Quand il sort du décor, le joueur doit le voir sortir.
 - Le Sonneur ne voit pas : il cogne sa cloche, contre un mur ou de la main, et se repère à ce qu'elle lui renvoie.
 - La petite sœur ne touche à rien, n'est vue par aucun monstre, et n'est dans aucun miroir. Son leurre ne doit jamais avoir d'indice.
 - Le Veilleur n'est pas un adversaire.
 - Le masque de statue brisé est la marque des monstres.
+
+## La suite
+
+| Partie | État |
+|---|---|
+| Arc I : le sable | Refait |
+| Arc II : le puits | Refait |
+| Arc III : le large | À venir |
+| Arc IV : la ville | À venir |
+| Arc V : l'œil | À venir |
+
+L'histoire complète, dans sa première forme, se joue dans le [Low Ruins d'origine](https://keogo811.github.io/Low-Ruins/).
 
 ## Crédits
 
