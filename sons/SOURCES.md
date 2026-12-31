@@ -81,3 +81,7 @@ Prises publiées sur Freesound, chacune sous **CC0 1.0**, trouvées grâce à la
 | [Footsteps Wooden Stairs Squeaking 1.wav](https://www.freesound.org/people/RutgerMuller/sounds/51149/) | RutgerMuller |
 | [RAIN indoors.ogg](https://www.freesound.org/people/bsyapril88/sounds/72970/) | bsyapril88 |
 | [Silencyo_RAIN_NIGHT_Village_Drips_Courtyard.aif](https://www.freesound.org/people/silencyo/sounds/81731/) | silencyo |
+
+## Arc III : `sons/mer.ogg`
+
+La mer, les rames, les baleines, ce qui passe dessous : tout est de la synthèse, écrite par `outils/mer.py`. Aucune prise extérieure.

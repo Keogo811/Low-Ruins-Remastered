@@ -6,7 +6,7 @@
 
 The sky has shattered like a mirror. Behind it, an eye watches and does nothing. People have turned to stone where they stood. A soldier who has lost his reason, and most of his fear, is certain that his little sister is still alive.
 
-**Low Ruins Remastered** is a free, single-player, first-person horror game, rebuilt from nothing after [Low Ruins](https://github.com/Keogo811/Low-Ruins). It is being remade arc by arc, and only what has been remade is here: two arcs out of five, a demo and a gallery. **Work in progress.**
+**Low Ruins Remastered** is a free, single-player, first-person horror game, rebuilt from nothing after [Low Ruins](https://github.com/Keogo811/Low-Ruins). It is being remade arc by arc, and only what has been remade is here: two arcs out of five, the first half of the third, a demo and a gallery. **Work in progress.**
 
 ### [▶ Play in your browser](https://keogo811.github.io/Low-Ruins-Remastered/)
 
@@ -36,9 +36,19 @@ Four hundred and fifty metres under the sand, a child with a torch walks ahead o
 | ![The giant at play](docs/images/giant.jpg) | ![The beach](docs/images/beach.jpg) |
 | The giant at play | Where it all began |
 
+### Arc III: Open Sea
+
+*First half: the crossing.* A rowing boat, a red sea with no shore, and a horizon that bends. There are lights out there. The swell rises, and when a wave takes you, you spend a few seconds under it with your eyes open. Watch the child at the bow: she points the way when you lose it.
+
+| ![The crossing](docs/images/sea.jpg) | ![A light on the water](docs/images/mirage.jpg) |
+|---|---|
+| The crossing | A light on the water |
+| ![Hold on](docs/images/wave.jpg) | ![The liner](docs/images/liner.jpg) |
+| Hold on | Someone left the lights on |
+
 ### Short on time?
 
-The **Remastered Demo** is a few minutes in a street in the rain, a building, and a market under white sheets. The menu also takes you straight to Arc II, and to a **gallery** where you can turn around eight monsters of the original game, sculpted again.
+The **Remastered Demo** is a few minutes in a street in the rain, a building, and a market under white sheets. The menu also takes you straight to Arc II or Arc III, and to a **gallery** where you can turn around eight monsters of the original game, sculpted again.
 
 ![The street](docs/images/street.jpg)
 
@@ -102,6 +112,9 @@ When she says nothing, look at her. When there are two of her, look twice.
 | Hold your breath, under a sheet | Space, hold |
 | Crouch | Ctrl |
 | Dodge | Double-tap a direction, or double-tap Shift to dash forward, once you have the power |
+| Row, turn the boat | W, A and D (Shift to pull hard) |
+| Hold on in a wave | Space, hold |
+| Strike with the oar | Left click |
 | Interact, pick up | Q |
 | Flashlight, inspect weapon | L, T |
 | Skip a scene | Enter |
@@ -133,7 +146,7 @@ The code and its detailed documentation are in French: see [README.fr.md](README
 |---|---|
 | Arc I: The Sand | Remade |
 | Arc II: The Shaft | Remade |
-| Arc III: Open Sea | To come |
+| Arc III: Open Sea | First half remade: the crossing. The liner comes next |
 | Arc IV: The City | To come |
 | Arc V: The Eye | To come |
 

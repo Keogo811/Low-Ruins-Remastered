@@ -121,7 +121,7 @@ export class Ciel {
           }
           c*=mix(vec3(.60,.86,.82),vec3(.92,.94,1.08),uEtoile);
           float hz=smoothstep(.27,-.01,d.y+.03*(fbm(d.xz*5.)-.5));
-          c=mix(c,vec3(dot(c,vec3(.35,.45,.2)))*vec3(1.75,.24,.2)+vec3(.05,0.,.004),uSang);
+          c=mix(c,vec3(dot(c,vec3(.35,.45,.2)))*vec3(1.30,.115,.075)+vec3(.030,0.,.0),uSang);
           c=mix(c,uBrume,max(hz,uVoile));
           c+=(h21(gl_FragCoord.xy+fract(uT))-.5)/200.;
           gl_FragColor=vec4(c,1.);

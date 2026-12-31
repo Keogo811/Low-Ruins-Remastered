@@ -108,7 +108,7 @@ function lancer() {
   };
   const lanceur = new THREE.Raycaster(), dirTir = V(0, 0, 0), bouche = V(0, 0, 0);
   const tirer = (tenu = false) => {
-    if (etat !== 'jeu' || arc1.cache || arc1.soigne || joueur.pris) return; const f = joueur.arme.fiche; if (tenu && f.mode !== 'auto') return; const r = joueur.tirer(); if (!r) return;
+    if (etat !== 'jeu' || arc1.cache || arc1.soigne || joueur.pris) return; if (arc1.mine.large.actif && (tenu || arc1.mine.large.cliquer())) return; const f = joueur.arme.fiche; if (tenu && f.mode !== 'auto') return; const r = joueur.tirer(); if (!r) return;
     if (r === 'vide') { if (!tenu || f.mode === 'auto') son.clic(); if (joueur.arme.poche <= 0) dire('Plus une balle. Cours, cache-toi, ou F.', 4); joueur.arme.recharger(joueur.stress); return; } if (r === 'enraye') { if (!tenu) son.clic(); peur.choc(0.06); dire('Enrayé ! R pour dégager la culasse.', 4); return; }
     cam.updateMatrixWorld(true); joueur.arme.bouche.getWorldPosition(bouche); cam.getWorldDirection(dirTir); son.tir(joueur.arme.nom, f.son, 1); retro.eclair = Math.min(1, 0.55 + f.flamme * 0.35);
     const gros = f.flamme, jet = (n: number, couleur: string, o: Partial<import('./particules').Jet>) => part.jet(bouche, { n: Math.round(n * gros), couleur, taille: 0.03, vie: 0.13, vitesse: 13, etale: 0.13, dir: dirTir, poids: 0, ...o });
@@ -180,7 +180,7 @@ function lancer() {
   const pauser = () => { gachette = false; avantPause = etat; document.body.classList.toggle('sauve', etat === 'jeu'); joueur.touches.clear(); joueur.vise = false; changer('pause'); son.pause(); musique.pause(); };
   document.addEventListener('pointerlockchange', () => { const avait = capture; capture = document.pointerLockElement === vue; if (avait && !capture && (etat === 'jeu' || etat === 'cine')) pauser(); });
   const lancer = (id: string, f: () => void) => { $(id).onclick = () => { son.demarrer(); void capturer(); accueil.volet(''); f(); }; };
-  lancer('jouer', () => changer(avantPause)); lancer('sauvegarde', revenir); lancer('arc1', () => ouvrir(() => arc1.commencer())); lancer('arc2', () => ouvrir(() => arc1.mine.commencer())); lancer('ville2', () => ouvrir(() => arc1.commencerDemo())); $('monstres').onclick = () => { son.demarrer(); accueil.volet(''); ouvrir(() => arc1.visiter()); };
+  lancer('jouer', () => changer(avantPause)); lancer('sauvegarde', revenir); lancer('arc1', () => ouvrir(() => arc1.commencer())); lancer('arc2', () => ouvrir(() => arc1.mine.commencer())); lancer('arc3', () => ouvrir(() => arc1.mine.large.commencer())); lancer('ville2', () => ouvrir(() => arc1.commencerDemo())); $('monstres').onclick = () => { son.demarrer(); accueil.volet(''); ouvrir(() => arc1.visiter()); };
   $('retour').onclick = () => location.reload(); for (const b of document.querySelectorAll<HTMLElement>('.fermer')) b.onclick = () => accueil.volet('');
   $('langue').onclick = changerLangue; surClavier.push(traduirePage);
   const force = () => { const v = +$<HTMLInputElement>('volume').value; son.regler(v); musique.volume = v * +$<HTMLInputElement>('volmus').value; };

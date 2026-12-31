@@ -6,7 +6,7 @@
 
 Le ciel s'est brisé comme un miroir. Derrière, un œil regarde et ne fait rien. Les gens ont durci là où ils étaient. Un soldat qui a perdu la raison, et presque toute sa peur, est certain que sa petite sœur est encore en vie.
 
-**Low Ruins Remastered** est un jeu d'horreur gratuit, solo, à la première personne, refait depuis zéro d'après [Low Ruins](https://github.com/Keogo811/Low-Ruins). Il est repris arc par arc, et seul ce qui a été refait se trouve ici : deux arcs sur cinq, une démo et une galerie. **En cours de création.**
+**Low Ruins Remastered** est un jeu d'horreur gratuit, solo, à la première personne, refait depuis zéro d'après [Low Ruins](https://github.com/Keogo811/Low-Ruins). Il est repris arc par arc, et seul ce qui a été refait se trouve ici : deux arcs sur cinq, la première moitié du troisième, une démo et une galerie. **En cours de création.**
 
 ### [▶ Jouer dans le navigateur](https://keogo811.github.io/Low-Ruins-Remastered/)
 
@@ -36,9 +36,19 @@ Quatre cent cinquante mètres sous le sable, une enfant marche devant toi avec u
 | ![Le géant qui joue](docs/images/giant.jpg) | ![La plage](docs/images/beach.jpg) |
 | Le géant qui joue | Là où tout a commencé |
 
+### Arc III : le large
+
+*Première moitié : la traversée.* Une barque, une mer rouge sans rivage, et un horizon qui se courbe. Il y a des lumières, au loin. La houle se lève, et quand une vague te prend, tu passes quelques secondes dessous, les yeux ouverts. Regarde la petite à la proue : elle montre la route quand tu la perds.
+
+| ![La traversée](docs/images/sea.jpg) | ![Une lumière sur l'eau](docs/images/mirage.jpg) |
+|---|---|
+| La traversée | Une lumière sur l'eau |
+| ![Tiens-toi](docs/images/wave.jpg) | ![Le paquebot](docs/images/liner.jpg) |
+| Tiens-toi | Quelqu'un a laissé allumé |
+
 ### Peu de temps ?
 
-La **démo Remastered** : quelques minutes dans une rue sous la pluie, un immeuble, un marché sous des draps blancs. Le menu mène aussi directement à l'arc II, et à une **galerie** où l'on tourne autour de huit monstres du jeu d'origine, sculptés à nouveau.
+La **démo Remastered** : quelques minutes dans une rue sous la pluie, un immeuble, un marché sous des draps blancs. Le menu mène aussi directement à l'arc II ou à l'arc III, et à une **galerie** où l'on tourne autour de huit monstres du jeu d'origine, sculptés à nouveau.
 
 ![La rue](docs/images/street.jpg)
 
@@ -94,6 +104,9 @@ Quand elle ne dit rien, regarde-la. Quand elles sont deux, regarde deux fois.
 |---|---|
 | Marcher | ZQSD ou flèches |
 | Courir, sauter | Maj, Espace |
+| Ramer, tourner la barque | Z, Q et D (Maj pour forcer) |
+| Se tenir dans une vague | Espace, maintenu |
+| Frapper avec la rame | Clic gauche |
 | Tirer, viser | Clic gauche, clic droit |
 | Recharger, désenrayer | R |
 | Couteau, parer | F, quand le coup part |
@@ -115,6 +128,8 @@ Les touches suivent le clavier (AZERTY ou QWERTY). Le jeu est en anglais par dé
 |---|---|
 | `src/arc1.ts` | Le déroulé de l'arc I et de la démo |
 | `src/arc2.ts` | Le déroulé de l'arc II : chemin de la petite sœur (`CHEMIN`), scènes, textes |
+| `src/arc3.ts` | L'arc III : la barque, les mirages, le silence, les vagues, les mains, le paquebot |
+| `src/acte/ocean.ts` | La mer courbe, ce qui y flotte et ce qui vit dessous |
 | `src/arc2b.ts` | L'atelier, la salle de minerai, le géant, les cent secondes |
 | `src/acte/grottes.ts` | Le décor de ces quatre salles |
 | `src/acte/reactions.ts` | Ce que la petite sœur remarque, une phrase à la fois |
@@ -161,7 +176,7 @@ Le site est la branche `gh-pages`, qui ne contient que `index.html`, `apercu.jpg
 |---|---|
 | Arc I : le sable | Refait |
 | Arc II : le puits | Refait |
-| Arc III : le large | À venir |
+| Arc III : le large | Première moitié refaite : la traversée. Le paquebot vient ensuite |
 | Arc IV : la ville | À venir |
 | Arc V : l'œil | À venir |
 

@@ -4,12 +4,14 @@ import BANQUE from '../sons/banque.ogg';
 import TABLE from './banque.json';
 import PEUR from '../sons/peur.ogg';
 import TABLE_PEUR from './peur.json';
+import MER from '../sons/mer.ogg';
+import TABLE_MER from './mer.json';
 
 /** Un morceau de son prêt à jouer. */
 interface Extrait { b: AudioBuffer; de?: number; d?: number }
 const PRISES = TABLE as unknown as Record<string, [number, number][]>;
 /** Les sons de l'arc I, montés par outils/peur.py. */
-const EFFROI = TABLE_PEUR as unknown as Record<string, [number, number][]>;
+const EFFROI = { ...TABLE_PEUR } as unknown as Record<string, [number, number][]>;
 /** Chaque ombre garde sa voix : on apprend à la reconnaître. [nom, volume, vitesse] */
 export type Moment = 'rode' | 'vu' | 'bond' | 'blesse' | 'mort' | 'mur';
 type Voix = Record<Moment, [string, number, number][]>;
@@ -125,7 +127,8 @@ export class Son {
   /** Prépare les sons dès le menu, par petits morceaux, pour ne jamais figer l'image en jeu. */
   preparer(arme: string, p: Tir) {
     const w = (cle: string, n: number, f: (g: number) => Onde) => { for (let i = 0; i < n; i++) this.travaux.push(() => this.fabriquer(cle, f)); };
-    new OfflineAudioContext(1, 1, SR).decodeAudioData(PEUR.slice().buffer).then((b) => { this.effrois = b; }, (e) => console.warn('Sons de l’arc I illisibles :', e));
+    new OfflineAudioContext(1, 1, SR).decodeAudioData(PEUR.slice().buffer).then(async (b) => { // le large vient se ranger derrière, sur la même piste
+      const m = await new OfflineAudioContext(1, 1, SR).decodeAudioData(MER.slice().buffer), t = new AudioBuffer({ length: b.length + m.length, sampleRate: SR, numberOfChannels: 1 }), o = b.length / SR; t.copyToChannel(b.getChannelData(0), 0); t.copyToChannel(m.getChannelData(0), 0, b.length); for (const [n, l] of Object.entries(TABLE_MER as unknown as Record<string, [number, number][]>)) EFFROI[n] ??= l.map(([a, d]) => [a + o, d]); this.effrois = t; }, (e) => console.warn('Sons de l’arc I illisibles :', e));
     new OfflineAudioContext(1, 1, SR).decodeAudioData(BANQUE.slice().buffer).then((b) => { this.prises = b; }, (e) => console.warn('Prises illisibles, sons calculés à la place :', e));
     w('t:' + arme, 3, (g) => coupDeFeu(p, g)); for (const k of ['marche', 'course', 'peur', 'calme'] as Souffle[]) for (const i of [true, false]) w('h:' + k + i, 3, (g) => haleine(k, i, g)); w('pas', 4, (g) => synthPas(g, 0.7)); for (const k of Object.keys(CRIS)) w('v:' + k, ['archet', 'murmure', 'cloche', 'colosse', 'sirene', 'choeur', 'cantique', 'treuil', 'wagonnet', 'plainte', 'foule', 'tambour', 'sonnerie', 'homme', 'nourrisson', 'baleine', 'corne', 'abysse', 'sonar', 'coque'].includes(k) ? 1 : 2, CRIS[k]); w('g:gaz', 1, (g) => geste('gaz', g)); this.travailler();
   }

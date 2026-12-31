@@ -55,7 +55,7 @@ export class Joueur {
   }
 
   /** Une caméra qui a un poids : pas lourds, tête qui penche, regard qui se pose. */ cinema = false; /** Le regard est retenu par quelque chose : 0 à 1, pour l'image. */ plan = 0;
-  private serre_ = 0; private appel: { p: THREE.Vector3; t: number; d: number; f: number; large: boolean; sec?: boolean; h?: number } | null = null; private av0 = 0; private penche = 0; private tour = 0; private pasAlea = 1; /** Retard de la lampe sur la tête. */ balance = new THREE.Vector2(); private bv = new THREE.Vector2(); /** Il pousse une porte. */ geste = 0;
+  private serre_ = 0; appel: { p: THREE.Vector3; t: number; d: number; f: number; large: boolean; sec?: boolean; h?: number } | null = null; private av0 = 0; private penche = 0; private tour = 0; private pasAlea = 1; /** Retard de la lampe sur la tête. */ balance = new THREE.Vector2(); private bv = new THREE.Vector2(); /** Il pousse une porte. */ geste = 0;
   /** Son regard est attiré, doucement. La souris reste maîtresse. */ attirer(p: THREE.Vector3, d = 2.2, f = 1, large = true) { this.appel = { p: p.clone(), t: 0, d, f, large }; }
   /** On lui tourne la tête, d'un coup : il doit voir ça. */ /* `p` n'est pas copié : le regard suit celui qui bouge */ retourner(p: THREE.Vector3, d = 0.8, h = 1.4) { this.appel = { p, t: 0, d, f: 5, large: false, sec: true, h }; }
   /** Plus rien ne retient son regard. */ lacher() { this.appel = null; }
