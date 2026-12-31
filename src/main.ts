@@ -1,4 +1,5 @@
 // Chef d'orchestre : menu, boucle de jeu, image, commandes. L'histoire est dans arc1.ts.
+import './acte/torsion';
 import * as THREE from 'three';
 import { Ciel, DIR_OEIL } from './ciel';
 import { creerAlea, masque, type Obstacle } from './monde';

@@ -139,6 +139,8 @@ Les touches suivent le clavier (AZERTY ou QWERTY). Le jeu est en anglais par dé
 | `src/acte/navire.ts`, `port.ts` | Le décor du paquebot, le quai et la ville |
 | `src/acte/penchee.ts`, `sonneur.ts` | Les deux habitants du navire |
 | `src/acte/ocean.ts` | La mer courbe, ce qui y flotte et ce qui vit dessous |
+| `src/acte/abime.ts` | Ce qui attend sous la barque |
+| `src/acte/torsion.ts` | Les couloirs qui se tordent : l'espace vu est faussé, pas le décor |
 | `src/arc2b.ts` | L'atelier, la salle de minerai, le géant, les cent secondes |
 | `src/acte/grottes.ts` | Le décor de ces quatre salles |
 | `src/acte/reactions.ts` | Ce que la petite sœur remarque, une phrase à la fois |
