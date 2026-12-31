@@ -99,7 +99,7 @@ function lancer() {
   const nettoyer = () => { aFaire = []; retro.bug = retro.restes = 0; peur.vider(); joueur.pris = false; heros.groupe.visible = false; sang.vider(); };
   /** Prépare toutes les matières pendant l'écran noir : rien ne se compile plus en pleine partie. */
   const chauffer = () => { const lot = new THREE.Group(), l: THREE.Object3D[] = []; for (const g of [decor.groupe, joueur.arme.groupe]) g.traverse((o) => { if ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite) l.push(o); }); lot.children = l; rendu.setRenderTarget(glace); void rendu.compileAsync(lot, cam, scene); rendu.setRenderTarget(null); };
-  const ouvrir = (f: () => void) => { nettoyer(); vie = VIE_MAX; joueur.arme.forcer('c96'); lampeOn = false; paupieres(1); f(); };
+  const ouvrir = (f: () => void) => { arc1.partir(lampe); nettoyer(); vie = VIE_MAX; joueur.arme.forcer('c96'); lampeOn = false; paupieres(1); f(); };
   /** Retour au dernier point de sauvegarde, depuis la pause. */
   const revenir = () => { agonie = false; nettoyer(); vie = VIE_MAX; arc1.reprendre(); changer('jeu'); };
   let agonie = false;
@@ -146,15 +146,15 @@ function lancer() {
     const libre = etat === 'jeu', mt = dt * arc1.allure; peur.avancer(dt, libre ? Math.min(1, 0.05 + (1 - vie / VIE_MAX) * 0.3 + arc1.menace + (lampeOn && panne <= 0 ? 0 : 0.12)) : 0, false); if (!libre) peur.niveau *= Math.exp(-dt * 1.5);
     joueur.stress = peur.niveau; joueur.miroir = libre && joueur.touches.has('KeyE') && joueur.aMiroir;
     joueur.avancer(dt, t, libre); if (gachette && libre) tirer(true); vivreObjets(); panne = Math.max(0, panne - dt);
-    if (etat === 'menu') arc1.accueillir(dt, t); if (etat === 'mort') cam.rotation.z += 0.12;
-    cine.avancer(dt); arc1.avancer(dt, t); sansCoup += dt; if (sansCoup > 20 && vie < 2 && libre) { vie = 2; }
+    if (etat === 'mort') cam.rotation.z += 0.12;
+    cine.avancer(dt); arc1.avancer(dt, t); const orage = etat === 'menu' ? arc1.accueillir(dt, t, lampe, accueil.curseur) : 0; if (etat === 'menu') accueil.eclairer(orage, dt); sansCoup += dt; if (sansCoup > 20 && vie < 2 && libre) { vie = 2; }
     son.zone = arc1.clos ? 'clos' : 'oasis'; son.tension = libre ? Math.min(1, peur.niveau * 0.55) : 0.15; son.avancer(dt, 99, 0); musique.avancer(dt, airs());
     // braises et cendres portées par le vent
     trainee -= dt; if (trainee < 0 && arc1.braises) { trainee = 0.09; const a = Math.random() * 6.283, d = 3 + Math.random() * 20; part.jet(V(cam.position.x + Math.cos(a) * d, cam.position.y - 1 + Math.random() * 4, cam.position.z + Math.sin(a) * d), { n: 1, couleur: Math.random() < 0.3 ? '#d9683a' : '#a89b84', taille: 0.045, vie: 5, vitesse: 0.6, etale: 0.6, dir: V(0.8, 0.5, 0.2), poids: -0.12, frein: 0.1, eclat: 1.3 }); }
     if (joueur.arme.chaleur > 0.35 && Math.random() < dt * 26 * joueur.arme.chaleur) { joueur.arme.bouche.getWorldPosition(bouche); part.jet(bouche, { n: 1, couleur: '#93a5a3', taille: 0.03, vie: 1.5, vitesse: 0.12, etale: 0.3, dir: HAUT, poids: -0.5, frein: 0.6 }); }
     part.avancer(mt); douilles.avancer(dt); ciel.suivi = etat === 'menu' ? accueil.regard(dt, cam, DIR_OEIL) : null; ciel.avancer(dt, t, cam.position, false);
     retro.bug = Math.max(retro.bug - dt * 1.5, 0); retro.peur = libre ? joueur.stress : retro.peur * Math.exp(-dt * 3); retro.coeur = joueur.coeurBat; if (peur.niveau > 0.7 && Math.random() < dt * 0.22) retro.bug = 0.3; retro.avancer(dt);
-    lampe.intensity = lampeOn && panne <= 0 && (libre || etat === 'mort') ? 28 : panne > 0 && lampeOn && Math.random() < 0.06 ? 5 : 0;
+    if (etat !== 'menu') lampe.intensity = lampeOn && panne <= 0 && (libre || etat === 'mort') ? 28 : panne > 0 && lampeOn && Math.random() < 0.06 ? 5 : 0;
 
     // la carte d'ombres suit la caméra, par crans pour éviter le scintillement
     soleil.target.position.set(Math.round(cam.position.x / 4) * 4, 0, Math.round((cam.position.z - 16) / 4) * 4); soleil.position.copy(DIR_OEIL).multiplyScalar(120).add(soleil.target.position);

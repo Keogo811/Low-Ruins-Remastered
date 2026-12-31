@@ -581,6 +581,20 @@ const EN: Record<string, string> = {
   "« Y a quelqu’un. »": "“Someone’s there.”",
   "« Un grand. Et une petite. »": "“A big one. And a little one.”",
   "« … C’est nous. »": "“… It’s us.”",
+  "« Ils voulaient juste voir ta tête. »": "“They just wanted to see your face.”",
+  "« C’est grand, en bas. »": "“It’s big, down there.”",
+  "« C’était pas ma lumière. »": "“That wasn’t my light.”",
+  "« Y en a qui ont des visages. »": "“Some of them have faces.”",
+  "« Elle bouge que si on regarde pas. Recule. »": "“She only moves when we don’t look. Back up.”",
+  "« Y a des gens, derrière toi. Attends que je te dise. »": "“There are people behind you. Wait till I tell you.”",
+  "« À gauche. »": "“Left.”",
+  "« À droite. »": "“Right.”",
+  "« Baisse-toi. »": "“Get down.”",
+  "« Non ! Attends. »": "“No! Wait.”",
+  "« Pas par là ! »": "“Not that way!”",
+  "« J’avais rien dit ! »": "“I didn’t say anything!”",
+  "Accroupis-toi": "Crouch",
+  "Ils dormaient. Tu les as réveillés.": "They were asleep. You woke them.",
 };
 
 /** Le texte dans la langue du joueur, avec les touches de son clavier. */

@@ -140,6 +140,8 @@ Les touches suivent le clavier (AZERTY ou QWERTY). Le jeu est en anglais par dé
 | `src/acte/penchee.ts`, `sonneur.ts` | Les deux habitants du navire |
 | `src/acte/ocean.ts` | La mer courbe, ce qui y flotte et ce qui vit dessous |
 | `src/acte/abime.ts` | Ce qui attend sous la barque |
+| `src/acte/faune.ts` | Les têtes, la ville du fond, la bouche, et tout ce qui grouille |
+| `src/acte/veille.ts` | L'écran d'accueil |
 | `src/acte/torsion.ts` | Les couloirs qui se tordent : l'espace vu est faussé, pas le décor |
 | `src/arc2b.ts` | L'atelier, la salle de minerai, le géant, les cent secondes |
 | `src/acte/grottes.ts` | Le décor de ces quatre salles |

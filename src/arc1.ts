@@ -1,5 +1,6 @@
 // Arc I : le sable. Quatre cents mètres, trois monstres, un poursuivant, et du silence entre.
 // Chaque geste s'apprend au moment où l'on en a besoin ; le jeu attend qu'il soit fait.
+import { Veille } from './acte/veille';
 import * as THREE from 'three';
 import type { NomArme } from './arsenal';
 import { Chemins } from './acte/chemins';
@@ -148,10 +149,9 @@ export class Arc1 {
   }
   /** Les monstres remodelés, à juger. */ readonly galerie: Galerie;
   /** Derrière le menu : une rue sous la pluie, l'œil, et une statue de trop. */
-  menuT = 0; accueillir(dt: number, t: number) {
-    const { r } = this, T = this.treize, c = r.cam; this.menuT += dt; const p = lieu(467, 0.7); if (!T.la) { r.joueur.replacer(ZA - 457, -0.9); T.poser(p, lieu(457, -0.9)); this.menuT = 0; } r.joueur.range = true; c.position.set(-0.9 + Math.sin(t * 0.21) * 0.03, 1.35 + Math.sin(t * 0.33) * 0.02, ZA - 457); c.rotation.set(0.17 + Math.sin(t * 0.12) * 0.01, 0.06 + Math.sin(t * 0.08) * 0.015, 0, 'YXZ'); c.fov = 52; c.updateProjectionMatrix();
-    const k = this.menuT % 46, on = k > 31 && k < 37; T.yeux(on ? (Math.sin(t * 31) > -0.7 ? 2.6 : 0.3) : 0); if (Math.abs(k - 31) < dt || Math.abs(k - 37) < dt) r.retro.bug = 0.35;
-  }
+  /** L'accueil : voir acte/veille.ts. */ private nuitee: Veille | null = null;
+  accueillir(dt: number, t: number, lampe: THREE.SpotLight, vise: THREE.Vector2 | null) { return (this.nuitee ??= new Veille(this, this.mine.large.o, this.treize)).avancer(dt, t, lampe, vise); }
+  /** Une partie commence. */ partir(lampe: THREE.SpotLight) { this.nuitee?.fermer(lampe); this.nuitee = null; }
   visiter() { const { r } = this; this.sac = { ...NEUF }; this.faits = new Set(['galerie']); this.garder('reveil'); this.reprendre(); this.guide.vider(); r.joueur.replacer(ZA + 60, 9); r.joueur.arme.desarmee = true; r.changer('cine'); this.galerie.ouvrir(); r.paupieres(1); r.cine.jouer([{ duree: 1e9, image: (_k, _s, dt) => this.galerie.image(r.cam, dt) }], () => r.retour()); }
   /** La seconde démo : une rue, un immeuble, un marché. Le même jeu, ailleurs. */ demo = false;
   commencerDemo() {

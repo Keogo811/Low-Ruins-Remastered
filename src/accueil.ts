@@ -10,6 +10,8 @@ export interface Prises { reveiller(): void; note(m: number): void; ouvrirYeux()
 
 export class Accueil {
   /** Les yeux sont-ils ouverts ? Avant : ni son, ni menu. */ ouvert = false; /** Ce que l'oeil du ciel doit suivre, en pixels. Rien : il te regarde. */ vise: THREE.Vector2 | null = null;
+  /** Où est la main : de -1 à 1. */ get curseur() { return this.actif && this.vise ? new THREE.Vector2((this.vise.x / innerWidth) * 2 - 1, 1 - (this.vise.y / innerHeight) * 2) : null; }
+  private fele = 0; /** L'orage passe aussi sur le titre : il blanchit, et ses morceaux glissent. */ eclairer(e: number, dt: number) { this.fele = Math.max(this.fele * Math.exp(-dt * 0.5), e); const s = document.documentElement.style; s.setProperty('--orage', e.toFixed(3)); s.setProperty('--fele', this.fele.toFixed(3)); }
   private oubli = 0; private derniere: Element | null = null;
   constructor(private p: Prises) {
     document.body.classList.add('ferme');
