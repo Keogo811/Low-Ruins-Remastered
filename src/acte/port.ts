@@ -33,10 +33,8 @@ export class Port {
   private capitale(pierre: THREE.Material) {
     const C = this.cite, b = (l: Bout[], w: number, h: number, p: number, c: string, x: number, y: number, z: number, rz = 0) => l.push([new THREE.BoxGeometry(w, h, p), c, M4(x, y, z, 0, 0, rz)]); C.visible = false; this.groupe.add(C);
     { const l: Bout[] = []; for (const k of [-1, 1]) { for (let i = 0; i < 9; i++) { b(l, 17.6, 54, 9, ['#352d29', '#302825', '#3a312c'][i % 3], k * (22 + i * 18), 27, -106); b(l, 4.4, 60, 6, '#2b2421', k * (31 + i * 18), 30, -102.6); for (let j = 0; j < 4; j++) b(l, 2.6, 3.6, 3, '#2b2421', k * (15 + i * 18 + j * 4.5), 55.6, -103); } b(l, 5, 78, 15, '#292220', k * 15.6, 39, -104); l.push([new THREE.CylinderGeometry(0.01, 6.4, 24, 4).rotateY(Pi / 4), '#1f1a18', M4(k * 15.6, 90, -104)]); } b(l, 30, 11, 9, '#2b2421', 0, 55, -105.4); for (let i = 0; i < 7; i++) b(l, 1.3, 3.2 + 2 * hz(i), 1.3, '#241e1c', -9 + i * 3, 48.4, -102, 0.1 * (hz(i + 4) - 0.5)); C.add(coller(l, pierre)); }
-    // deux géants gardent la porte. Eux non plus ne veulent pas voir
-    { const S = statues(), m = marin(surface('pierre', '#94867a', { corps: true, e: 1.2, f: 1, deux: true })); for (const k of [-1, 1]) { const o = new THREE.Mesh(S['yeux'], m); o.scale.setScalar(23); o.position.set(k * 24.5, 1.8, -93); o.rotation.y = -k * 0.34; C.add(o); } }
     for (const k of [-1, 1]) { const g = new THREE.Group(), l: Bout[] = []; g.position.set(k * 13, 2, -103.4); b(l, 13, 46, 1.4, '#241a14', -k * 6.5, 23, 0); for (let i = 0; i < 7; i++) b(l, 12.8, 0.7, 0.5, '#15100d', -k * 6.5, 3 + i * 6.8, 0.9); for (let i = 0; i < 4; i++) b(l, 0.6, 45, 0.5, '#1a130f', -k * (1.4 + i * 3.6), 23, 0.9); g.add(coller(l, pierre)); C.add(g); this.battants.push(g); }
-    // la clarté, derrière, et deux personnes dedans
+    // la clarté, derrière
     { const m = marin(new THREE.MeshBasicMaterial({ color: '#ffcf8a', fog: false })), o = new THREE.Mesh(new THREE.PlaneGeometry(26, 46), m); o.position.set(0, 25, -112); this.clarte.add(o); this.clarte.visible = false; C.add(this.clarte); }
     // les tours : des ombres devant des ombres
     { const n = 460, m = marin(new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false })), o = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), m, n * 2), t: { d: number; M: THREE.Matrix4 }[] = [], cc = new THREE.Color(); let q = 0;
