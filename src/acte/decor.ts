@@ -7,6 +7,7 @@ import { decor, surface, type Matiere } from './matieres';
 import { drape } from './details';
 import { enrichir } from './interieurs';
 import { mine, type Mine } from './mine';
+import { Navire } from './navire';
 import { rue } from './rue';
 import { salle } from './salle';
 import { statues, type Pose } from './modeles';
@@ -42,9 +43,9 @@ export class Decor {
   portes: Record<string, Mobile> = {}; repere: Record<string, THREE.Vector3> = {}; /** Statues dont la tête suit : on échange les deux. */ tetes: { a: THREE.InstancedMesh; b: THREE.InstancedMesh }[] = [];
   private lustres: THREE.PointLight[] = []; private balances: { o: THREE.Object3D; k: number; f: number }[] = []; private pas_!: THREE.InstancedMesh; private nPas = 0; rayons: THREE.Mesh[] = []; cage = new THREE.Group(); private neige!: THREE.Points; tempete = { value: 0 };
 
-  /** L'arc II. */ mine!: Mine;
+  /** L'arc II. */ mine!: Mine; /** Le paquebot. */ navire!: Navire;
   constructor() {
-    this.tranchee(); this.abri(); this.front(); this.maison(); this.cour(); this.eglise(); this.crypte(); this.dunes(); this.puits(); enrichir(this); rue(this); this.mine = mine(this); salle(this); this.finir();
+    this.tranchee(); this.abri(); this.front(); this.maison(); this.cour(); this.eglise(); this.crypte(); this.dunes(); this.puits(); enrichir(this); rue(this); this.mine = mine(this); this.navire = new Navire(this); salle(this); this.finir();
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#ffa552', 0, 14, 1.5); if (!i) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.camera.near = 0.14; l.shadow.bias = -0.004; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.autoUpdate = false; } this.lustres.push(l); this.groupe.add(l); } this.poussieres();
     this.groupe.visible = false;
   }
@@ -64,7 +65,7 @@ export class Decor {
     const L = Math.hypot(x1 - x0, n1 - n0), ux = (x1 - x0) / L, un = (n1 - n0) / L, ry = Math.atan2(un, ux), mettre = (a: number, b: number, y0: number, y1: number, obs: boolean) => { if (b - a < 0.02 || y1 - y0 < 0.02) return; if (y0 === 0) y0 = -0.7; const k = (a + b) / 2, x = x0 + ux * k, n = n0 + un * k; this.b(s, m, c, b - a, y1 - y0, ep, x, y + (y0 + y1) / 2, n, 0, ry); if (obs && solide) this.bloc(x, n, (b - a) / 2, ep / 2, y + y0 - 0.5, y + y1, ry); };
     let k = 0; for (const t of [...trous].sort((p, q) => p.a - q.a)) { mettre(k, t.a, 0, h, true); mettre(t.a, t.b, 0, t.bas ?? 0, true); mettre(t.a, t.b, t.haut ?? h, h, false); if (t.bas && solide) { const c_ = (t.a + t.b) / 2; this.bloc(x0 + ux * c_, n0 + un * c_, (t.b - t.a) / 2, ep / 2, y + t.bas, y + (t.haut ?? h), ry); } k = t.b; } mettre(k, L, 0, h, true);
   }
-  statue(s: Secteur, p: Pose, x: number, n: number, ry: number, o: { y?: number; k?: number; r?: number; rx?: number; rz?: number } = {}) { const y = o.y ?? solActe(x, ZA - n); if (/^(garde|marche|leve|agenouille|tend|recule|yeux|rampe|crie|decapite|brise|porteur)$/.test(p) && (n > 71 && n < 135 ? Math.abs(x - this.chemin(n)) > 8.5 : n > 322 && Math.abs(x) > 6.5)) p = `${p}~` as Pose; let l = s.st.get(p); if (!l) s.st.set(p, l = []); l.push(M4(x, y - 0.02, ZA - n, o.rx, ry, o.rz, o.k ?? 1)); if (o.r !== 0) this.rond(x, n, o.r ?? 0.33, y - 1, y + 1.8 * (o.k ?? 1)); }
+  statue(s: Secteur, p: Pose, x: number, n: number, ry: number, o: { y?: number; k?: number; r?: number; rx?: number; rz?: number } = {}) { const y = o.y ?? solActe(x, ZA - n); if (/^(garde|marche|leve|agenouille|tend|recule|yeux|rampe|crie|decapite|brise|porteur)$/.test(p) && (n > 71 && n < 135 ? Math.abs(x - this.chemin(n)) > 8.5 : n > 322 && n < 3990 && Math.abs(x) > 6.5)) p = `${p}~` as Pose; let l = s.st.get(p); if (!l) s.st.set(p, l = []); l.push(M4(x, y - 0.02, ZA - n, o.rx, ry, o.rz, o.k ?? 1)); if (o.r !== 0) this.rond(x, n, o.r ?? 0.33, y - 1, y + 1.8 * (o.k ?? 1)); }
   lampe(x: number, y: number, n: number, c = '#ffa552', i = 14, d = 11, v: Lampe['v'] = 1, on = true) { const l: Lampe = { p: V(x, y, ZA - n), c, i, d, v, on }; this.lampes.push(l); return l; }
   flamme(s: Secteur, x: number, y: number, n: number, e: number) {
     const m = new THREE.ShaderMaterial({ uniforms: { t: this.uT }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vU; uniform float t; float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float b(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); } void main(){ vec2 u=vU; float n=b(vec2(u.x*4.,u.y*3.-t*2.9))*.6+b(vec2(u.x*9.,u.y*7.-t*5.3))*.4; float x=abs(u.x-.5+(n-.5)*.3*u.y)*2.; float f=(1.-x*x)*(1.15-u.y)-u.y*.55+(n-.5)*1.05*(.35+u.y); f*=smoothstep(0.,.09,u.y+.02); float a=smoothstep(.25,.6,f); gl_FragColor=vec4(mix(vec3(1.2,.22,.03),vec3(3.2,1.9,.7),smoothstep(.35,.8,f))*a,a); }' });

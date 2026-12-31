@@ -38,13 +38,19 @@ Quatre cent cinquante mètres sous le sable, une enfant marche devant toi avec u
 
 ### Arc III : le large
 
-*Première moitié : la traversée.* Une barque, une mer rouge sans rivage, et un horizon qui se courbe. Il y a des lumières, au loin. La houle se lève, et quand une vague te prend, tu passes quelques secondes dessous, les yeux ouverts. Regarde la petite à la proue : elle montre la route quand tu la perds.
+Une barque, une mer rouge sans rivage, et un horizon qui se courbe. Il y a des lumières, au loin. La houle se lève, et quand une vague te prend, tu passes quelques secondes dessous, les yeux ouverts. Regarde la petite à la proue : elle montre la route quand tu la perds.
+
+Puis un paquebot, propre, allumé d'un bout à l'autre, avec de la musique sous les ponts. Tout en bas du registre, il reste deux lignes vides. Chaque pont a sa règle, et quelqu'un à bord pour la faire respecter : apprends-la, le navire s'en servira contre toi. L'arc finit au quai de la ville.
 
 | ![La traversée](docs/images/sea.jpg) | ![Une lumière sur l'eau](docs/images/mirage.jpg) |
 |---|---|
 | La traversée | Une lumière sur l'eau |
 | ![Tiens-toi](docs/images/wave.jpg) | ![Le paquebot](docs/images/liner.jpg) |
 | Tiens-toi | Quelqu'un a laissé allumé |
+| ![Première classe](docs/images/corridor.jpg) | ![La salle de bal](docs/images/ballroom.jpg) |
+| Première classe | Quand la musique s'arrête, ne bouge plus |
+| ![Le port](docs/images/port.jpg) | ![Il descend](docs/images/sinking.jpg) |
+| Ils font signe | Encore allumé |
 
 ### Peu de temps ?
 
@@ -105,7 +111,7 @@ Quand elle ne dit rien, regarde-la. Quand elles sont deux, regarde deux fois.
 | Marcher | ZQSD ou flèches |
 | Courir, sauter | Maj, Espace |
 | Ramer, tourner la barque | Z, Q et D (Maj pour forcer) |
-| Se tenir dans une vague | Espace, maintenu |
+| Se tenir dans une vague, garder les yeux fermés | Espace, maintenu |
 | Frapper avec la rame | Clic gauche |
 | Tirer, viser | Clic gauche, clic droit |
 | Recharger, désenrayer | R |
@@ -128,7 +134,10 @@ Les touches suivent le clavier (AZERTY ou QWERTY). Le jeu est en anglais par dé
 |---|---|
 | `src/arc1.ts` | Le déroulé de l'arc I et de la démo |
 | `src/arc2.ts` | Le déroulé de l'arc II : chemin de la petite sœur (`CHEMIN`), scènes, textes |
-| `src/arc3.ts` | L'arc III : la barque, les mirages, le silence, les vagues, les mains, le paquebot |
+| `src/arc3.ts` | L'arc III en mer : la barque, les mirages, le silence, les vagues, les mains, le naufrage, le port |
+| `src/arc3b.ts` | L'arc III à bord : tout ce qui se passe dans le paquebot, lieu par lieu |
+| `src/acte/navire.ts`, `port.ts` | Le décor du paquebot, le quai et la ville |
+| `src/acte/penchee.ts`, `sonneur.ts` | Les deux habitants du navire |
 | `src/acte/ocean.ts` | La mer courbe, ce qui y flotte et ce qui vit dessous |
 | `src/arc2b.ts` | L'atelier, la salle de minerai, le géant, les cent secondes |
 | `src/acte/grottes.ts` | Le décor de ces quatre salles |
@@ -176,7 +185,7 @@ Le site est la branche `gh-pages`, qui ne contient que `index.html`, `apercu.jpg
 |---|---|
 | Arc I : le sable | Refait |
 | Arc II : le puits | Refait |
-| Arc III : le large | Première moitié refaite : la traversée. Le paquebot vient ensuite |
+| Arc III : le large | Refait : la traversée, le paquebot, le port |
 | Arc IV : la ville | À venir |
 | Arc V : l'œil | À venir |
 

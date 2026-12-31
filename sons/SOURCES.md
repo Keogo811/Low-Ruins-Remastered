@@ -85,3 +85,7 @@ Prises publiées sur Freesound, chacune sous **CC0 1.0**, trouvées grâce à la
 ## Arc III : `sons/mer.ogg`
 
 La mer, les rames, les baleines, ce qui passe dessous : tout est de la synthèse, écrite par `outils/mer.py`. Aucune prise extérieure.
+
+## Arc III, à bord : `sons/bord.ogg`
+
+La valse, la sonnette, le glas, la chaîne, la coque, les vannes, les machines : tout est de la synthèse, écrite par `outils/bord.py`. La valse est une mélodie originale. Aucune prise extérieure.

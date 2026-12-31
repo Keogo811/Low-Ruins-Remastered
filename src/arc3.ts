@@ -7,24 +7,27 @@ import type { Airs } from './musique';
 import { DEBOUT, jouerPoses } from './acte/allures';
 import { houle, LARGE, MER, Ocean, surMer, TERRE, type Mirage, type Paume } from './acte/ocean';
 import { niveauMer, ZA } from './acte/plan';
+import { Port } from './acte/port';
+import { Bord } from './arc3b';
 import type { Geste } from './acte/soeur';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), lisse = THREE.MathUtils.smoothstep, mel = THREE.MathUtils.lerp, borne = THREE.MathUtils.clamp, doux = (k: number) => THREE.MathUtils.smootherstep(k, 0, 1), tour = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 /** Mètres par seconde : à la rame, puis en forçant (Maj). */ const RAME = 4.6, FORCE = 6.8;
 /** La houle, l'air et la couleur, le long de la route : [mètre, houle, densité, brume, ciel de sang]. */
-const AIRS: [number, number, number, string, number][] = [[0, 0.24, 0.0036, '#4a1210', 0.72], [180, 0.2, 0.0034, '#45100f', 0.78], [540, 0.12, 0.004, '#3c0e0e', 0.85], [600, 0.012, 0.0046, '#2e0a0b', 0.9], [690, 0.012, 0.0046, '#2e0a0b', 0.9], [745, 0.8, 0.0038, '#4c100d', 1], [990, 1.05, 0.0042, '#460e0c', 1], [1130, 0.5, 0.0062, '#360b0b', 1], [1230, 0.95, 0.0056, '#3e0c0b', 1], [1300, 0.3, 0.0115, '#241011', 0.9], [1520, 0.2, 0.0095, '#241213', 0.9]];
-const DEPART3: Partial<Record<Reprise, number>> = { large3: 6, mirages3: 200, silence3: 572, lames3: 706, mains3: 1004, stone3: 1244 };
+const AIRS: [number, number, number, string, number][] = [[0, 0.24, 0.0036, '#4a1210', 0.72], [180, 0.2, 0.0034, '#45100f', 0.78], [540, 0.12, 0.004, '#3c0e0e', 0.85], [600, 0.012, 0.0046, '#2e0a0b', 0.9], [690, 0.012, 0.0046, '#2e0a0b', 0.9], [745, 0.8, 0.0038, '#4c100d', 1], [990, 1.05, 0.0042, '#460e0c', 1], [1130, 0.5, 0.0062, '#360b0b', 1], [1230, 0.95, 0.0056, '#3e0c0b', 1], [1300, 0.3, 0.0115, '#241011', 0.9], [1520, 0.2, 0.0095, '#241213', 0.9], [1570, 0.1, 0.0125, '#2a0f0e', 1], [1690, 0.05, 0.0105, '#2c1110', 1], [1790, 0.035, 0.0062, '#34110f', 1], [1880, 0.03, 0.0054, '#38120f', 1]];
+const DEPART3: Partial<Record<Reprise, number>> = { large3: 6, mirages3: 200, silence3: 572, lames3: 706, mains3: 1004, stone3: 1244, port3: 1560 };
+const A_BORD = ['bord3', 'couloir3', 'cabine3', 'apres3', 'bal3', 'cale3', 'machines3', 'pont3', 'fuite3']; /** Où est le quai. */ const QUAI = 1884;
 interface Chute { t: number; genre: 1 | 2 | 3; rate: boolean }
 
 export class Arc3 {
   readonly o: Ocean; /** La barque : où elle est, son cap, sa vitesse. */ readonly b = { x: 0, y: 0, z: ZA - LARGE - 6, a: 0, v: 0, w: 0, tang: 0, roul: 0, ph: 0, rame: 0, sens: 1 }; private derive = V(); private assise = V(); private sortie = 0; /** Ce qu'il lui reste pour forcer. */ souffle = 1; private sort = false;
-  menace = 0; /** Il tient le bord. */ tient = false; private lame = { z: 0, h: 0, but: 0, on: false, genre: 1 as 1 | 2 | 3 }; private plonge: Chute | null = null; private silT = -1; private bruit = 0; private volT = -1; private mainsT = -1; private ombreT = -1; private ombreV = 0; private stoneT = -1; private stoneK = 0; private rumeur = 9; private vitesseG = 0; private prochain = 12; private dit = 0; private avale = false; private hublot = 0; private froid = 0; private vu0 = false; private fini = false; private air = new THREE.Color(); private densite = 0.004; private tmpC = new THREE.Color(); private eclair = 0; private ancre = 0;
-  constructor(readonly m: Arc2) { this.o = new Ocean(m.a.d); }
+  menace = 0; /** Il tient le bord. */ tient = false; private lame = { z: 0, h: 0, but: 0, on: false, genre: 1 as 1 | 2 | 3 }; private plonge: Chute | null = null; private silT = -1; private bruit = 0; private volT = -1; private mainsT = -1; private ombreT = -1; private ombreV = 0; private stoneT = -1; private stoneK = 0; private rumeur = 9; private vitesseG = 0; private prochain = 12; private dit = 0; private avale = false; private hublot = 0; private froid = 0; private vu0 = false; fini = false; private quai: Port; /** Le navire a coulé : il ne reste qu'à arriver. */ private fin3 = false; private portT = -1; readonly bord: Bord; private air = new THREE.Color(); private densite = 0.004; private tmpC = new THREE.Color(); private eclair = 0; private ancre = 0;
+  constructor(readonly m: Arc2) { this.o = new Ocean(m.a.d); this.quai = new Port(m.a.d); this.bord = new Bord(this); }
   get a(): Arc1 { return this.m.a; }
   get s() { return ZA - LARGE - this.b.z; }
-  get actif() { return this.a.n > 1990; }
+  get actif() { return this.a.n > 1990; } /** Dans la barque. */ get enMer() { return this.a.n > 1990 && this.a.n < 3990; }
   airs(): Airs { return {}; }
-  /** Sa torche est un feu, là aussi. */ get chaleur() { const E = this.a.elle; return E.la && E.aTorche ? 2.9 : 99; }
+  /** Sa torche est un feu, là aussi. */ get chaleur() { const E = this.a.elle; if (!this.enMer) return E.la && E.aTorche ? E.p.distanceTo(this.a.r.joueur.p) + 0.9 : 99; return E.la && E.aTorche ? 2.9 : 99; }
   private dire(m: string, d = 3, apres = 0) { this.m.dire(m, d, apres, true); }
 
   // ---------------------------------------------------------------- début, reprises
@@ -38,13 +41,13 @@ export class Arc3 {
     ] as Plan[], () => { r.paupieres(1); r.changer('jeu'); r.titre('Arc III', 'Le large', 5); a.guide.but('Suis son doigt.'); a.guide.demander({ touches: ['Z'], texte: 'Rame', progres: () => borne((this.s - 16) / 14, 0, 1) }, { touches: ['Q', 'D'], texte: 'Tourne la barque', progres: () => (Math.abs(this.b.w) > 0.16 ? 1 : 0) }, { touches: ['Maj'], texte: 'Force sur les rames. Tu t’essouffles', progres: () => (this.b.v > 5.4 ? 1 : 0) }); });
   }
   /** On quitte la mer : tout ce qu'elle a changé se remet. */
-  quitter() { const { r } = this.a; if (!this.sort && !this.o.groupe.visible) return; this.sort = false; this.o.groupe.visible = false; r.joueur.abord = null; r.joueur.range = false; MER.sous.value = 0; MER.e.value = 0; r.scene.background = null; r.ciel.groupe.visible = true; r.ciel.saigner(0); this.a.elle.haut = 0; this.a.elle.socle = null; this.m.feu.i = 13; for (const f of ['f_large', 'f_houle', 'f_dessous', 'f_vide']) r.son.fond(f, 0); }
+  quitter() { this.o.rive.value = -1e6; this.bord.vider(); this.quai.groupe.visible = false; this.quai.pleuvoir(0); const { r } = this.a; if (!this.sort && !this.o.groupe.visible) return; this.sort = false; this.o.groupe.visible = false; r.joueur.abord = null; r.joueur.range = false; MER.sous.value = 0; MER.e.value = 0; r.scene.background = null; r.ciel.groupe.visible = true; r.ciel.saigner(0); this.a.elle.haut = 0; this.a.elle.socle = null; this.m.feu.i = 13; for (const f of ['f_large', 'f_houle', 'f_dessous', 'f_vide']) r.son.fond(f, 0); }
   reprendre(k: Reprise) {
-    const { a, b, o } = this, { r } = a, J = r.joueur, E = a.elle, s = DEPART3[k] ?? 6; this.sort = true; o.groupe.visible = true; for (const [q, ...l] of [[650, 'iii_passe', 'iii_tiens'], [1000, 'iii_l1', 'iii_vol', 'iii_lames'], [1240, 'iii_l3', 'iii_ombre', 'iii_mains']] as [number, ...string[]][]) if (s > q) for (const x of l) a.faits.add(x); Object.assign(b, { x: 0, z: ZA - LARGE - s, a: 0, v: 0, w: 0, tang: 0, roul: 0, rame: 0 }); this.derive.set(0, 0, 0); this.sortie = 0; this.souffle = 1; this.lame.h = this.lame.but = 0; this.lame.on = false; this.plonge = null; this.silT = this.volT = this.mainsT = this.ombreT = this.stoneT = -1; this.bruit = this.ombreV = this.stoneK = this.eclair = 0; this.avale = this.fini = this.tient = false; this.menace = 0; this.noyade = this.parStone = false; this.hublot = 0; this.prochain = 14;
+    const { a, b, o } = this, { r } = a, J = r.joueur, E = a.elle, s = DEPART3[k] ?? 6; this.sort = true; this.quai.groupe.visible = false; this.quai.pleuvoir(0); this.fin3 = k === 'port3'; this.portT = -1; this.fini = false; if (A_BORD.includes(k)) { r.scene.background = null; this.bord.reprendre(k); return; } this.bord.vider(); if (this.fin3) this.port(false); o.groupe.visible = true; for (const [q, ...l] of [[650, 'iii_passe', 'iii_tiens'], [1000, 'iii_l1', 'iii_vol', 'iii_lames'], [1240, 'iii_l3', 'iii_ombre', 'iii_mains'], [1500, 'iii_stone', 'iii_grimpe', 'iii_bateau', 'iii_loin']] as [number, ...string[]][]) if (s > q) for (const x of l) a.faits.add(x); Object.assign(b, { x: 0, z: ZA - LARGE - s, a: 0, v: 0, w: 0, tang: 0, roul: 0, rame: 0 }); this.derive.set(0, 0, 0); this.sortie = 0; this.souffle = 1; this.lame.h = this.lame.but = 0; this.lame.on = false; this.plonge = null; this.silT = this.volT = this.mainsT = this.ombreT = this.stoneT = -1; this.bruit = this.ombreV = this.stoneK = this.eclair = 0; this.avale = this.fini = this.tient = false; this.menace = 0; this.noyade = this.parStone = false; this.hublot = 0; this.prochain = 14;
     for (const p of o.paumes) { p.but = p.k = 0; p.g.visible = false; } for (const m of o.mirages) { m.k = s > avanceDe(m) ? 0 : 1; m.vu = false; o.serrer(m, 0); } o.chose.scale.setScalar(1); o.chose.visible = o.guetteur.visible = o.fond.visible = false; o.paquebot.visible = false; for (const w of o.baleines) w.g.visible = false; o.vitre.z = 0; o.gerbe.visible = false; o.barque.visible = true; MER.sous.value = MER.e.value = 0; r.scene.background = null; r.ciel.groupe.visible = true; a.sac.pansements = Math.max(1, a.sac.pansements); a.sac.poche = Math.max(6, a.sac.poche);
     const [h, d, c] = this.temps_(s); MER.a.value = h; this.densite = d; this.air.copy(c); b.y = houle(b.x, b.z); E.vider(); this.tenir(1); E.poser(this.place(), J.p); E.aTorche = true; E.siege = 0.45; E.cap = E.face = b.a + Math.PI; E.faire('assise'); this.elle(0.02); J.p.copy(this.assise); J.lacet = 0; J.range = true; J.abord = this.assise;
   }
-  annoncer(k: Reprise) { const G = this.a.guide; G.but(k === 'silence3' ? 'Avance doucement.' : k === 'stone3' ? 'Rejoins les lumières.' : 'Suis son doigt.'); }
+  annoncer(k: Reprise) { if (!this.enMer) { this.bord.annoncer(k); return; } const G = this.a.guide; if (k === 'port3') { G.but('Rame.'); return; } G.but(k === 'silence3' ? 'Avance doucement.' : k === 'stone3' ? 'Rejoins les lumières.' : 'Suis son doigt.'); }
   private place() { return this.o.barque.localToWorld(V(0.02, 0, -1.42)); }
   private temps_(s: number): [number, number, THREE.Color, number] { let i = 0; while (i < AIRS.length - 2 && s > AIRS[i + 1][0]) i++; const p = AIRS[i], q = AIRS[i + 1], k = lisse(s, p[0], q[0]); return [mel(p[1], q[1], k), mel(p[2], q[2], k), this.tmpC.set(p[3]).lerp(new THREE.Color(q[3]), k), mel(p[4], q[4], k)]; }
 
@@ -82,7 +85,7 @@ export class Arc3 {
   private lacher(p: Paume) { const { a } = this, q = p.g.getWorldPosition(V()); p.but = 0; p.t = 0; a.son(q, 14, 'craque', 1.1, 1 + Math.random() * 0.3); a.son(q, 14, 'chair', 0.8); a.jet(q, 18, '#4a0a0a', { taille: 0.03, vitesse: 2.4, poids: 7 }); }
   /** Une balle : ce qu'elle touche, ici. */
   viser(o: THREE.Vector3, d: THREE.Vector3, max: number) {
-    if (!this.actif) return false; const pres = (p: THREE.Vector3, R: number) => { const v = p.clone().sub(o), l = v.dot(d); return l > 0 && l < max && v.lengthSq() - l * l < R * R; }; this.bruit += 2;
+    if (!this.actif) return false; if (!this.enMer) return this.bord.viser(o, d, max); const pres = (p: THREE.Vector3, R: number) => { const v = p.clone().sub(o), l = v.dot(d); return l > 0 && l < max && v.lengthSq() - l * l < R * R; }; this.bruit += 2;
     if (this.ombreT >= 0 && this.ombreV > 0) { const p = this.a.sereins[0].tete(); if (pres(p, 0.42)) { this.blesserOmbre(1.4, p); return true; } } if (this.stoneT >= 0 && this.stoneK > 0.2) { const p = this.o.barque.localToWorld(V(0, 1.15, 2.5)); if (pres(p, 0.55)) { this.stoneK = Math.max(0, this.stoneK - 0.17); this.a.son(p, 20, 'masque', 1); this.a.gore.eclater(p, V(0, 1, 0), 18, '#6d685e', 0.03); return true; } }
     for (const p of this.o.paumes) if (p.but && p.k > 0.4 && pres(p.g.getWorldPosition(V()), 0.2)) { this.lacher(p); return true; } return false;
   }
@@ -90,6 +93,7 @@ export class Arc3 {
 
   // ---------------------------------------------------------------- à chaque image
   scenario(dt: number, t: number) {
+    if (!this.enMer) { this.bord.scenario(dt, t); this.menace = this.bord.menace; return; } if (this.fin3) { this.accoster(dt); return; }
     const { a, b } = this, { r } = a, J = r.joueur, s0 = this.s; this.froid -= dt; this.ramer(dt); const s = this.s; J.p.copy(this.assise); if (s0 < 90 && s >= 90 && a.passe('iii_vide')) { r.son.acte('baleine', 0.5, 0.85, 1); r.plusTard(5, () => this.dire('« Regarde. Ça penche. C’est le bord du monde. »', 4)); }
     this.croiser(dt, s); this.silence(dt, s); this.vagues(dt, s); this.voler(dt, s); this.saisir(dt, s); this.derriere(dt, s); this.monter(dt, s); this.approche(dt, s);
     // sa voix, sa flamme : le seul endroit où regarder
@@ -97,7 +101,7 @@ export class Arc3 {
     void t; void b;
   }
   image(dt: number, _t: number) {
-    const { a, o, b } = this, { r } = a, E = a.elle, c = r.cam.position; if (!this.sort) return; const s = this.s, [h, d, col, sang] = this.temps_(s), k = Math.min(1, dt * 0.7); this.air.lerp(col, k); this.densite += (d - this.densite) * k; MER.a.value += (h * (this.silT >= 0 ? 0.3 : 1) - MER.a.value) * Math.min(1, dt * 0.25); this.eclair = Math.max(this.plonge && this.plonge.t > 0.6 ? 0.13 : 0, this.eclair - dt * (this.plonge ? 0.75 : 1.7));
+    const { a, o, b } = this, { r } = a, E = a.elle, c = r.cam.position; if (!this.sort) return; if (!this.enMer) { this.bord.image(dt, _t); return; } const s = this.s, [h, d, col, sang] = this.temps_(s), k = Math.min(1, dt * 0.7); this.air.lerp(col, k); this.densite += (d - this.densite) * k; MER.a.value += (h * (this.silT >= 0 ? 0.3 : 1) - MER.a.value) * Math.min(1, dt * 0.25); this.eclair = Math.max(this.plonge && this.plonge.t > 0.6 ? 0.13 : 0, this.eclair - dt * (this.plonge ? 0.75 : 1.7));
     if (!r.jouable() && !r.cine.enCours) { /* mort ou pause : la mer continue */ } if (r.jouable()) this.elle(dt); const F = this.m.feu; F.i = 6.5; F.on = E.la && E.aTorche && E.groupe.visible; if (F.on) F.p.copy(E.feu).add(V(0, 0.06, 0)); else F.p.y = -99; this.m.feu2.on = false;
     const P = this.plonge, sous = (!!P || this.noyade) && c.y < houle(c.x, c.z) - 0.05, f = r.scene.fog as THREE.FogExp2, e = this.eclair; MER.sous.value = sous ? 1 : 0; MER.e.value = e;
     if (sous) { this.tmpC.set('#170203').lerp(new THREE.Color('#8a1a14'), Math.min(1, e * 0.8)); f.color.copy(this.tmpC); f.density = mel(0.021, 0.0085, Math.min(1, e * 1.4)); r.scene.background = f.color; r.ciel.groupe.visible = false; r.soleil.intensity = 0.7 + 3.2 * e; r.hemi.intensity = 0.35 + 0.5 * e; r.hemi.color.set('#b0463a'); r.hemi.groundColor.set('#1a0505'); r.soleil.color.set('#ff9a80'); }
@@ -116,7 +120,7 @@ export class Arc3 {
       if (s > 3 && !i[2]) { i[2] = 1; r.son.acte('coeur', 0.9, 0.7); } r.paupieres(1 - lisse(s, 4.9, 6.1)); } }] as Plan[], () => { this.noyade = false; C.visible = false; T.vider(); fin(); });
   }
   /** Dans l'éclat : ni elle, ni sa flamme. */
-  refleter(oui: boolean) { const { a } = this, E = a.elle; if (oui) { this.vu0 = E.groupe.visible; E.groupe.visible = false; a.d.taire(this.m.feu, true); } else { E.groupe.visible = this.vu0; a.d.taire(this.m.feu, false); } }
+  refleter(oui: boolean) { if (!this.enMer) { this.bord.refleter(oui); return; } const { a } = this, E = a.elle; if (oui) { this.vu0 = E.groupe.visible; E.groupe.visible = false; a.d.taire(this.m.feu, true); } else { E.groupe.visible = this.vu0; a.d.taire(this.m.feu, false); } }
   // ---------------------------------------------------------------- elle
   private geste(g: Geste, p?: THREE.Vector3) { const E = this.a.elle; if (E.geste !== g) E.faire(g, p); else if (p) E.cible.copy(p); }
   private elle(dt: number) {
@@ -129,7 +133,7 @@ export class Arc3 {
     E.avancer(dt); E.p.y = p.y;
   }
   /** Là où il faut aller : la passe suivante. */
-  private route(): THREE.Vector3 { const s = this.s, l: [number, number][] = [[200, 4], [268, 12], [330, 4], [385, -16], [440, -22], [505, -62], [560, -30], [640, 0], [1440, 0], [1476, 3.4]]; for (const [q, x] of l) if (q > s + 9) return surMer(q > s + 90 ? s + 90 : q, x); return surMer(1481, 3.6); }
+  private route(): THREE.Vector3 { const s = this.s, l: [number, number][] = [[200, 4], [268, 12], [330, 4], [385, -16], [440, -22], [505, -62], [560, -30], [640, 0], [1440, 0], [1476, 3.4], [1600, 4], [1700, -6], [1800, 2], [1872, -3]]; for (const [q, x] of l) if (q > s + 9 && (q > 1480) === this.fin3) return surMer(q > s + 90 ? s + 90 : q, x); return this.fin3 ? surMer(QUAI, -3.2) : surMer(1481, 3.6); }
 
   // ---------------------------------------------------------------- 1. les mirages
   private croiser(dt: number, s: number) {
@@ -252,8 +256,41 @@ export class Arc3 {
       { duree: 5.6, debut: () => { a.elle.vider(); T.vider(); this.m.feu.on = false; T.poser(V(b.x, b.y, b.z), V(e.x, 12, e.z)); T.yeux(5); }, image: (k, s, dt) => { this.tenir(dt); const q = lisse(s, 2.0, 4.6); T.p.copy(B.localToWorld(V(0, mel(-2.4, 0.05, q), 0.4))); T.cap = Math.atan2(e.x - b.x, e.z - b.z); jouerPoses(T.s, [[0, { ...DEBOUT, tete: [-0.6 * q - 0.15], torse: [0.05], ed: [-0.15 - 1.9 * lisse(s, 4.0, 5.2), 0, -0.1], eg: [-0.1, 0, 0.12], cd: [-0.2], cg: [-0.2] }]], 0); T.habit.dt = dt; T.rafraichir(); vue(V(e.x - 0.75, y0 + 8.4 + 0.5 * k, e.z + 0.2), V(mel(b.x, T.p.x, q), b.y + 0.6, b.z), mel(52, 34, doux(k))); r.joueur.arme.eclairer(V(e.x - 1.2, b.y + 4.2, e.z), 5, '#ffb070'); if (s > 2 && !i[1]) { i[1] = 1; r.son.acte('emerge', 0.8, 0.8); r.son.acte('coque', 1, 0.7); r.son.couper(0.5); } if (s > 4.2 && !i[2]) { i[2] = 1; r.son.acte('masque', 1, 0.6); } } },
       // de loin, il est entièrement allumé. Puis il ne l'est plus
       { duree: 7.4, debut: () => { r.joueur.arme.eclairer(null); T.vider(); r.son.acte('corne', 1, 0.7); r.son.acte('choeur', 0.4, 0.8); o.hublots.m.count = o.hublots.n; }, image: (k, s) => { N.position.y = -0.4; vue(V(N.position.x - 92 - 10 * k, 5.5, N.position.z + 96 + 8 * k), V(N.position.x - 4, 25, N.position.z + 2), 62); this.hublot = s > 4.4 ? 1 : o.hublots.n; o.hublots.m.count = this.hublot; if (s > 4.4 && i[2] < 2) { i[2] = 2; r.son.couper(0.05); r.son.acte('sourd', 1.3, 0.6); } r.paupieres(s < 0.15 ? 0 : 1 - lisse(s, 6.4, 7.2)); } },
-      { duree: 6, debut: () => { r.paupieres(0); T.vider(); r.titre('Arc III', 'À suivre', 5.5); r.son.acte('corne', 0.7, 0.8); }, image: () => r.paupieres(0) },
-    ] as Plan[], () => { this.quitter(); r.fin(); }); r.changer('cine'); void N;
+    ] as Plan[], () => { const S = a.sac; r.paupieres(0); T.vider(); S.pile = Math.max(0.8, S.pile); this.fini = false; a.garder('bord3'); a.reprendre(); r.paupieres(1); r.changer('jeu'); }); r.changer('cine'); void N;
+  }
+  // ---------------------------------------------------------------- 9. ce qui reste d'un navire
+  /** Le port : devant la passerelle, ou au bout de la mer. */
+  port(loin: boolean) { const G = this.quai.groupe; G.visible = true; if (loin) G.position.set(-90, 0, ZA - 4760); else G.position.set(0, 0, ZA - LARGE - QUAI); this.o.rive.value = loin ? -1e6 : G.position.z - 0.4; this.quai.allumer(0); this.quai.montrer(0); }
+  lueurs(k: number) { this.quai.allumer(k); }
+  /** Il se dresse, il s'éteint par le bas, et la musique continue un peu. */
+  sombrer() {
+    const { a, o, b } = this, { r } = a, c = r.cam, N = o.paquebot; r.paupieres(0); a.garder('port3'); a.reprendre(); this.fini = true; N.visible = true; o.hublots.m.count = o.hublots.n; const p0 = surMer(1360, 40), i = [0, 0, 0, 0, 0]; r.changer('cine'); const J = r.joueur; J.arme.groupe.visible = false; const E = a.elle;
+    const incline = (k: number, y: number) => { N.rotation.set(-0.16 - 1.24 * k, 1.25, 0.10 * (1 - k), 'YXZ'); N.position.set(p0.x, y, p0.z); };
+    r.cine.jouer([
+      { duree: 5, debut: () => { r.son.acte('plonge', 0.9); r.son.fond('valse', 0.34, 0.5); r.son.allure('valse', 0.96); }, image: (k, s, dt) => { b.v = 0; b.z = ZA - LARGE - 1526 - s * 1.6; b.rame = 1; b.ph += dt * 0.6; this.tenir(dt); this.elle(dt); E.regard = N.position.clone().setY(20); incline(0.06 + 0.05 * k, -2 - 3 * k); c.position.copy(o.barque.localToWorld(V(0.5, 1.15, -1.9))); c.lookAt(mel(26, 34, k), mel(9, 24, k), p0.z + 10); c.fov = 66; c.updateProjectionMatrix(); r.paupieres(lisse(s, 0.2, 1.4)); } },
+      { duree: 16, image: (k, s, dt) => { b.z = ZA - LARGE - 1548 - s * 0.7; b.rame = 1 - lisse(s, 2, 5); b.ph += dt * 0.5 * b.rame; this.tenir(dt); this.elle(dt); E.face = b.a + Math.PI * 0 ; E.regard = N.position.clone().setY(30); const q = lisse(s, 0, 9.5), y = -5 + 34 * lisse(s, 1, 9) - 250 * lisse(s, 9.4, 16.6) ** 1.25; incline(q, y); c.position.copy(o.barque.localToWorld(V(1.5, 1.35, -2.9))); c.lookAt(mel(34, 40, k), mel(24, 46, lisse(s, 1, 9)) - 40 * lisse(s, 10, 15), p0.z); c.fov = mel(64, 56, k); c.updateProjectionMatrix(); r.son.fond('valse', 0.34 * (1 - lisse(s, 8, 14.4)), 0.3); if (s > 1 && !i[0]) { i[0] = 1; r.son.acte('navire', 1.4, 0.55); } if (s > 5.4 && !i[1]) { i[1] = 1; r.son.acte('abordage', 0.9, 0.6); r.son.acte('navire', 1.3, 0.8); } if (s > 9.4 && !i[2]) { i[2] = 1; r.son.acte('chute_mer', 1.4, 0.8); o.gerber(p0.clone().setY(0), 1.2); } if (s > 14.4 && !i[3]) { i[3] = 1; r.son.fond('valse', 0, 0.02); r.son.acte('ressort', 0.5, 0.9); o.gerber(p0.clone().setY(0), 0.7); } } },
+      // par-dessus bord : toutes ses lampes descendent, encore allumées
+      { duree: 7, debut: () => { r.son.fond('f_vide', 0.4, 1); }, image: (k, s, dt) => { b.rame = 0; this.tenir(dt); this.elle(dt); incline(1, -70 - 74 * k); N.rotation.y = 1.75 + 0.25 * k; N.position.z = b.z + 34; N.position.x = b.x + 16; o.vitre.set(b.x, b.z + 20, 170); c.position.copy(o.barque.localToWorld(V(0.75, 1.5, 0.5))); c.lookAt(b.x + 11, -24, b.z + 22); c.fov = 62; c.updateProjectionMatrix(); r.paupieres(1 - lisse(s, 5.6, 6.8)); if (s > 2.6 && !i[4]) { i[4] = 1; this.dire('« Ils dansent encore ? »', 3); } } },
+    ] as Plan[], () => { N.visible = false; o.vitre.z = 0; this.fini = false; J.arme.groupe.visible = true; r.son.fond('valse', 0, 0.1); a.garder('port3'); a.reprendre(); r.paupieres(1); r.changer('jeu'); this.portT = 0; });
+  }
+  // ---------------------------------------------------------------- 10. arriver
+  /** Rien ne vient. C'est tout ce qui se passe, et c'est long. */
+  private accoster(dt: number) {
+    const { a, b } = this, { r } = a, J = r.joueur, G = a.guide, Q = this.quai, s0 = this.s; this.froid -= dt; this.ramer(dt); if (this.s > QUAI - 5.2) { b.z = ZA - LARGE - QUAI + 5.2; b.v = 0; } J.p.copy(this.assise); const s = this.s; this.portT = Math.max(0, this.portT) + dt; const p = (k: number) => s0 < k && s >= k; this.menace = 0.12 + 0.16 * lisse(s, 1640, 1860); Q.pleuvoir(lisse(s, 1612, 1680)); Q.allumer(0.8 * lisse(s, 1640, 1720)); Q.placer(r.temps()); r.son.fond('f_pluie', 0.42 * lisse(s, 1612, 1690), 2);
+    if (p(1588) && a.passe('iii_q1')) this.dire('« Ils attendaient juste d’être au complet. »', 4); if (p(1618) && a.passe('iii_q2')) { a.son(J.p.clone().setY(J.p.y + 1), 8, 'goutte', 0.8, 0.8); r.dire('Une goutte sur ta main. Puis une autre. Elles sont tièdes.', 4.6); } if (p(1690) && a.passe('iii_q3')) { this.dire('« De la lumière. De la vraie ? »', 3.4); G.but('Rejoins le quai.'); J.attirer(Q.groupe.position.clone().setY(16), 3.4, 0.6); } if (p(1752) && a.passe('iii_q4')) { this.dire('« Y a du monde ! Ils nous font signe ! »', 3.6); this.saluer = 7; } if (p(1812) && a.passe('iii_q5')) { this.saluer = 0; r.son.couper(0.8); r.plusTard(0.6, () => this.dire('« … C’est pas bonjour, qu’ils font. »', 4.4)); }
+    this.saluer -= dt; if (this.saluer > 0 && a.elle.geste !== 'salut') a.elle.faire('salut'); if (s > 1846) G.montrer('iii_quai', Q.groupe.position.clone().add(Q.quai).setY(1.6), 'Les marches', { loin: 60 }); if (s > QUAI - 7.4 && Math.abs(b.x + 3.2) < 4.6 && !this.fini) this.finir(); else if (s > QUAI - 6 && Math.abs(b.x + 3.2) >= 4.6 && a.passe('iii_q6')) r.dire('Les marches sont plus loin, le long du quai.', 3.4);
+  }
+  private saluer = 0;
+  private finir() {
+    const { a, b, o } = this, { r } = a, c = r.cam, Q = this.quai, P = Q.groupe.position, E = a.elle, J = r.joueur, i = [0, 0, 0, 0]; this.fini = true; a.guide.vider(); a.guide.montrer('iii_quai', null); r.changer('fin'); J.arme.groupe.visible = false; const x0 = b.x, z0 = b.z, a0 = b.a; r.son.acte('coque', 0.9, 0.9);
+    r.cine.jouer([
+      { duree: 5.4, debut: () => { r.son.acte('corde', 0.8); }, image: (k, s, dt) => { b.v = 0; b.rame = 0; b.x = mel(x0, -3.2, lisse(s, 0, 2)); b.z = mel(z0, P.z + 3.4, lisse(s, 0, 2)); b.a = a0 * (1 - lisse(s, 0, 2)); this.tenir(dt); this.elle(dt); Q.placer(r.temps()); const m = lisse(s, 1.8, 5.2), y = mel(1.5, 4.1, m); c.position.set(-3.2 + 0.1 * Math.sin(s * 2), y + 0.05 * Math.abs(Math.sin(s * 3.2)), mel(P.z + 4.0, P.z - 2.2, m)); c.lookAt(-3.2 + 2.5 * m, y + mel(0.7, 0.4, m), P.z - 14); c.fov = 68; c.updateProjectionMatrix(); if (Math.floor(s * 1.3) !== i[0] && s > 1.8) { i[0] = Math.floor(s * 1.3); r.son.acte('pas_dalle', 0.6); } } },
+      // de près, on voit leurs mains : la paume en avant
+      { duree: 5.2, debut: () => { r.son.couper(0.6); }, image: (k, s) => { Q.placer(r.temps()); c.position.set(-3.2 + 1.2 * k, 4.0, P.z - 2.6 - 3.2 * k); c.lookAt(-3.2 + mel(5, -3, k), 3.95, P.z - 12); c.fov = 46; c.updateProjectionMatrix(); void s; } },
+      // au-dessus de la mer : deux silhouettes sur un quai, la foule, les toits. Et l'on comprend à quoi ils disaient non
+      { duree: 11.5, debut: () => { E.poser(V(-2.2, 0, 0), V()); E.p.set(-2.4, 2.36, P.z - 1.6); E.siege = 0; E.faire('rien'); o.barque.visible = true; }, image: (k, s, dt) => { this.tenir(dt); E.cap = Math.PI; E.face = Math.PI; E.regard = V(0, 60, P.z - 150); E.avancer(0.0001); E.p.y = 2.36; E.avancer(dt * 0.001); Q.placer(r.temps()); Q.montrer(lisse(s, 3.2, 7.6)); Q.allumer(0.8 * (s > 7.9 ? 0 : 1)); c.position.set(mel(-5.4, -2.6, k), mel(4.4, 7.5, doux(k)), P.z + mel(6.4, 17, doux(k))); c.lookAt(mel(-2.6, 1, k), mel(6, 33, lisse(s, 1.6, 7)), P.z - 80); c.fov = mel(52, 60, k); c.updateProjectionMatrix(); if (s > 3.6 && !i[1]) { i[1] = 1; r.son.acte('choeur', 0.5, 0.6); } if (s > 7.9 && !i[2]) { i[2] = 1; r.son.couper(0.02); r.son.acte('sourd', 1.1, 0.6); } r.paupieres(1 - lisse(s, 10.4, 11.3)); } },
+      { duree: 6, debut: () => { r.paupieres(0); r.titre('Arc III', 'À suivre : la ville', 5.5); }, image: () => r.paupieres(0) },
+    ] as Plan[], () => { this.quitter(); r.fin(); });
   }
 }
 const M4_ = new THREE.Matrix4(), Q = new THREE.Quaternion(), E_ = new THREE.Euler();

@@ -43,6 +43,7 @@ export class Ocean {
   /** Tout ce qui n'existe que sous l'eau. */ readonly fond = new THREE.Group(); readonly debout: THREE.InstancedMesh; readonly noyes = new THREE.Group(); readonly bas: THREE.Mesh;
   /** Celui d'en dessous. */ readonly chose = new THREE.Group(); private ondule = { value: 0 }; private plis = { value: 1 }; readonly gueule = new THREE.Group(); readonly oeilC: THREE.MeshBasicMaterial;
   /** Celui qui est debout, au loin. */ readonly guetteur = new THREE.Group(); readonly paquebot = new THREE.Group(); hublots: { m: THREE.InstancedMesh; n: number }; readonly gerbe: THREE.InstancedMesh; private uG = { value: 99 }; readonly echelle = new THREE.Vector3();
+  /** Au-delà de cette ligne, c'est la terre. */ readonly rive = { value: -1e6 };
   /** Un rond d'eau claire : x, z, rayon. */ readonly vitre = new THREE.Vector3(); private trou = new THREE.Vector4(0, 0, 0, 1); private uM = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   constructor(d: Decor) {
     const G = this.groupe; G.visible = false; d.groupe.add(G);
@@ -55,12 +56,12 @@ export class Ocean {
   }
   // ---------------------------------------------------------------- l'eau
   private eau() {
-    return new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { t: MER.t, a: MER.a, l: MER.l, uCc: MER.c, fc: MER.fc, fd: MER.fd, e: MER.e, sous: MER.sous, b: { value: this.trou }, mi: { value: this.uM }, f: { value: V(0, -99, 0) } },
+    return new THREE.ShaderMaterial({ transparent: true, side: THREE.DoubleSide, uniforms: { t: MER.t, a: MER.a, l: MER.l, uCc: MER.c, fc: MER.fc, fd: MER.fd, e: MER.e, sous: MER.sous, b: { value: this.trou }, mi: { value: this.uM }, f: { value: V(0, -99, 0) }, rv: this.rive },
       vertexShader: `varying vec3 w; varying float R; ${COURBE} ${HOULE} void main(){ vec4 p=modelMatrix*vec4(position,1.); R=length(p.xz-cameraPosition.xz); p.y=houle(p.xz); w=p.xyz; p.y-=R*R/${(2 * TERRE).toFixed(1)}; gl_Position=courber(projectionMatrix*viewMatrix*p); }`,
-      fragmentShader: `varying vec3 w; varying float R; uniform float fd,e,sous; uniform vec3 fc,f; uniform vec4 b; uniform vec3 mi[3]; ${HOULE}
+      fragmentShader: `varying vec3 w; varying float R; uniform float fd,e,sous,rv; uniform vec3 fc,f; uniform vec4 b; uniform vec3 mi[3]; ${HOULE}
       float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); } float B(vec2 p){ vec2 i=floor(p),q=fract(p); q=q*q*(3.-2.*q); return mix(mix(h(i),h(i+vec2(1,0)),q.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),q.x),q.y); }
       float o(vec2 p){ mat2 M=mat2(.8,.6,-.6,.8); float s=0.,k=.5; for(int i=0;i<4;i++){ s+=k*(1.-abs(B(p+t*.13)*2.-1.)); p=M*p*2.03+t*.09; k*=.5; } return s; }
-      void main(){ vec3 D=cameraPosition-w; float d=length(D); D/=d;
+      void main(){ if(w.z<rv) discard; vec3 D=cameraPosition-w; float d=length(D); D/=d;
         if(b.w>.5){ vec2 q=w.xz-b.xy; float c=cos(b.z),s=sin(b.z); q=vec2(q.x*c-q.y*s,q.x*s+q.y*c); if(pow(abs(q.x)/.76,2.6)+pow(abs(q.y)/2.34,3.2)<1.) discard; }
         float E=.35+d*.012, y0=houle(w.xz), gx=(houle(w.xz+vec2(E,0.))-y0)/E, gz=(houle(w.xz+vec2(0.,E))-y0)/E; vec2 u=w.xz*vec2(.31,.42); vec2 q=vec2(.07+d*.0025,0.); float H0=o(u), fo=.16+.75*min(1.,a*.9+l.y*.12), p=fo/(.6+d*.012);
         vec3 n=normalize(vec3(-gx+(H0-o(u+q.xy))*p*2.2,1.,-gz+(H0-o(u+q.yx))*p*2.2)); float cr0=smoothstep(.55,2.6,y0/(a+.35+l.y*.25)), crete=cr0*smoothstep(.12,.75,a+l.y*.2), pente=clamp(length(vec2(gx,gz))*1.1,0.,1.);

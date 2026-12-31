@@ -38,13 +38,19 @@ Four hundred and fifty metres under the sand, a child with a torch walks ahead o
 
 ### Arc III: Open Sea
 
-*First half: the crossing.* A rowing boat, a red sea with no shore, and a horizon that bends. There are lights out there. The swell rises, and when a wave takes you, you spend a few seconds under it with your eyes open. Watch the child at the bow: she points the way when you lose it.
+A rowing boat, a red sea with no shore, and a horizon that bends. There are lights out there. The swell rises, and when a wave takes you, you spend a few seconds under it with your eyes open. Watch the child at the bow: she points the way when you lose it.
+
+Then a liner, clean and lit from end to end, with music playing below decks. The register has two empty lines at the bottom. Every deck has a rule, and someone aboard who enforces it: learn it, because the ship will use it against you. The arc ends at the quay of the city.
 
 | ![The crossing](docs/images/sea.jpg) | ![A light on the water](docs/images/mirage.jpg) |
 |---|---|
 | The crossing | A light on the water |
 | ![Hold on](docs/images/wave.jpg) | ![The liner](docs/images/liner.jpg) |
 | Hold on | Someone left the lights on |
+| ![First class](docs/images/corridor.jpg) | ![The ballroom](docs/images/ballroom.jpg) |
+| First class | When the music stops, stop moving |
+| ![The port](docs/images/port.jpg) | ![Going down](docs/images/sinking.jpg) |
+| They are waving | Still lit |
 
 ### Short on time?
 
@@ -113,7 +119,7 @@ When she says nothing, look at her. When there are two of her, look twice.
 | Crouch | Ctrl |
 | Dodge | Double-tap a direction, or double-tap Shift to dash forward, once you have the power |
 | Row, turn the boat | W, A and D (Shift to pull hard) |
-| Hold on in a wave | Space, hold |
+| Hold on in a wave, keep your eyes shut | Space, hold |
 | Strike with the oar | Left click |
 | Interact, pick up | Q |
 | Flashlight, inspect weapon | L, T |
@@ -146,7 +152,7 @@ The code and its detailed documentation are in French: see [README.fr.md](README
 |---|---|
 | Arc I: The Sand | Remade |
 | Arc II: The Shaft | Remade |
-| Arc III: Open Sea | First half remade: the crossing. The liner comes next |
+| Arc III: Open Sea | Remade: the crossing, the liner, the port |
 | Arc IV: The City | To come |
 | Arc V: The Eye | To come |
 

@@ -10,9 +10,9 @@ export const bruit = (x: number, y: number) => { const i = Math.floor(x), j = Ma
 /** Le fond de la tranchée, de coude en coude. */
 export const TRANCHEE: [number, number][] = [[0, -3], [0, 10], [5, 16], [5, 28], [-1.5, 34], [-1.5, 53]];
 /** Les lieux, de n à n. */
-export const LIEUX = { tranchee: [-4, 53], abri: [53, 63], escalier: [63, 71], front: [71, 135], maison: [135, 173], cour: [173, 186], eglise: [186, 226], descente: [226, 237], crypte: [237, 310], sortie: [310, 322], tempete: [322, 380], puits: [380, 430], rue: [430, 512], immeuble: [512, 541], marche: [541, 690], cage: [690, 702], gare: [702, 730], galerie: [730, 755], pendus: [755, 785], boyau: [785, 809], dortoir: [809, 837], veine: [837, 860], atelier: [860, 935], cristaux: [935, 994], minerai: [994, 1100], geant: [1100, 1212], noir: [1212, 1268], caverne: [1268, 1343], fourche: [1343, 1397], fuite: [1397, 1449], plage: [1449, 1990], large: [1990, 9999] } as const;
+export const LIEUX = { tranchee: [-4, 53], abri: [53, 63], escalier: [63, 71], front: [71, 135], maison: [135, 173], cour: [173, 186], eglise: [186, 226], descente: [226, 237], crypte: [237, 310], sortie: [310, 322], tempete: [322, 380], puits: [380, 430], rue: [430, 512], immeuble: [512, 541], marche: [541, 690], cage: [690, 702], gare: [702, 730], galerie: [730, 755], pendus: [755, 785], boyau: [785, 809], dortoir: [809, 837], veine: [837, 860], atelier: [860, 935], cristaux: [935, 994], minerai: [994, 1100], geant: [1100, 1212], noir: [1212, 1268], caverne: [1268, 1343], fourche: [1343, 1397], fuite: [1397, 1449], plage: [1449, 1990], large: [1990, 3990], bord: [3990, 4097], bal: [4097, 4149], cale: [4149, 4223], machines: [4223, 4298], passerelle: [4298, 9999] } as const;
 export type Lieu = keyof typeof LIEUX;
-export const lieuDe = (n: number): Lieu => { for (const k of Object.keys(LIEUX) as Lieu[]) if (n < LIEUX[k][1]) return k; return 'large'; };
+export const lieuDe = (n: number): Lieu => { for (const k of Object.keys(LIEUX) as Lieu[]) if (n < LIEUX[k][1]) return k; return 'passerelle'; };
 /** Le sol s'ouvre : on ne passe que d'un élan. */
 export const FAILLES: [number, number][] = [[334, 337.4], [347, 350.6], [360, 363.8]];
 export const dansFaille = (n: number) => FAILLES.some(([a, b]) => n > a && n < b);
@@ -46,7 +46,7 @@ export function solActe(x: number, z: number) {
 export const lieu = (n: number, x = 0, y = 0) => new THREE.Vector3(x, solActe(x, ZA - n) + y, ZA - n);
 export const avance = (z: number) => ZA - z;
 /** Ce qu'on foule. */
-export const matiereSol = (x: number, n: number): 'terre' | 'bois' | 'dalle' | 'sable' => n < 53 ? (n > 14 && n < 30 ? 'bois' : 'terre') : n < 71 ? 'bois' : n < 135 ? 'sable' : n < 173 ? 'bois' : n < 186 ? 'terre' : n > 690 ? (n < 702 ? 'bois' : (n > 1278 && n < 1334) || (n > 1112 && n < 1200) ? 'terre' : n > 1453 ? 'sable' : 'dalle') : n < 311 ? 'dalle' : n < 430 ? 'sable' : n > 512 && n < 541 ? 'bois' : 'dalle';
+export const matiereSol = (x: number, n: number): 'terre' | 'bois' | 'dalle' | 'sable' | 'moquette' | 'fer' | 'eau' => n > 3990 ? (n < 4110 || (n > 4302 && n < 4312.4) ? 'moquette' : n < 4146.4 ? 'bois' : n < 4160 ? 'fer' : n < 4220.4 ? (hauteurIlot(x, n) > 0 ? 'bois' : 'eau') : n < 4312 ? 'fer' : 'bois') : n < 53 ? (n > 14 && n < 30 ? 'bois' : 'terre') : n < 71 ? 'bois' : n < 135 ? 'sable' : n < 173 ? 'bois' : n < 186 ? 'terre' : n > 690 ? (n < 702 ? 'bois' : (n > 1278 && n < 1334) || (n > 1112 && n < 1200) ? 'terre' : n > 1453 ? 'sable' : 'dalle') : n < 311 ? 'dalle' : n < 430 ? 'sable' : n > 512 && n < 541 ? 'bois' : 'dalle';
 
 // ---------------------------------------------------------------- l'arc II : la mine
 export type Profil = [number, number, number, number, number][];
@@ -77,7 +77,18 @@ export const cageMine = { y: 0 };
 export const FAILLES2: [number, number][] = [[1414, 1417.4], [1426, 1429.6]];
 /** Où commence la mer. */ export const RIVE = 1506;
 /** Au large, le sol est le fond de la barque. */ export const niveauMer = { y: 0 };
+/** Le paquebot : sa pente, l'eau dans ses fonds, et l'étage où s'est arrêté l'ascenseur. */
+export const NAVIRE = { /** Combien de mètres on monte par mètre, vers l'avant du plan. */ pente: 0, /** Jusqu'où l'eau est montée. */ eau: -99 };
+export const PIVOT = 4146, HAUT_PONT = 22, EAU_CALE = -7.62;
+/** Ce qui dépasse de l'eau, en bas : couchettes tombées, caisses. [x, n, demi-largeur, demi-longueur, tour] */
+export const ILOTS: [number, number, number, number, number][] = [[10, 4162.6, 1.1, 0.7, 0.1], [7.6, 4167, 0.55, 1.0, 0.5], [3.4, 4169.6, 1.05, 0.55, -0.2], [-1.2, 4170.4, 0.55, 1.0, 1.2], [-5.6, 4172, 0.9, 0.7, 0.3], [-6.2, 4177.4, 0.55, 1.0, 0.1], [-2.2, 4181, 1.0, 0.55, 0.4], [2.6, 4183.4, 0.55, 1.0, -0.7], [7.2, 4186, 1.0, 0.6, 0.15], [10, 4191.2, 0.55, 1.0, 0], [6.6, 4195.6, 1.0, 0.55, -0.5], [2.0, 4199, 0.6, 0.9, 0.9], [-2.8, 4201.6, 1.0, 0.55, 0.2], [-6.4, 4204.6, 0.8, 0.7, 0], [-5.4, 4210, 0.55, 1.0, -0.4], [-1.4, 4213.4, 1.0, 0.55, 0.5], [2, 4217.4, 0.9, 0.8, 0]];
+export const hauteurIlot = (x: number, n: number) => { for (const [a, b, dx, dn, r] of ILOTS) { const X = x - a, N = -(n - b), c = Math.cos(r), s = Math.sin(r); if (Math.abs(X * c - N * s) < dx + 0.12 && Math.abs(X * s + N * c) < dn + 0.12) return 0.5; } return 0; };
+export function solNavire(x: number, n: number) {
+  void x; let y = 0; if (n < 4097) y = 0; else if (n < 4105) y = -4 * (n - 4097) / 8; else if (n < 4150) y = -4; else if (n < 4158) y = -4 - 4 * (n - 4150) / 8; else if (n < 4298) y = -8; else y = HAUT_PONT;
+  return n < 4149 ? y + NAVIRE.pente * (PIVOT - n) : y;
+}
 export function solMine(x: number, n: number) {
+  if (n > 3990) return solNavire(x, n);
   if (n > 1990) return niveauMer.y;
   if (n < 702) return cageMine.y; if (n > 1450) { const m = lisse(1450, 1460, n), a = Math.abs(x); return -3.7 + m * ((bruit(x * 0.09, n * 0.09) - 0.5) * 0.7 - 1.1 * lisse(1464, RIVE, n) - 2.4 * lisse(RIVE - 2, RIVE + 16, n) + 9 * lisse(16, 34, a) * (1 - lisse(RIVE - 12, RIVE + 6, n)) * (0.6 + bruit(x * 0.05, n * 0.05))); }
   if (FAILLES2.some(([a, b]) => n > a && n < b)) return -20; const P = n < 1360 ? MINE : n < 1395 ? DROITE : SUITE, y = lireProfil(P, n)[3], c = lisse(1272, 1286, n) * (1 - lisse(1326, 1338, n)); if (n > 754 && n < 783) return y; if ((n > 861 && n < 932) || (n > 1216 && n < 1253)) return y; if (n > 809 && n < 835) return y;
