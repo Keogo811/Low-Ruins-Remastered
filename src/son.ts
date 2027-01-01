@@ -10,6 +10,8 @@ import BORD from '../sons/bord.ogg';
 import TABLE_BORD from './bord.json';
 import ABIME from '../sons/abime.ogg';
 import TABLE_ABIME from './abime.json';
+import VILLE_ from '../sons/ville.ogg';
+import TABLE_VILLE from './ville.json';
 
 /** Un morceau de son prêt à jouer. */
 interface Extrait { b: AudioBuffer; de?: number; d?: number }
@@ -133,7 +135,7 @@ export class Son {
   preparer(arme: string, p: Tir) {
     const w = (cle: string, n: number, f: (g: number) => Onde) => { for (let i = 0; i < n; i++) this.travaux.push(() => this.fabriquer(cle, f)); };
     new OfflineAudioContext(1, 1, SR).decodeAudioData(PEUR.slice().buffer).then(async (b) => { // le large vient se ranger derrière, sur la même piste
-      const lire = (x: Uint8Array) => new OfflineAudioContext(1, 1, SR).decodeAudioData(x.slice().buffer as ArrayBuffer), m = await lire(MER), q = await lire(BORD), w = await lire(ABIME), t = new AudioBuffer({ length: b.length + m.length + q.length + w.length, sampleRate: SR, numberOfChannels: 1 }); let o = b.length; t.copyToChannel(b.getChannelData(0), 0); for (const [z, T] of [[m, TABLE_MER], [q, TABLE_BORD], [w, TABLE_ABIME]] as const) { t.copyToChannel(z.getChannelData(0), 0, o); const de = o / SR; for (const [n, l] of Object.entries(T as unknown as Record<string, [number, number][]>)) EFFROI[n] ??= l.map(([a, d]) => [a + de, d]); o += z.length; } this.effrois = t; }, (e) => console.warn('Sons de l’arc I illisibles :', e));
+      const lire = (x: Uint8Array) => new OfflineAudioContext(1, 1, SR).decodeAudioData(x.slice().buffer as ArrayBuffer), m = await lire(MER), q = await lire(BORD), w = await lire(ABIME), y = await lire(VILLE_), t = new AudioBuffer({ length: b.length + m.length + q.length + w.length + y.length, sampleRate: SR, numberOfChannels: 1 }); let o = b.length; t.copyToChannel(b.getChannelData(0), 0); for (const [z, T] of [[m, TABLE_MER], [q, TABLE_BORD], [w, TABLE_ABIME], [y, TABLE_VILLE]] as const) { t.copyToChannel(z.getChannelData(0), 0, o); const de = o / SR; for (const [n, l] of Object.entries(T as unknown as Record<string, [number, number][]>)) EFFROI[n] ??= l.map(([a, d]) => [a + de, d]); o += z.length; } this.effrois = t; }, (e) => console.warn('Sons de l’arc I illisibles :', e));
     new OfflineAudioContext(1, 1, SR).decodeAudioData(BANQUE.slice().buffer).then((b) => { this.prises = b; }, (e) => console.warn('Prises illisibles, sons calculés à la place :', e));
     w('t:' + arme, 3, (g) => coupDeFeu(p, g)); for (const k of ['marche', 'course', 'peur', 'calme'] as Souffle[]) for (const i of [true, false]) w('h:' + k + i, 3, (g) => haleine(k, i, g)); w('pas', 4, (g) => synthPas(g, 0.7)); for (const k of Object.keys(CRIS)) w('v:' + k, ['archet', 'murmure', 'cloche', 'colosse', 'sirene', 'choeur', 'cantique', 'treuil', 'wagonnet', 'plainte', 'foule', 'tambour', 'sonnerie', 'homme', 'nourrisson', 'baleine', 'corne', 'abysse', 'sonar', 'coque'].includes(k) ? 1 : 2, CRIS[k]); w('g:gaz', 1, (g) => geste('gaz', g)); this.travailler();
   }

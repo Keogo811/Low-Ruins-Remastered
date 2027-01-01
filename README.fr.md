@@ -136,6 +136,7 @@ Les touches suivent le clavier (AZERTY ou QWERTY). Le jeu est en anglais par dé
 | `src/arc2.ts` | Le déroulé de l'arc II : chemin de la petite sœur (`CHEMIN`), scènes, textes |
 | `src/arc3.ts` | L'arc III en mer : la barque, les mirages, le silence, les vagues, les mains, le naufrage, le port |
 | `src/arc3b.ts` | L'arc III à bord : tout ce qui se passe dans le paquebot, lieu par lieu |
+| `src/arc4.ts` | L’arc IV : la ville, lieu par lieu. Décor : `src/acte/cite.ts` ; les Relevés : `src/acte/releve.ts` |
 | `src/acte/navire.ts`, `port.ts` | Le décor du paquebot, le quai et la ville |
 | `src/acte/penchee.ts`, `sonneur.ts` | Les deux habitants du navire |
 | `src/acte/ocean.ts` | La mer courbe, ce qui y flotte et ce qui vit dessous |
@@ -190,7 +191,7 @@ Le site est la branche `gh-pages`, qui ne contient que `index.html`, `apercu.jpg
 | Arc I : le sable | Refait |
 | Arc II : le puits | Refait |
 | Arc III : le large | Refait : la traversée, le paquebot, le port |
-| Arc IV : la ville | À venir |
+| Arc IV : la ville | En cours : l’avenue, la tour couchée, le métro |
 | Arc V : l'œil | À venir |
 
 L'histoire complète, dans sa première forme, se joue dans le [Low Ruins d'origine](https://keogo811.github.io/Low-Ruins/).

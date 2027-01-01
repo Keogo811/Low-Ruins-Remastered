@@ -42,7 +42,7 @@ export class Joueur {
   elan = 0; reposElan = 0; private dirElan = new THREE.Vector3(); private sonne = 0;
   surCoeur: (stress: number) => void = () => {};
   surChute: (force: number) => void = () => {};
-  private v = new THREE.Vector3();
+  v = new THREE.Vector3();
   private auSol = true;
   private pas = 0; private cycle = 0; private coeur = 0; private battement = 0;
   private flexion = 0; private vFlexion = 0; private roulis = 0; private lacetCorps = 0;

@@ -45,8 +45,9 @@ export function solActe(x: number, z: number) {
 /** Un point du sol. */
 export const lieu = (n: number, x = 0, y = 0) => new THREE.Vector3(x, solActe(x, ZA - n) + y, ZA - n);
 export const avance = (z: number) => ZA - z;
+const solDur = (u: number) => (u > 66 && u < 86 ? 'bois' : u > 86 && u < 100 ? 'fer' : u > 152 && u < 250 ? 'fer' : u > 286 && u < 346 ? 'fer' : 'dalle') as 'bois' | 'fer' | 'dalle';
 /** Ce qu'on foule. */
-export const matiereSol = (x: number, n: number): 'terre' | 'bois' | 'dalle' | 'sable' | 'moquette' | 'fer' | 'eau' => n > 3990 ? (n < 4110 || (n > 4302 && n < 4312.4) ? 'moquette' : n < 4146.4 ? 'bois' : n < 4160 ? 'fer' : n < 4220.4 ? (hauteurIlot(x, n) > 0 ? 'bois' : 'eau') : n < 4312 ? 'fer' : 'bois') : n < 53 ? (n > 14 && n < 30 ? 'bois' : 'terre') : n < 71 ? 'bois' : n < 135 ? 'sable' : n < 173 ? 'bois' : n < 186 ? 'terre' : n > 690 ? (n < 702 ? 'bois' : (n > 1278 && n < 1334) || (n > 1112 && n < 1200) ? 'terre' : n > 1453 ? 'sable' : 'dalle') : n < 311 ? 'dalle' : n < 430 ? 'sable' : n > 512 && n < 541 ? 'bois' : 'dalle';
+export const matiereSol = (x: number, n: number): 'terre' | 'bois' | 'dalle' | 'sable' | 'moquette' | 'fer' | 'eau' => n > 4990 ? solDur(n - 5000) : n > 3990 ? (n < 4110 || (n > 4302 && n < 4312.4) ? 'moquette' : n < 4146.4 ? 'bois' : n < 4160 ? 'fer' : n < 4220.4 ? (hauteurIlot(x, n) > 0 ? 'bois' : 'eau') : n < 4312 ? 'fer' : 'bois') : n < 53 ? (n > 14 && n < 30 ? 'bois' : 'terre') : n < 71 ? 'bois' : n < 135 ? 'sable' : n < 173 ? 'bois' : n < 186 ? 'terre' : n > 690 ? (n < 702 ? 'bois' : (n > 1278 && n < 1334) || (n > 1112 && n < 1200) ? 'terre' : n > 1453 ? 'sable' : 'dalle') : n < 311 ? 'dalle' : n < 430 ? 'sable' : n > 512 && n < 541 ? 'bois' : 'dalle';
 
 // ---------------------------------------------------------------- l'arc II : la mine
 export type Profil = [number, number, number, number, number][];
@@ -87,7 +88,21 @@ export function solNavire(x: number, n: number) {
   void x; let y = 0; if (n < 4097) y = 0; else if (n < 4105) y = -4 * (n - 4097) / 8; else if (n < 4150) y = -4; else if (n < 4158) y = -4 - 4 * (n - 4150) / 8; else if (n < 4298) y = -8; else y = HAUT_PONT;
   return n < 4149 ? y + NAVIRE.pente * (PIVOT - n) : y;
 }
+/** L'arc IV. `u` : mètres depuis la porte de la ville. */ export const VILLE = 5000;
+/** La tour couchée : de combien elle remonte par mètre, et où est son pied. */ export const TOUR = { pente: 0, pied: 5250 };
+/** Le trou de l'immeuble, et la poutre qui le franchit. */ export const POUTRE = { u0: 113, u1: 118.4, x: -21.6, l: 0.52 };
+export function solVille(x: number, n: number) {
+  const u = n - VILLE; if (u < 0) return 0;
+  if (u < 142) {
+    if (x > -10) { if (u < 60) return 0; const d = Math.min(lisse(60, 63.5, u), 1 - lisse(138, 141.5, u)); return -15 * d + (bruit(x * 0.5, u * 0.5) - 0.5) * 0.5 * d; }
+    if (u < 58) return 0; if (u < 66) return x < -24.1 ? 4.5 * (u - 58) / 8 : 0; if (u < 86) return 4.5; if (u < 100) return x > -19.1 && x < -16.9 ? 4.5 : -15; if (u < 132) return u > POUTRE.u0 && u < POUTRE.u1 && Math.abs(x - POUTRE.x) > POUTRE.l ? -15 : 4.5; return x < -23.9 ? 4.5 * (1 - (u - 132) / 10) : 0;
+  }
+  if (u < 152) return 0; if (u < 250) return TOUR.pente * (TOUR.pied - n); if (u < 256) return 0; if (u < 270) return -8 * (u - 256) / 14; if (u < 286) return -8; if (u < 346.3) return x > 1.25 && (x < 1.42 || x > 4 || !VILLE_RAME.la) ? -9.3 : -8;
+  if (u < 372) return -8.4; if (u < 390) return -8.4 * (1 - (u - 372) / 18); return 0;
+}
+/** La rame est à quai : son plancher est un sol. */ export const VILLE_RAME = { la: false };
 export function solMine(x: number, n: number) {
+  if (n > 4990) return solVille(x, n);
   if (n > 3990) return solNavire(x, n);
   if (n > 1990) return niveauMer.y;
   if (n < 702) return cageMine.y; if (n > 1450) { const m = lisse(1450, 1460, n), a = Math.abs(x); return -3.7 + m * ((bruit(x * 0.09, n * 0.09) - 0.5) * 0.7 - 1.1 * lisse(1464, RIVE, n) - 2.4 * lisse(RIVE - 2, RIVE + 16, n) + 9 * lisse(16, 34, a) * (1 - lisse(RIVE - 12, RIVE + 6, n)) * (0.6 + bruit(x * 0.05, n * 0.05))); }

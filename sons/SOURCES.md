@@ -93,3 +93,7 @@ Le gouffre, la paupière, la peau qui se fend, le pas du géant, les cloches de 
 ## Arc III, à bord : `sons/bord.ogg`
 
 La valse, la sonnette, le glas, la chaîne, la coque, les vannes, les machines : tout est de la synthèse, écrite par `outils/bord.py`. La valse est une mélodie originale. Aucune prise extérieure.
+
+## Arc IV, la ville : `sons/ville.ogg`
+
+La pierre qui s'effondre et que le temps reprend, l'acier de la tour, la rame, les pas du géant : tout est de la synthèse, écrite par `outils/ville.py`. Aucune prise extérieure.
