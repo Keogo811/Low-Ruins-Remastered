@@ -153,7 +153,7 @@ The code and its detailed documentation are in French: see [README.fr.md](README
 | Arc I: The Sand | Remade |
 | Arc II: The Shaft | Remade |
 | Arc III: Open Sea | Remade: the crossing, the liner, the port |
-| Arc IV: The City | In progress: the avenue, the fallen tower, the metro |
+| Arc IV: The City | Complete: the avenue, the fallen tower, the metro, the school, the dinner, the open floors, the ledge, the square, the theatre |
 | Arc V: The Eye | To come |
 
 The complete story, in its first form, is playable in the original [Low Ruins](https://keogo811.github.io/Low-Ruins/).

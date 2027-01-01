@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import BROTHER from '../../modeles/brother.glb'; import SOEUR from '../../modeles/soeur.glb'; import SEREIN from '../../modeles/serein.bin'; import STATUES from '../../modeles/statues.bin';
+import BROTHER from '../../modeles/brother.glb'; import SOEUR from '../../modeles/soeur.glb'; import SEREIN from '../../modeles/serein.bin'; import STATUES from '../../modeles/statues.bin'; import LEGERS from '../../modeles/legers.bin';
 import type { Personnage } from '../perso';
 import { surface, type Matiere } from './matieres';
 
@@ -22,8 +22,8 @@ export type Pose = `${Proche}~` | Proche;
 type Proche = 'assis' | 'yeux' | 'rampe' | 'crie' | 'court' | 'elle_court' | 'supplie' | 'couche' | 'tombe' | 'gisant' | 'madone' | 'ange' | 'porteur' | 'valse' | 'mere' | 'decapite' | 'brise' | 'manchot' | 'tete_vide' | 'garde' | 'marche' | 'leve' | 'agenouille' | 'tend' | 'recule' | 'mange' | 'tourne' | 'prie' | 'debout' | 'elle_mange' | 'elle_tourne' | 'elle_prie' | 'elle_cache' | 'elle';
 let figes: Record<Pose, THREE.BufferGeometry> | null = null;
 export function statues() {
-  if (figes) return figes; const { h, d } = entete(STATUES), r = {} as Record<Pose, THREE.BufferGeometry>;
-  for (const [k, q] of Object.entries(h as Record<string, { o: number; n: number; f: number; min: number[]; max: number[] }>)) { const g = new THREE.BufferGeometry(), a = d + q.o, b = a + cale(q.n * 6); g.setAttribute('position', new THREE.BufferAttribute(points(STATUES, a, q.n, q.min, q.max), 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(STATUES.slice(b, b + q.f * 2).buffer), 1)); g.computeVertexNormals(); r[k as Pose] = g; }
+  if (figes) return figes; const r = {} as Record<Pose, THREE.BufferGeometry>;
+  for (const O of [STATUES, LEGERS]) { const { h, d } = entete(O); for (const [k, q] of Object.entries(h as Record<string, { o: number; n: number; f: number; min: number[]; max: number[] }>)) { const g = new THREE.BufferGeometry(), a = d + q.o, b = a + cale(q.n * 6); g.setAttribute('position', new THREE.BufferAttribute(points(O, a, q.n, q.min, q.max), 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(O.slice(b, b + q.f * 2).buffer), 1)); g.computeVertexNormals(); r[k as Pose] = g; } }
   return figes = r;
 }
 
