@@ -17,21 +17,21 @@ import type { Bouche } from './sourire';
 
 const borne01 = (k: number) => THREE.MathUtils.clamp(k, 0, 1);
 const Pi = Math.PI, PLATRE = '#8f897e';
-/** Suspendu par la tête : il se débat. */ const pendu = (s: number): Cles => [[0, { y: 0.97, bassin: [-0.05], torse: [-0.16], tete: [-0.25], ed: [-2.3, 0, 0.1], cd: [-1.3], eg: [-2.3, 0, -0.1], cg: [-1.3], hd: [-0.5 + 0.55 * Math.sin(s * 9), 0, -0.1], gd: [0.8 + 0.5 * Math.cos(s * 9)], hg: [-0.5 - 0.55 * Math.sin(s * 9 + 0.6), 0, 0.1], gg: [0.8 - 0.5 * Math.cos(s * 9)], pd: [0.5], pg: [0.5] }]];
-const ASSIS: Pose = { y: 0.56, bassin: [0], torse: [0.08], tete: [0], hd: [-1.5, 0, -0.12], gd: [1.5], pd: [0], hg: [-1.5, 0, 0.12], gg: [1.5], pg: [0], ed: [-0.6, 0, -0.12], cd: [-0.95], eg: [-0.6, 0, 0.12], cg: [-0.95] };
-const GIT: Pose = { y: 0.15, bassin: [-1.5], torse: [0], tete: [0.1, 0.6], hd: [-0.25, 0, -0.25], gd: [0.5], hg: [-0.1, 0, 0.2], gg: [0.25], ed: [-0.3, 0, -1.1], cd: [-0.4], eg: [-0.7, 0, 0.8], cg: [-0.9] };
+/** Suspendu par la tête : il se débat. */ export const pendu = (s: number): Cles => [[0, { y: 0.97, bassin: [-0.05], torse: [-0.16], tete: [-0.25], ed: [-2.3, 0, 0.1], cd: [-1.3], eg: [-2.3, 0, -0.1], cg: [-1.3], hd: [-0.5 + 0.55 * Math.sin(s * 9), 0, -0.1], gd: [0.8 + 0.5 * Math.cos(s * 9)], hg: [-0.5 - 0.55 * Math.sin(s * 9 + 0.6), 0, 0.1], gg: [0.8 - 0.5 * Math.cos(s * 9)], pd: [0.5], pg: [0.5] }]];
+export const ASSIS: Pose = { y: 0.56, bassin: [0], torse: [0.08], tete: [0], hd: [-1.5, 0, -0.12], gd: [1.5], pd: [0], hg: [-1.5, 0, 0.12], gg: [1.5], pg: [0], ed: [-0.6, 0, -0.12], cd: [-0.95], eg: [-0.6, 0, 0.12], cg: [-0.95] };
+export const GIT: Pose = { y: 0.15, bassin: [-1.5], torse: [0], tete: [0.1, 0.6], hd: [-0.25, 0, -0.25], gd: [0.5], hg: [-0.1, 0, 0.2], gg: [0.25], ed: [-0.3, 0, -1.1], cd: [-0.4], eg: [-0.7, 0, 0.8], cg: [-0.9] };
 
 export class Prises5 extends Prises4 {
   private craie: { c: CanvasRenderingContext2D; t: THREE.CanvasTexture; o: THREE.Mesh } | null = null; private tesson_: THREE.Mesh | null = null; private blocs: THREE.Mesh[] = [];
   // ---------------------------------------------------------------- tenir les nouveaux corps
-  private corpsM(M: Marbre, av: number, co: number, l: ClesM, s: number, tourne = 0, y = 0, face?: { ou: P3; vers?: P3; r?: number; m?: number; c?: THREE.Vector3 }, yeux = 1) { const p = this.pt(av, co); p.y = this.P.y + y; const cap = Math.atan2(-this.e.x, -this.e.z) + tourne * this.c; if ('tenir' in M) (M as Maitresse).tenir(p, cap, l, s, yeux); else M.figer(p, cap, l, s); if (face) M.approcher(this.pt(...face.ou), face.vers ? this.pt(...face.vers) : this.r.cam.position, face.r ?? 0, face.m ?? 0, face.c); }
-  private mainM(M: Marbre, i: 0 | 1, ou: P3, k = 1, coude: P3 = [0.2, 0.7, -0.4]) { if (k > 0) { const c = this.e.clone().multiplyScalar(coude[0]).addScaledVector(this.u, coude[1] * (i ? 1 : -1)); c.y = coude[2]; M.tendre(i, this.pt(...ou), k, c); } }
-  private pous(p: P3, n = 40, c = PLATRE) { this.eclats(p, n, c); this.r.part.jet(this.pt(...p), { n: Math.round(n * 0.6), couleur: '#4a443b', taille: 0.16, vie: 1.2, vitesse: 1.4, etale: 0.8, poids: 0.3, frein: 2.2 }); }
+  protected corpsM(M: Marbre, av: number, co: number, l: ClesM, s: number, tourne = 0, y = 0, face?: { ou: P3; vers?: P3; r?: number; m?: number; c?: THREE.Vector3 }, yeux = 1) { const p = this.pt(av, co); p.y = this.P.y + y; const cap = Math.atan2(-this.e.x, -this.e.z) + tourne * this.c; if ('tenir' in M) (M as Maitresse).tenir(p, cap, l, s, yeux); else M.figer(p, cap, l, s); if (face) M.approcher(this.pt(...face.ou), face.vers ? this.pt(...face.vers) : this.r.cam.position, face.r ?? 0, face.m ?? 0, face.c); }
+  protected mainM(M: Marbre, i: 0 | 1, ou: P3, k = 1, coude: P3 = [0.2, 0.7, -0.4]) { if (k > 0) { const c = this.e.clone().multiplyScalar(coude[0]).addScaledVector(this.u, coude[1] * (i ? 1 : -1)); c.y = coude[2]; M.tendre(i, this.pt(...ou), k, c); } }
+  protected pous(p: P3, n = 40, c = PLATRE) { this.eclats(p, n, c); this.r.part.jet(this.pt(...p), { n: Math.round(n * 0.6), couleur: '#4a443b', taille: 0.16, vie: 1.2, vitesse: 1.4, etale: 0.8, poids: 0.3, frein: 2.2 }); }
   /** Un verre entre l'œil et le monde : on peut écrire dessus. */
   private verre() { if (this.craie) return this.craie; const k = document.createElement('canvas'); k.width = k.height = 512; const t = new THREE.CanvasTexture(k), o = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false, depthWrite: false })); o.position.set(0, 0, -0.16); o.renderOrder = 60; o.visible = false; this.r.cam.add(o); return this.craie = { c: k.getContext('2d')!, t, o }; }
   /** Un zéro, à la craie, sur ses hublots. */
   private zero(k: number) { const Z = this.verre(), c = Z.c; c.clearRect(0, 0, 512, 512); Z.o.visible = k > 0; if (k <= 0) return; c.lineCap = 'round'; const n = Math.floor(k * 70); let g = 7; const r = () => (g = (g * 16807) % 2147483647) / 2147483647; for (let q = 0; q < 3; q++) { c.strokeStyle = `rgba(225,222,208,${0.5 - 0.1 * q})`; c.lineWidth = 15 - q * 4; c.beginPath(); for (let i = 0; i <= n; i++) { const a = -1.4 - (i / 62) * 6.283, x = 256 + Math.cos(a) * 96 + (r() - 0.5) * 9, y = 250 + Math.sin(a) * 138 + (r() - 0.5) * 9; if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); } for (let i = 0; i < n * 5; i++) { const a = -1.4 - (r() * n / 62) * 6.283; c.fillStyle = `rgba(225,222,208,${0.16 * r()})`; c.fillRect(256 + Math.cos(a) * 96 + (r() - 0.5) * 44, 250 + Math.sin(a) * 138 + (r() - 0.5) * 44 + 20 * r(), 3, 3); } Z.t.needsUpdate = true; }
-  /** Où est sa paume. */ private ouM(M: Marbre, i: 0 | 1): P3 { const p = M.paume(i).sub(this.P); return [p.dot(this.e), p.dot(this.u) * this.c, p.y]; }
+  /** Où est sa paume. */ protected ouM(M: Marbre, i: 0 | 1): P3 { const p = M.paume(i).sub(this.P); return [p.dot(this.e), p.dot(this.u) * this.c, p.y]; }
 
   /** Le bois d'ici. */ bois: THREE.Material | null = null; private pupitre_: THREE.Group | null = null;
   /** Un pupitre, à l'endroit exact où sa tête arrive. */
@@ -189,8 +189,8 @@ export class Prises5 extends Prises4 {
     ], () => { this.lame.visible = false; this.rendre(0, E.p); fin(); });
   }
   // ================================================================ LE SOURIRE
-  /** Où est son masque. */ private masque(): P3 { const h = this.habit.os('head').getWorldPosition(V()).sub(this.P); return [h.dot(this.e), h.dot(this.u) * this.c, h.y + 0.02]; }
-  private poserB(B: Bouche, ou: P3, vers: P3, k: number, r = 0) { const p = this.pt(...ou), q = this.pt(...vers); B.groupe.visible = true; B.groupe.position.copy(p); B.groupe.up.set(0, 1, 0); B.groupe.lookAt(q); B.groupe.rotateZ(r); B.groupe.scale.setScalar(k); }
+  /** Où est son masque. */ protected masque(): P3 { const h = this.habit.os('head').getWorldPosition(V()).sub(this.P); return [h.dot(this.e), h.dot(this.u) * this.c, h.y + 0.02]; }
+  protected poserB(B: Bouche, ou: P3, vers: P3, k: number, r = 0) { const p = this.pt(...ou), q = this.pt(...vers); B.groupe.visible = true; B.groupe.position.copy(p); B.groupe.up.set(0, 1, 0); B.groupe.lookAt(q); B.groupe.rotateZ(r); B.groupe.scale.setScalar(k); }
   /** Il saute sur le premier visage venu. C'est le tien. */
   saisieB(B: Bouche, fin: () => void) {
     B.lueur = 0;

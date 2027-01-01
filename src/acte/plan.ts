@@ -48,7 +48,7 @@ export const avance = (z: number) => ZA - z;
 const solDur = (u: number) => (u > 66 && u < 86 ? 'bois' : u > 86 && u < 100 ? 'fer' : u > 152 && u < 250 ? 'fer' : u > 286 && u < 346 ? 'fer' : 'dalle') as 'bois' | 'fer' | 'dalle';
 /** Ce qu'on foule. */
 /** Le bois des classes, la dalle des rues, la moquette du théâtre. */ const solDur4 = (x: number, u: number): 'bois' | 'dalle' | 'moquette' | 'terre' => (u < 420 ? 'dalle' : u < 446 ? (x < 1 ? 'bois' : 'dalle') : u < 512 ? 'dalle' : u < 530 ? 'bois' : u < 556 ? 'bois' : u < 622 ? 'dalle' : u < 684 ? 'bois' : u < 787 ? 'dalle' : u < 832 ? 'moquette' : 'bois');
-export const matiereSol = (x: number, n: number): 'terre' | 'bois' | 'dalle' | 'sable' | 'moquette' | 'fer' | 'eau' => n > 5400 ? solDur4(x, n - 5000) : n > 4990 ? solDur(n - 5000) : n > 3990 ? (n < 4110 || (n > 4302 && n < 4312.4) ? 'moquette' : n < 4146.4 ? 'bois' : n < 4160 ? 'fer' : n < 4220.4 ? (hauteurIlot(x, n) > 0 ? 'bois' : 'eau') : n < 4312 ? 'fer' : 'bois') : n < 53 ? (n > 14 && n < 30 ? 'bois' : 'terre') : n < 71 ? 'bois' : n < 135 ? 'sable' : n < 173 ? 'bois' : n < 186 ? 'terre' : n > 690 ? (n < 702 ? 'bois' : (n > 1278 && n < 1334) || (n > 1112 && n < 1200) ? 'terre' : n > 1453 ? 'sable' : 'dalle') : n < 311 ? 'dalle' : n < 430 ? 'sable' : n > 512 && n < 541 ? 'bois' : 'dalle';
+export const matiereSol = (x: number, n: number): 'terre' | 'bois' | 'dalle' | 'sable' | 'moquette' | 'fer' | 'eau' => n > 5990 ? (n < 6014 ? 'bois' : n < 6226 ? 'dalle' : n < 6262 ? 'bois' : n < 6294 ? 'bois' : n < 6302 ? 'dalle' : n < 6436 ? 'terre' : n < 6484 ? 'fer' : 'dalle') : n > 5400 ? solDur4(x, n - 5000) : n > 4990 ? solDur(n - 5000) : n > 3990 ? (n < 4110 || (n > 4302 && n < 4312.4) ? 'moquette' : n < 4146.4 ? 'bois' : n < 4160 ? 'fer' : n < 4220.4 ? (hauteurIlot(x, n) > 0 ? 'bois' : 'eau') : n < 4312 ? 'fer' : 'bois') : n < 53 ? (n > 14 && n < 30 ? 'bois' : 'terre') : n < 71 ? 'bois' : n < 135 ? 'sable' : n < 173 ? 'bois' : n < 186 ? 'terre' : n > 690 ? (n < 702 ? 'bois' : (n > 1278 && n < 1334) || (n > 1112 && n < 1200) ? 'terre' : n > 1453 ? 'sable' : 'dalle') : n < 311 ? 'dalle' : n < 430 ? 'sable' : n > 512 && n < 541 ? 'bois' : 'dalle';
 
 // ---------------------------------------------------------------- l'arc II : la mine
 export type Profil = [number, number, number, number, number][];
@@ -108,7 +108,16 @@ export function solSuite(x: number, u: number) {
   if (u < 832) return 0; if (u < 834) return x > 0.4 && x < 5.6 ? 1.1 * (u - 832) / 2 : u < 833.4 ? 0 : 1.1; return 1.1;
 }
 /** La rame est à quai : son plancher est un sol. */ export const VILLE_RAME = { la: false };
+/** L'arc V : l'autre côté du ciel. `w` : mètres depuis la scène du théâtre. */ export const DELA = 6000;
+/** Les étages de la montée, puis le plateau. */
+export function solDela(x: number, n: number) {
+  const w = n - DELA; if (w < 14) return 0; if (w < 110) { const k = Math.floor((w - 14) / 12), f = (w - 14) % 12; return 1.5 * (k + Math.min(1, Math.max(0, (f - 9) / 2.8))); } if (w < 302) return 12;
+  if (w < 436) { const k = lisse(302, 310, w) * (1 - lisse(428, 436, w)), a = Math.abs(x); let h = (bruit(x * 0.16, w * 0.16) - 0.5) * 0.7 + (bruit(x * 0.6, w * 0.6) - 0.5) * 0.12 + 3.4 * lisse(15, 24, a) * bruit(x * 0.07, w * 0.07); for (const [cx, cw, r, p] of CRATERES) { const d = Math.hypot(x - cx, w - cw) / r; if (d < 1.4) h += d < 1 ? -p * (1 - d * d) : p * 0.3 * (1.4 - d) * 2; } return 12 + k * h; }
+  return 12;
+}
+/** Les trous d'obus du dernier champ de bataille. */ export const CRATERES: [number, number, number, number][] = [[-5, 322, 3.6, 0.9], [6, 341, 4.2, 1.1], [-7, 358, 4, 1.0], [3, 374, 3.4, 0.8], [-4, 395, 4.4, 1.2], [7, 409, 3.6, 0.9]];
 export function solMine(x: number, n: number) {
+  if (n > 5990) return solDela(x, n);
   if (n > 4990) return solVille(x, n);
   if (n > 3990) return solNavire(x, n);
   if (n > 1990) return niveauMer.y;

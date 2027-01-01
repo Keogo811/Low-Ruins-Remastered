@@ -6,7 +6,7 @@
 
 The sky has shattered like a mirror. Behind it, an eye watches and does nothing. People have turned to stone where they stood. A soldier who has lost his reason, and most of his fear, is certain that his little sister is still alive.
 
-**Low Ruins Remastered** is a free, single-player, first-person horror game, rebuilt from nothing after [Low Ruins](https://github.com/Keogo811/Low-Ruins). It is being remade arc by arc, and only what has been remade is here: two arcs out of five, the first half of the third, a demo and a gallery. **Work in progress.**
+**Low Ruins Remastered** is a free, single-player, first-person horror game, rebuilt from nothing after [Low Ruins](https://github.com/Keogo811/Low-Ruins). It is being remade arc by arc, and only what has been remade is here: five arcs, from the sand to the Eye, with two endings, a demo and a gallery.
 
 ### [▶ Play in your browser](https://keogo811.github.io/Low-Ruins-Remastered/)
 
@@ -53,6 +53,12 @@ Then a liner, clean and lit from end to end, with music playing below decks. The
 | They are waving | Still lit |
 
 ### Short on time?
+
+### Arc V: The Eye
+
+The other side of the sky. It is daytime, and the Eye watches you from the first step to the last. It is not an enemy. It never moves, never blinks and never chases you: wherever its daylight reaches you, you turn to stone. Go from shade to shade.
+
+Two endings. The game will not tell you how to choose.
 
 The **Remastered Demo** is a few minutes in a street in the rain, a building, and a market under white sheets. The menu also takes you straight to Arc II or Arc III, and to a **gallery** where you can turn around eight monsters of the original game, sculpted again.
 
@@ -154,7 +160,7 @@ The code and its detailed documentation are in French: see [README.fr.md](README
 | Arc II: The Shaft | Remade |
 | Arc III: Open Sea | Remade: the crossing, the liner, the port |
 | Arc IV: The City | Complete: the avenue, the fallen tower, the metro, the school, the dinner, the open floors, the ledge, the square, the theatre |
-| Arc V: The Eye | To come |
+| Arc V: The Eye | Remade: the steps, the pews, the house, the field, the lashes, the last duel, the pupil |
 
 The complete story, in its first form, is playable in the original [Low Ruins](https://keogo811.github.io/Low-Ruins/).
 

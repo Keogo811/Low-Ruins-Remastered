@@ -102,7 +102,9 @@ export class Releve {
 
   // ---------------------------------------------------------------- à chaque image
   /** Rend les dégâts portés. */
+  /** Il l'a vu : il ne bouge plus. */ gele = false;
   avancer(dt: number, c: VuR) {
+    if (this.gele) { this.groupe.visible = true; return 0; }
     const E = this.etat; if (E === 'absent' || E === 'pose') return 0; this.e += dt; this.av += dt; const dx = c.j.x - this.p.x, dz = c.j.z - this.p.z, d = Math.hypot(dx, dz) || 1; let r = 0;
     if (E === 'statue') return 0;
     if (E === 'reprend') { this.ri -= (dt / PASF) * 1.75; const i = Math.max(0, Math.floor(this.ri)), f = this.film[i]; if (f) { this.p.set(f.x, f.y, f.z); this.cap = f.c; this.q.set(f.q); this.rendre(); } if (this.ri <= 0) { this.film = []; this.refaire(); this.pv = RELEVE.vie; this.fois++; this.fixe = 0; this.seuil = 1.6 + Math.random(); this.saut = 0.5; if (this.surPlace && this.de > 0) { this.passer('chute'); this.de = 0; this.vy = 0; this.fois = 0; } else { this.surPlace = false; this.passer('guette'); } } return 0; }

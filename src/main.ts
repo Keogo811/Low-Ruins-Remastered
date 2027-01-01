@@ -168,7 +168,7 @@ function lancer() {
   };
   let trainee = 0; /** Le reflet se dessine une image sur deux, sans refaire les ombres portées. */ let tourGlace = 0;
   const image = () => {
-    if (joueur.arme.miroir <= 0.04) tourGlace = 0; else if (etat === 'jeu' && tourGlace++ % 2 === 0) { // reflet : on rend ce qu'il y a derrière
+    arc1.mine.large.arc5.refletFin(rendu); if (joueur.arme.miroir <= 0.04) tourGlace = 0; else if (etat === 'jeu' && tourGlace++ % 2 === 0) { // reflet : on rend ce qu'il y a derrière
       const v = joueur.corps.groupe.visible, li = lampe.intensity; joueur.corps.groupe.visible = joueur.arme.groupe.visible = false; camDos.position.copy(cam.position); camDos.rotation.set(-cam.rotation.x * 0.5 - 0.03, cam.rotation.y + Math.PI + 0.1, 0, 'YXZ'); arc1.refleter(true); lampe.intensity = 0;
       rendu.shadowMap.autoUpdate = false; rendu.setRenderTarget(glace); rendu.render(scene, camDos); rendu.setRenderTarget(null); rendu.shadowMap.autoUpdate = true; arc1.refleter(false); lampe.intensity = li; joueur.corps.groupe.visible = v; joueur.arme.groupe.visible = true;
     }
@@ -184,7 +184,7 @@ function lancer() {
   const pauser = () => { gachette = false; avantPause = etat; document.body.classList.toggle('sauve', etat === 'jeu'); joueur.touches.clear(); joueur.vise = false; changer('pause'); son.pause(); musique.pause(); };
   document.addEventListener('pointerlockchange', () => { const avait = capture; capture = document.pointerLockElement === vue; if (avait && !capture && (etat === 'jeu' || etat === 'cine')) pauser(); });
   const lancer = (id: string, f: () => void) => { $(id).onclick = () => { son.demarrer(); void capturer(); accueil.volet(''); f(); }; };
-  lancer('jouer', () => changer(avantPause)); lancer('sauvegarde', revenir); lancer('arc1', () => ouvrir(() => arc1.commencer())); lancer('arc2', () => ouvrir(() => arc1.mine.commencer())); lancer('arc3', () => ouvrir(() => arc1.mine.large.commencer())); lancer('arc4', () => ouvrir(() => arc1.mine.large.arc4.commencer())); lancer('ville2', () => ouvrir(() => arc1.commencerDemo())); $('monstres').onclick = () => { son.demarrer(); accueil.volet(''); ouvrir(() => arc1.visiter()); };
+  lancer('jouer', () => changer(avantPause)); lancer('sauvegarde', revenir); lancer('arc1', () => ouvrir(() => arc1.commencer())); lancer('arc2', () => ouvrir(() => arc1.mine.commencer())); lancer('arc3', () => ouvrir(() => arc1.mine.large.commencer())); lancer('arc4', () => ouvrir(() => arc1.mine.large.arc4.commencer())); lancer('arc5', () => ouvrir(() => arc1.mine.large.arc5.commencer())); lancer('ville2', () => ouvrir(() => arc1.commencerDemo())); $('monstres').onclick = () => { son.demarrer(); accueil.volet(''); ouvrir(() => arc1.visiter()); };
   $('retour').onclick = () => location.reload(); for (const b of document.querySelectorAll<HTMLElement>('.fermer')) b.onclick = () => accueil.volet('');
   $('langue').onclick = changerLangue; surClavier.push(traduirePage);
   const force = () => { const v = +$<HTMLInputElement>('volume').value; son.regler(v); musique.volume = v * +$<HTMLInputElement>('volmus').value; };
@@ -215,9 +215,9 @@ function lancer() {
 
   // ---------------------------------------------------------- la carte graphique peut lâcher : on ne perd rien
   rendu.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); manuel = true; garder('lr-eco', '1'); son.pause(); musique.pause(); if (document.pointerLockElement) document.exitPointerLock(); joueur.touches.clear(); changer('pause'); const p = $('panne'); p.hidden = false; const b = p.querySelector('button')!; b.onclick = () => { location.reload(); }; b.focus(); });
-  const partie = Arc1.lire(), suite = $<HTMLButtonElement>('continuer'); if (partie) { suite.hidden = false; const n = +(/[2-4]$/.exec(partie.q)?.[0] ?? 1), nom = ['Arc I', 'Arc II', 'Arc III', 'Arc IV'][n - 1]; suite.querySelector('span')!.textContent = nom; suite.dataset.propos = 'Reprends là où tu t’es arrêté.'; } lancer('continuer', () => ouvrir(() => arc1.continuer()));
+  const partie = Arc1.lire(), suite = $<HTMLButtonElement>('continuer'); if (partie) { suite.hidden = false; const n = +(/[2-5]$/.exec(partie.q)?.[0] ?? 1), nom = ['Arc I', 'Arc II', 'Arc III', 'Arc IV', 'Arc V'][n - 1]; suite.querySelector('span')!.textContent = nom; suite.dataset.propos = 'Reprends là où tu t’es arrêté.'; } lancer('continuer', () => ouvrir(() => arc1.continuer()));
   // jeu.html#theatre4 : reprendre l'arc IV à un endroit précis, sans partie enregistrée
-  const lieu = /^#(ecole4|etages4|corniche4|place4|theatre4|sourire4)$/.exec(location.hash)?.[1]; if (lieu) { suite.hidden = false; suite.querySelector('span')!.textContent = 'Arc IV'; suite.dataset.propos = 'Reprends là où tu t’es arrêté.'; lancer('continuer', () => ouvrir(() => { arc1.mine.large.arc4.commencer(); cine.arreter(); arc1.garder(lieu as Reprise); arc1.continuer(); })); }
+  const lieu = /^#(ecole4|etages4|corniche4|place4|theatre4|sourire4|ciel5|ombre5|foule5|maison5|mere5|champ5|cils5|stone5|pupille5)$/.exec(location.hash)?.[1]; if (lieu) { suite.hidden = false; suite.querySelector('span')!.textContent = lieu.endsWith('5') ? 'Arc V' : 'Arc IV'; suite.dataset.propos = 'Reprends là où tu t’es arrêté.'; lancer('continuer', () => ouvrir(() => { if (lieu.endsWith('5')) arc1.mine.large.arc5.commencer(); else arc1.mine.large.arc4.commencer(); cine.arreter(); arc1.garder(lieu as Reprise); arc1.continuer(); })); }
 
   // ---------------------------------------------------------- accueil
   const accueil: Accueil = new Accueil({ reveiller: () => son.demarrer(), note: (m) => son.notes([m], 1, 0.35), ouvrirYeux: () => { document.body.classList.add('eveil'); paupieres(1); setTimeout(() => document.body.classList.remove('eveil'), 2800); } });
