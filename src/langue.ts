@@ -645,6 +645,7 @@ const EN: Record<string, string> = {
   '« Toi aussi. »': '“You too.”',
   '« Elle est tombée hier. Et avant-hier. »': '“It fell yesterday. And the day before.”',
   '« Elle veut se lever ! »': '“It wants to get up!”',
+  'N’avance que dans le noir.': 'Only move in the dark.', 'Force la porte.': 'Force the door.', 'Force la porte. Encore': 'Force the door. Again', 'Forcer la porte': 'Force the door', 'La porte': 'The door',
   '« Voilà. Ils sont rentrés. »': '“There. They’re home.”',
   '« Il y a de la lumière, là-bas. »': '“There’s light over there.”',
   '« Derrière. »': '“Behind.”',
