@@ -9,8 +9,10 @@ import { surface, type Matiere } from './matieres';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 let brother!: THREE.Group, petite!: THREE.Group;
+/** Enlève du modèle tout ce que porte un os. `dosA` : la Winchester qu'il avait sur le dos. */
+function retirer(g: THREE.Object3D, os: string) { g.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !m.geometry.index) return; const n = m.skeleton.bones.findIndex((b) => b.name === os), { skinIndex: S, skinWeight: W } = m.geometry.attributes, I = m.geometry.index, l: number[] = [], porte = (i: number) => { for (let k = 0; k < 4; k++) if (S.getComponent(i, k) === n && W.getComponent(i, k) > 0.5) return true; return false; }; if (n < 0) return; for (let i = 0; i < I.count; i += 3) { const t = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; if (!t.some(porte)) l.push(...t); } if (l.length < I.count) m.geometry.setIndex(l); }); }
 export async function lireModeles() {
-  await MeshoptDecoder.ready; const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const lire = async (o: Uint8Array<ArrayBuffer>) => (await l.parseAsync(o.slice().buffer, '')).scene as unknown as THREE.Group; [brother, petite] = await Promise.all([lire(BROTHER), lire(SOEUR)]);
+  await MeshoptDecoder.ready; const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const lire = async (o: Uint8Array<ArrayBuffer>) => (await l.parseAsync(o.slice().buffer, '')).scene as unknown as THREE.Group; [brother, petite] = await Promise.all([lire(BROTHER), lire(SOEUR)]); retirer(brother, 'dosA');
 }
 /** Lit un maillage tassé : positions sur 16 bits, puis les faces. */
 function entete(o: Uint8Array<ArrayBuffer>) { const n = new DataView(o.buffer, o.byteOffset).getUint32(0, true); return { h: JSON.parse(new TextDecoder().decode(o.subarray(4, 4 + n))), d: 4 + n }; }
