@@ -23,7 +23,7 @@ import { construire } from './arsenal';
 import type { Ciel } from './ciel';
 import type { Cinema, Plan } from './cine';
 import type { Joueur } from './joueur';
-import { tr } from './langue';
+import { garder, lire, tr } from './langue';
 import type { Obstacle } from './monde';
 import type { Airs } from './musique';
 import type { Objet } from './objets';
@@ -143,7 +143,10 @@ export class Arc1 {
   allumer(k: string) { const { r, d } = this, l = d.feux[k]; l.on = true; if (l.flamme) l.flamme.visible = true; this.son(l.p, 20, 'allume', 0.9); this.jet(l.p.clone(), 16, '#ffb050', { taille: 0.03, vitesse: 1.6, poids: -1.4, eclat: 2 }); if (this.passe('feu1')) { r.dire('Une plaie se bande. La pierre ne craint que le feu.', 5); r.plusTard(5.6, () => r.dire('Si tu tombes, tu te relèveras ici.', 3.5)); } this.garder(k as Reprise); }
 
   // ---------------------------------------------------------------- se relever
-  garder(q: Reprise) { this.compter(); this.reprise = q; this.memo = { sac: { ...this.sac }, faits: new Set(this.faits), portes: Object.fromEntries(Object.entries(this.d.portes).map(([k, p]) => [k, p.but])), feux: Object.entries(this.d.feux).filter(([, l]) => l.on).map(([k]) => k) }; }
+  /** La partie, pour le prochain lancement. */ private ecrire() { if (this.demo || this.fait('galerie')) return; const m = this.memo; garder('lr-partie', JSON.stringify({ q: this.reprise, sac: m.sac, faits: [...m.faits], portes: m.portes, feux: m.feux })); }
+  static lire(): { q: Reprise; sac: Sac; faits: string[]; portes: Record<string, number>; feux: string[] } | null { try { const s = JSON.parse(lire('lr-partie') ?? 'null'); return s && s.q in REPRISES && Array.isArray(s.faits) ? s : null; } catch { return null; } }
+  continuer() { const s = Arc1.lire(); if (!s) return; const { r } = this; this.demo = false; this.memo = { sac: { ...NEUF, ...s.sac }, faits: new Set(s.faits), portes: s.portes, feux: s.feux }; this.reprise = s.q; this.faits = new Set(s.faits); this.pierre.vider(); this.reprendre(); r.paupieres(1); r.changer('jeu'); }
+  garder(q: Reprise) { this.compter(); this.reprise = q; this.memo = { sac: { ...this.sac }, faits: new Set(this.faits), portes: Object.fromEntries(Object.entries(this.d.portes).map(([k, p]) => [k, p.but])), feux: Object.entries(this.d.feux).filter(([, l]) => l.on).map(([k]) => k) };  this.ecrire(); }
   commencer() {
     const { r } = this; this.demo = false; this.sac = { ...NEUF }; this.faits.clear(); for (const p of Object.values(this.d.portes)) p.poser(0); for (const l of Object.values(this.d.feux)) { l.on = false; if (l.flamme) l.flamme.visible = false; } this.garder('reveil'); this.pierre.vider(); this.reprendre(); r.changer('cine'); r.cine.jouer(this.reveil(), () => { r.paupieres(1); this.treize.vider(); this.replacer(); r.changer('jeu'); r.titre('Low Ruins', 'Arc I. Le sable', 5); this.lecon1(); });
   }
@@ -193,7 +196,7 @@ export class Arc1 {
   }
   replacer() { const { r } = this, [n, x, l] = REPRISES[this.reprise], J = r.joueur; J.replacer(ZA - n, x); J.lacet = l; J.p.y = solActe(x, ZA - n); }
   reprendre() {
-    const { r, d } = this, m = this.memo, J = r.joueur, n = REPRISES[this.reprise][0]; this.sac = { ...m.sac }; this.faits = new Set(m.faits); for (const [k, v] of Object.entries(m.portes)) d.portes[k].poser(v); for (const [k, l] of Object.entries(d.feux)) { l.on = m.feux.includes(k); if (l.flamme) l.flamme.visible = l.on; }
+    const { r, d } = this, m = this.memo, J = r.joueur, n = REPRISES[this.reprise][0]; this.sac = { ...m.sac }; this.faits = new Set(m.faits); for (const [k, v] of Object.entries(m.portes)) d.portes[k]?.poser(v); for (const [k, l] of Object.entries(d.feux)) { l.on = m.feux.includes(k); if (l.flamme) l.flamme.visible = l.on; }
     this.quitterPlace(true); this.guide.vider(); this.treize.vider(); for (const s of [...this.sereins, this.reflet_]) s.vider(); this.pierre.vider(Math.min(0.2, this.pierre.k)); this.tenu = null; J.pris = J.range = false; J.lie = false; this.soin = this.trahi = 0; this.plaie = this.vertige = 0; this.vieA = r.vie(); this.crans = 0; this.poussee = ''; r.joueur.geste = 0; d.tournerArmee(false); if (this.fait('cadenas')) d.tournerArmee(true, lieu(127, 0)); this.souffle = 1; this.allure = 1; this.salonT = this.pouvoirT = this.suivi = this.chute = -1; this.refletOn = false; this.ascenseur = -1; this.treuil = this.fait('grille') ? 1 : 0; this.elle.vider(); this.crainte = 0; this.lent = 0; this.guets.clear(); this.coupe = null; this.tueur = ''; this.gore.vider(); this.breches.vider(); for (const q of d.vitres) q.o.visible = true; r.peur.vider(); r.paupieres(1);
     d.cadenas2.visible = !this.fait('m_cadenas'); this.vu = 0; this.mauser.visible = !this.fait('c96'); this.stg.visible = !this.fait('stg'); this.eclat.visible = !this.sac.miroir; this.cle.visible = !this.sac.cle; this.manivelle.visible = !this.sac.manivelle; d.cadenas.visible = !this.fait('cadenas'); d.tourner(this.fait('tetes')); if (n < 311) d.remonterMur(); else { d.casserMur(); d.mur311.t = 3; for (const p of d.mur311.pierres) p.o.visible = false; } for (const c of d.chutes) { const b = this.fait('dansAbri'); c.m.poser(b ? 1 : 0); c.o.bas = b ? -1 : 900; c.o.haut = b ? 2.4 : 901; } for (const l of d.sape) { l.on = !this.fait('dansAbri'); l.f = 1; } d.cage.position.y = 2.4 - 14; d.fosse.bas = 1.4; d.fosse.haut = 5.4; (d.ciel.material as THREE.MeshStandardMaterial).emissiveIntensity = this.sac.pouvoir ? 0.1 : 1.1;
     J.aMiroir = this.sac.miroir; this.armer(); this.replacer(); this.mine.reprendre(this.reprise); this.brume.copy(this.but().c); this.dens = this.but().d; this.annoncer();

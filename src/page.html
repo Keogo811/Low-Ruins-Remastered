@@ -67,7 +67,7 @@
   #choix button:focus-visible { outline: none; } #choix button.vu, #choix button.vu span { color: var(--iris); }
   #propos { min-height: 1.5em; max-width: 64ch; margin: 16px 0 clamp(20px, 4vh, 44px); font-size: 18px; line-height: 1.5; color: var(--brume); text-shadow: 0 1px 8px #000; }
   #outils { display: flex; flex-wrap: wrap; gap: 8px 30px; font-size: 18px; color: var(--brume); } #outils button { padding: 4px 0; } #outils button:hover, #outils button:focus-visible, #outils button[aria-expanded=true] { color: var(--iris); }
-  #jouer, #sauvegarde, body[data-etat=pause] #choix button:not(#jouer):not(#sauvegarde), #retour, body[data-etat=pause] #langue, body[data-etat=pause] #essai, body[data-etat=pause] #propos, body[data-etat=credits] #propos { display: none !important; } body[data-etat=pause] #jouer, body.sauve[data-etat=pause] #sauvegarde { display: grid !important; } body[data-etat=pause] #retour, body[data-etat=credits] #retour { display: block !important; } body[data-etat=pause] #choix { margin-bottom: 30px; } body[data-etat=credits] #choix { margin-bottom: 30px; }
+  #continuer[hidden], #jouer, #sauvegarde, body[data-etat=pause] #choix button:not(#jouer):not(#sauvegarde), #retour, body[data-etat=pause] #langue, body[data-etat=pause] #essai, body[data-etat=pause] #propos, body[data-etat=credits] #propos { display: none !important; } body[data-etat=pause] #jouer, body.sauve[data-etat=pause] #sauvegarde { display: grid !important; } body[data-etat=pause] #retour, body[data-etat=credits] #retour { display: block !important; } body[data-etat=pause] #choix { margin-bottom: 30px; } body[data-etat=credits] #choix { margin-bottom: 30px; }
   .volet { border-left: 1px solid rgba(213, 64, 47, .35); position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); overflow: auto; padding: 8vh 44px 6vh; background: rgba(6, 2, 2, .94); display: flex; flex-direction: column; justify-content: safe center; } .volet[hidden] { display: none; } .volet h2 { margin: 0 0 22px; font: 400 34px/1.1 Fell, Palatino, serif; color: var(--os); }
   .volet .fermer { align-self: flex-start; margin-top: 28px; font-size: 18px; color: var(--brume); } .volet .fermer:hover { color: var(--iris); }
   dl { display: grid; grid-template-columns: auto auto; gap: 9px 24px; margin: 0; font-size: 17px; line-height: 1.35; } dt { color: var(--brume); } dd { margin: 0; color: var(--os); }
@@ -76,6 +76,7 @@
   #auteur { margin: clamp(22px, 4vh, 44px) 0 0; font: 400 18px/1.3 Fell, Palatino, serif; color: var(--brume); text-shadow: 0 1px 8px #000; } body[data-etat=pause] #auteur { display: none; } body[data-etat=credits] #auteur { font-size: clamp(24px, 2.4vw, 36px); color: var(--os); order: 1; margin: 0 0 clamp(22px, 4vh, 44px); } body[data-etat=credits] #choix, body[data-etat=credits] #outils { order: 2; } body[data-etat=credits] #outils { margin-top: 28px; }
   #seuil #doigt { display: none; color: var(--iris); } @media (hover: none) and (pointer: coarse) { #seuil #doigt { display: block; } }
   @media (prefers-reduced-motion: reduce) { h1 span, #menu, body.eveil #paupieres i { transition: none; } #seuil p { animation: none !important; } }
+  #panne { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 26px; padding: 0 24px; text-align: center; background: #050607; font: 400 24px/1.4 Fell, Palatino, serif; color: #d8d2c2; } #panne[hidden] { display: none; } #panne p { margin: 0; max-width: 30em; } #panne button { font: inherit; color: #f1ead8; background: none; border: 1px solid #8a8474; padding: 12px 26px; cursor: pointer; } #panne button:hover, #panne button:focus-visible { background: #f1ead8; color: #0a0a0a; } #panne small { font-size: 17px; opacity: .7; max-width: 34em; }
   #etat { position: fixed; left: 34px; bottom: 26px; font-size: 17px; opacity: 0; transition: opacity .5s; text-shadow: 0 0 5px #000; } body[data-etat=jeu] #etat.visible { opacity: .75; }
   #sang, #douleur { position: fixed; inset: 0; pointer-events: none; } #sang canvas { opacity: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); } #douleur { opacity: 0; background: radial-gradient(ellipse at center, rgba(10, 0, 0, .25) 20%, rgba(8, 0, 0, .95) 100%); } body[data-etat=cine] #sang, body[data-etat=menu] #sang { display: none; }
   #invite { position: fixed; left: 50%; bottom: 27vh; transform: translateX(-50%); font-size: 19px; opacity: 0; transition: opacity .2s; text-shadow: 0 0 6px #000, 0 0 2px #000; white-space: nowrap; } body[data-etat=jeu] #invite.visible { opacity: 1; } #invite b { font-weight: 400; display: inline-block; min-width: 30px; text-align: center; padding: 2px 8px; margin-right: 10px; background: rgba(207, 216, 218, .92); color: #0c1218; text-shadow: none; }
@@ -97,6 +98,7 @@
 <div id="guide" role="status"></div>
 <div id="but"></div>
 <div id="reperes"></div>
+<div id="panne" hidden><p>La carte graphique s’est arrêtée. Ta partie est sauvegardée.</p><button>Relancer, puis « Continuer »</button><small>Si l’écran reste vide : ferme toutes les fenêtres du navigateur, puis rouvre le jeu.</small></div>
 <div id="jauges"></div>
 <div id="galerie"><b></b><p></p><small></small></div>
 <div id="munitions"></div>
@@ -105,6 +107,7 @@
 <div id="menu">
   <h1 aria-label="Low Ruins Remastered"><span aria-hidden="true">Low Ruins</span><span aria-hidden="true">Low Ruins</span><span aria-hidden="true">Low Ruins</span><em>Remastered</em></h1>
   <nav id="choix">
+    <button id="continuer" hidden><span></span><b>Continuer</b></button>
     <button id="ville2" data-propos="Quelques minutes dans une rue, sous la pluie. Le nouveau visage du jeu."><b>Démo Remastered</b></button>
     <button id="monstres" data-propos="Huit anciens monstres, remodelés. À toi de dire lesquels garder."><b>Galerie des monstres</b></button>
     <button id="arc1" data-propos="Une tranchée, une maison trop calme, une église. Quelqu’un compte les statues."><span>Arc I</span><b>Le sable</b></button>

@@ -16,10 +16,10 @@ import { Decor } from './acte/decor';
 import { lireMatieres } from './acte/matieres';
 import { lireModeles } from './acte/modeles';
 import { solActe } from './acte/plan';
-import { Arc1, MIROIR, type Regie } from './arc1';
+import { Arc1, MIROIR, type Regie, type Reprise } from './arc1';
 import { Accueil, reglage } from './accueil';
 import { Musique, type Airs } from './musique';
-import { changerLangue, surClavier, toucheAgir, tr, traduirePage } from './langue';
+import { changerLangue, garder, lire, surClavier, toucheAgir, tr, traduirePage } from './langue';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -32,6 +32,9 @@ type Etat = 'menu' | 'cine' | 'jeu' | 'pause' | 'mort' | 'fin';
 
 function lancer() {
   const rendu = new THREE.WebGLRenderer({ canvas: $<HTMLCanvasElement>('vue'), powerPreference: 'high-performance' });
+  // petite puce graphique, ou carte déjà tombée une fois : on ménage la machine
+  let puce = ''; try { const gl = rendu.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); puce = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch { /* inconnu */ }
+  const eco = lire('lr-eco') === '1' || /intel|iris|uhd graphics|radeon\(tm\) graphics|radeon graphics|basic render|mali|adreno|apple m1/i.test(puce);
   rendu.shadowMap.enabled = true; rendu.shadowMap.type = THREE.PCFShadowMap;
   const retro = new Retro(rendu); retro.neuf = true;
   const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#1b2540', 0.026);
@@ -210,6 +213,12 @@ function lancer() {
   addEventListener('mouseup', (e) => { if (e.button === 2) joueur.vise = false; else { glisse = false; gachette = false; } });
   addEventListener('mousemove', (e) => { if ((capture || glisse) && etat === 'jeu') joueur.tourner(e.movementX, e.movementY, 0.0021 * sens); });
 
+  // ---------------------------------------------------------- la carte graphique peut lâcher : on ne perd rien
+  rendu.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); manuel = true; garder('lr-eco', '1'); son.pause(); musique.pause(); if (document.pointerLockElement) document.exitPointerLock(); joueur.touches.clear(); changer('pause'); const p = $('panne'); p.hidden = false; const b = p.querySelector('button')!; b.onclick = () => { location.reload(); }; b.focus(); });
+  const partie = Arc1.lire(), suite = $<HTMLButtonElement>('continuer'); if (partie) { suite.hidden = false; const n = +(/[2-4]$/.exec(partie.q)?.[0] ?? 1), nom = ['Arc I', 'Arc II', 'Arc III', 'Arc IV'][n - 1]; suite.querySelector('span')!.textContent = nom; suite.dataset.propos = 'Reprends là où tu t’es arrêté.'; } lancer('continuer', () => ouvrir(() => arc1.continuer()));
+  // jeu.html#theatre4 : reprendre l'arc IV à un endroit précis, sans partie enregistrée
+  const lieu = /^#(ecole4|etages4|corniche4|place4|theatre4|sourire4)$/.exec(location.hash)?.[1]; if (lieu) { suite.hidden = false; suite.querySelector('span')!.textContent = 'Arc IV'; suite.dataset.propos = 'Reprends là où tu t’es arrêté.'; lancer('continuer', () => ouvrir(() => { arc1.mine.large.arc4.commencer(); cine.arreter(); arc1.garder(lieu as Reprise); arc1.continuer(); })); }
+
   // ---------------------------------------------------------- accueil
   const accueil: Accueil = new Accueil({ reveiller: () => son.demarrer(), note: (m) => son.notes([m], 1, 0.35), ouvrirYeux: () => { document.body.classList.add('eveil'); paupieres(1); setTimeout(() => document.body.classList.remove('eveil'), 2800); } });
 
@@ -219,7 +228,7 @@ function lancer() {
     if (manuel) return;
     requestAnimationFrame(boucle);
     const dt = Math.max(0, Math.min(0.05, (n - avant) / 1000)); avant = n; avancer(dt); image();
-    decor.ombres = retro.acte.hauteur > 500;
+    decor.ombres = !eco && retro.acte.hauteur > 500;
     // machine lente : on baisse la définition plutôt que la fluidité
     lent = dt > 0.026 ? lent + dt : Math.max(0, lent - dt);
     if (lent > 3 && retro.acte.hauteur > 450) { retro.acte.hauteur -= 90; lent = 0; taille(); }
@@ -230,7 +239,7 @@ function lancer() {
     commencer: () => ouvrir(() => arc1.commencer()), descendre: () => ouvrir(() => arc1.mine.commencer()), essayerRefonte: () => ouvrir(() => arc1.commencerDemo()), visiter: () => ouvrir(() => arc1.visiter()),
     set vie(n: number) { vie = n; }, get vie() { return vie; }, set gachette(b: boolean) { gachette = b; }, arreter: () => { manuel = true; }, get etat() { return etat; },
   };
-  son.preparer('c96', ARSENAL.c96.son); arc1.entrer(); chauffer(); paupieres(0); changer('menu'); requestAnimationFrame(boucle);
+  son.preparer('c96', ARSENAL.c96.son); arc1.entrer(); chauffer(); paupieres(0); changer('menu'); if (eco) { retro.acte.cible.samples = 0; rendu.setPixelRatio(1); if (!lire('finesse')) { retro.acte.hauteur = Math.min(retro.acte.hauteur, 560); } taille(); } requestAnimationFrame(boucle);
 }
 
 // Laisse l'écran de chargement s'afficher avant de bâtir le monde
