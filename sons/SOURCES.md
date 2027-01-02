@@ -97,3 +97,7 @@ La valse, la sonnette, le glas, la chaîne, la coque, les vannes, les machines :
 ## Arc IV, la ville : `sons/ville.ogg`
 
 La pierre qui s'effondre et que le temps reprend, l'acier de la tour, la rame, les pas du géant : tout est de la synthèse, écrite par `outils/ville.py`. Aucune prise extérieure.
+
+## Arc V, la fin : `sons/fin.ogg`
+
+Les ombres, le crayon, la pierre de Stone, la voix de la Mère, le glas, les paupières : tout est de la synthèse, écrite par `outils/fin.py`. Aucune prise extérieure.

@@ -56,7 +56,7 @@ Then a liner, clean and lit from end to end, with music playing below decks. The
 
 ### Arc V: The Eye
 
-The other side of the sky. It is daytime, and the Eye watches you from the first step to the last. It is not an enemy. It never moves, never blinks and never chases you: wherever its daylight reaches you, you turn to stone. Go from shade to shade.
+The other side of the sky. It is daytime, and the Eye watches you from the first step to the last. It is not an enemy. It never moves, never blinks and never chases you: wherever its daylight reaches you, you turn to stone. Go from shade to shade, sit down when you are told to, hold the gate, and then run. Something has understood that you are almost there.
 
 Two endings. The game will not tell you how to choose.
 
@@ -160,7 +160,7 @@ The code and its detailed documentation are in French: see [README.fr.md](README
 | Arc II: The Shaft | Remade |
 | Arc III: Open Sea | Remade: the crossing, the liner, the port |
 | Arc IV: The City | Complete: the avenue, the fallen tower, the metro, the school, the dinner, the open floors, the ledge, the square, the theatre |
-| Arc V: The Eye | Remade: the steps, the pews, the house, the field, the lashes, the last duel, the pupil |
+| Arc V: The Eye | Remade: the steps, the pews, the house, the siege, the shadows, the last fight, the pupil |
 
 The complete story, in its first form, is playable in the original [Low Ruins](https://keogo811.github.io/Low-Ruins/).
 
