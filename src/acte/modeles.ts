@@ -66,6 +66,7 @@ export class Habit {
     this.droite = `wrist_${droite[0]}`; this.gauche = `wrist_${droite[1]}`; this.apprendrePoings();
   }
   /** Une prise dans la main, orientée comme la main du squelette : 0 droite, 1 gauche. */
+  /** Là où pointe l'arme, dans une scène. Rien : comme la main la tient. */ vise: THREE.Vector3 | null = null;
   prise(i: 0 | 1) { const b = this.os(i ? this.gauche : this.droite), g = new THREE.Group(); g.quaternion.copy(this.liens.get(b)!.c).invert(); b.add(g); return g; }
   /** Un point d'attache sur le corps, dans le repère du squelette au repos. */
   attache(n: string) { const b = this.os(n) ?? this.racine, l = this.liens.get(b), g = new THREE.Group(); if (l) g.quaternion.copy(l.c).invert(); b.add(g); return g; }

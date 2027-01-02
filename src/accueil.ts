@@ -24,7 +24,7 @@ export class Accueil {
   }
   private get actif() { return this.ouvert && /menu|pause|credits/.test(document.body.dataset.etat ?? ''); }
   private suivre(x: number, y: number) { (this.vise ??= new THREE.Vector2()).set(x, y); this.oubli = 7; }
-  private ouvrir() { this.ouvert = true; this.p.reveiller(); document.body.classList.remove('ferme'); this.p.ouvrirYeux(); setTimeout(() => { if (document.body.dataset.etat === 'menu') $('arc1').focus({ preventScroll: true }); }, 900); }
+  private ouvrir() { this.ouvert = true; this.p.reveiller(); document.body.classList.remove('ferme'); this.p.ouvrirYeux(); setTimeout(() => { if (document.body.dataset.etat === 'menu') ($('continuer').hidden ? $('ville2') : $('continuer')).focus({ preventScroll: true }); }, 900); }
   private toucher(b: HTMLElement, clavier: boolean) { if (!this.actif) return; if (b.dataset.propos) { $('propos').textContent = tr(b.dataset.propos); for (const q of document.querySelectorAll('#choix .vu')) q.classList.remove('vu'); b.classList.add('vu'); } if (clavier) { const r = b.getBoundingClientRect(); this.suivre(r.left + r.width / 2, r.top + r.height / 2); } if (b === this.derniere) return; this.derniere = b; const i = [...b.parentElement!.children].indexOf(b); if (document.body.dataset.etat === 'menu' && b.dataset.propos) this.p.note(AIR[i % AIR.length]); }
   /** Un seul volet à la fois ; le même bouton le referme. */
   volet(n: string) { for (const q of ['commandes', 'reglages']) { const o = q === n && $(q).hidden; $(q).hidden = !o; $('b-' + q).setAttribute('aria-expanded', String(o)); } }

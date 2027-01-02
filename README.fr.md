@@ -6,7 +6,7 @@
 
 Le ciel s'est brisé comme un miroir. Derrière, un œil regarde et ne fait rien. Les gens ont durci là où ils étaient. Un soldat qui a perdu la raison, et presque toute sa peur, est certain que sa petite sœur est encore en vie.
 
-**Low Ruins Remastered** est un jeu d'horreur gratuit, solo, à la première personne, refait depuis zéro d'après [Low Ruins](https://github.com/Keogo811/Low-Ruins). Il est repris arc par arc, et seul ce qui a été refait se trouve ici : deux arcs sur cinq, la première moitié du troisième, une démo et une galerie. **, c’est quelques minutes dans un hospice, la nuit, chassé par le Hurleur : il aspire, puis il crie. On y joue celui d’avant toi, et on voit comment il a fini.**
+**Low Ruins Remastered** est un jeu d'horreur gratuit, solo, à la première personne, refait depuis zéro d'après [Low Ruins](https://github.com/Keogo811/Low-Ruins). Il est repris arc par arc, et seul ce qui a été refait se trouve ici : cinq arcs, du sable jusqu'à l'Œil, avec deux fins, une démo et une galerie.
 
 ### [▶ Jouer dans le navigateur](https://keogo811.github.io/Low-Ruins-Remastered/)
 
