@@ -60,9 +60,9 @@ The other side of the sky. It is daytime, and the Eye watches you from the first
 
 Two endings. The game will not tell you how to choose.
 
-The **Remastered Demo** is a few minutes in a street in the rain, a building, and a market under white sheets. The menu also takes you straight to Arc II or Arc III, and to a **gallery** where you can turn around eight monsters of the original game, sculpted again.
+The **Remastered Demo** is a few minutes in a hospice at night, hunted by the Howler: it breathes in, then it screams. You play the one who came before you, and you will see how he ended. The menu also takes you straight to Arc II or Arc III, and to a **gallery** where you can turn around eight monsters of the original game, sculpted again.
 
-![The street](docs/images/street.jpg)
+![The Howler](docs/images/hospice.jpg)
 
 ![The gallery](docs/images/monsters.jpg)
 

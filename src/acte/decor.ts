@@ -10,7 +10,6 @@ import { mine, type Mine } from './mine';
 import { Quartier } from './quartier';
 import { Cite } from './cite';
 import { Navire } from './navire';
-import { rue } from './rue';
 import { salle } from './salle';
 import { statues, type Pose } from './modeles';
 import { bruit, dansFaille, dehors, FAILLES, lieu, solActe, TRANCHEE, ZA } from './plan';
@@ -47,7 +46,7 @@ export class Decor {
 
   /** L'arc II. */ mine!: Mine; /** Le paquebot. */ navire!: Navire; /** La ville. */ cite!: Cite; /** Et sa suite. */ quartier!: Quartier;
   constructor() {
-    this.tranchee(); this.abri(); this.front(); this.maison(); this.cour(); this.eglise(); this.crypte(); this.dunes(); this.puits(); enrichir(this); rue(this); this.mine = mine(this); this.navire = new Navire(this); this.cite = new Cite(this); this.quartier = new Quartier(this); salle(this); this.finir();
+    this.tranchee(); this.abri(); this.front(); this.maison(); this.cour(); this.eglise(); this.crypte(); this.dunes(); this.puits(); enrichir(this); this.mine = mine(this); this.navire = new Navire(this); this.cite = new Cite(this); this.quartier = new Quartier(this); salle(this); this.finir();
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#ffa552', 0, 14, 1.5); if (!i) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.camera.near = 0.14; l.shadow.bias = -0.004; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.autoUpdate = false; } this.lustres.push(l); this.groupe.add(l); } this.poussieres();
     this.groupe.visible = false;
   }
@@ -342,7 +341,7 @@ export class Decor {
   private poussieres() {
     const N = 700, a = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) a[i] = Math.random(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(a, 3)); const o = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: this.uT, l: this.lampeU }, vertexShader: 'uniform float t,l; varying float vA; void main(){ vec3 B=vec3(9.,5.,9.); vec3 p=position*B+vec3(sin(t*.11+position.y*20.)*.5+t*.05,sin(t*.17+position.x*30.)*.3-t*.03,cos(t*.13+position.z*25.)*.5); vec3 c=cameraPosition; p=mod(p-c+B*.5,B)-B*.5+c; vec4 q=viewMatrix*vec4(p,1.); float d=length(q.xyz),k=dot(normalize(q.xyz),vec3(0.,-.03,-1.)); vA=(.05+l*.95*smoothstep(.86,.985,k))*smoothstep(5.,2.5,d)*smoothstep(.35,1.1,d)*(.5+.5*sin(t*.9+position.x*60.)); gl_PointSize=clamp(5.5/d,1.,5.); gl_Position=projectionMatrix*q; }', fragmentShader: 'varying float vA; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(vec3(.95,.9,.78)*vA*.5*smoothstep(.5,.1,r),1.); }' })); o.frustumCulled = false; this.groupe.add(o);
   }
-  get temps_() { return this.uT; } get lampeV() { return this.lampeU; } r_() { return this.r(); } cadenas2!: THREE.Object3D;
+  get temps_() { return this.uT; } get lampeV() { return this.lampeU; } r_() { return this.r(); }
   /** Le temps d'un reflet, cette lampe n'existe pas. */ taire(q: Lampe, oui: boolean) { for (const o of this.lustres) if (o.userData.q === q) { if (oui) { o.userData.i = o.intensity; o.intensity = 0; } else o.intensity = o.userData.i ?? o.intensity; } }
   eclairer(k: number) { this.lampeU.value = k; }
   /** On cherche où se cacher : les bougies montent, les draps bougent. 0 à 1. */

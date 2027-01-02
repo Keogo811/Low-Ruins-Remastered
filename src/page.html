@@ -78,6 +78,7 @@
   @media (prefers-reduced-motion: reduce) { h1 span, #menu, body.eveil #paupieres i { transition: none; } #seuil p { animation: none !important; } }
   #panne { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 26px; padding: 0 24px; text-align: center; background: #050607; font: 400 24px/1.4 Fell, Palatino, serif; color: #d8d2c2; } #panne[hidden] { display: none; } #panne p { margin: 0; max-width: 30em; } #panne button { font: inherit; color: #f1ead8; background: none; border: 1px solid #8a8474; padding: 12px 26px; cursor: pointer; } #panne button:hover, #panne button:focus-visible { background: #f1ead8; color: #0a0a0a; } #panne small { font-size: 17px; opacity: .7; max-width: 34em; }
   #etat { position: fixed; left: 34px; bottom: 26px; font-size: 17px; opacity: 0; transition: opacity .5s; text-shadow: 0 0 5px #000; } body[data-etat=jeu] #etat.visible { opacity: .75; }
+  body.matin #propos, body.matin #outils button, body.matin #auteur { color: #efe3cb; text-shadow: 0 0 6px #000, 0 1px 3px #000; }
   #sang, #douleur { position: fixed; inset: 0; pointer-events: none; } #sang canvas { opacity: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); } #douleur { opacity: 0; background: radial-gradient(ellipse at center, rgba(10, 0, 0, .25) 20%, rgba(8, 0, 0, .95) 100%); } body[data-etat=cine] #sang, body[data-etat=menu] #sang { display: none; }
   #invite { position: fixed; left: 50%; bottom: 27vh; transform: translateX(-50%); font-size: 19px; opacity: 0; transition: opacity .2s; text-shadow: 0 0 6px #000, 0 0 2px #000; white-space: nowrap; } body[data-etat=jeu] #invite.visible { opacity: 1; } #invite b { font-weight: 400; display: inline-block; min-width: 30px; text-align: center; padding: 2px 8px; margin-right: 10px; background: rgba(207, 216, 218, .92); color: #0c1218; text-shadow: none; }
   #charge { position: fixed; inset: 0; display: grid; place-items: center; z-index: 8; font: 400 26px Fell, Palatino, serif; color: #9db0b0; } body[data-etat] #charge { display: none; }
@@ -108,7 +109,7 @@
   <h1 aria-label="Low Ruins Remastered"><span aria-hidden="true">Low Ruins</span><span aria-hidden="true">Low Ruins</span><span aria-hidden="true">Low Ruins</span><em>Remastered</em></h1>
   <nav id="choix">
     <button id="continuer" hidden><span></span><b>Continuer</b></button>
-    <button id="ville2" data-propos="Quelques minutes dans une rue, sous la pluie. Le nouveau visage du jeu."><b>Démo Remastered</b></button>
+    <button id="ville2" data-propos="Un hospice, la nuit, et quelques minutes. On y joue celui d’avant. Mets un casque."><b>Démo Remastered</b></button>
     <button id="monstres" data-propos="Huit anciens monstres, remodelés. À toi de dire lesquels garder."><b>Galerie des monstres</b></button>
     <button id="arc1" data-propos="Une tranchée, une maison trop calme, une église. Quelqu’un compte les statues."><span>Arc I</span><b>Le sable</b></button>
     <button id="arc2" data-propos="Quelqu’un t’attend en bas, assise sur une caisse. Elle a compté."><span>Arc II</span><b>Le puits</b></button>

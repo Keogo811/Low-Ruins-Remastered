@@ -101,3 +101,7 @@ La pierre qui s'effondre et que le temps reprend, l'acier de la tour, la rame, l
 ## Arc V, la fin : `sons/fin.ogg`
 
 Les ombres, le crayon, la pierre de Stone, la voix de la Mère, le glas, les paupières : tout est de la synthèse, écrite par `outils/fin.py`. Aucune prise extérieure.
+
+## La démo, l'hospice : `sons/hospice.ogg`
+
+Le souffle et le cri du Hurleur, ses échasses, les tiroirs, le volet, la pierre qui gagne : tout est de la synthèse, écrite par `outils/hospice.py`. Aucune prise extérieure.

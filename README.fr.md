@@ -6,7 +6,7 @@
 
 Le ciel s'est brisé comme un miroir. Derrière, un œil regarde et ne fait rien. Les gens ont durci là où ils étaient. Un soldat qui a perdu la raison, et presque toute sa peur, est certain que sa petite sœur est encore en vie.
 
-**Low Ruins Remastered** est un jeu d'horreur gratuit, solo, à la première personne, refait depuis zéro d'après [Low Ruins](https://github.com/Keogo811/Low-Ruins). Il est repris arc par arc, et seul ce qui a été refait se trouve ici : deux arcs sur cinq, la première moitié du troisième, une démo et une galerie. **En cours de création.**
+**Low Ruins Remastered** est un jeu d'horreur gratuit, solo, à la première personne, refait depuis zéro d'après [Low Ruins](https://github.com/Keogo811/Low-Ruins). Il est repris arc par arc, et seul ce qui a été refait se trouve ici : deux arcs sur cinq, la première moitié du troisième, une démo et une galerie. **, c’est quelques minutes dans un hospice, la nuit, chassé par le Hurleur : il aspire, puis il crie. On y joue celui d’avant toi, et on voit comment il a fini.**
 
 ### [▶ Jouer dans le navigateur](https://keogo811.github.io/Low-Ruins-Remastered/)
 
@@ -56,7 +56,7 @@ Puis un paquebot, propre, allumé d'un bout à l'autre, avec de la musique sous 
 
 La **démo Remastered** : quelques minutes dans une rue sous la pluie, un immeuble, un marché sous des draps blancs. Le menu mène aussi directement à l'arc II ou à l'arc III, et à une **galerie** où l'on tourne autour de huit monstres du jeu d'origine, sculptés à nouveau.
 
-![La rue](docs/images/street.jpg)
+![Le Hurleur](docs/images/hospice.jpg)
 
 ![La galerie](docs/images/monsters.jpg)
 
