@@ -18,6 +18,18 @@ export class Geant {
   }
   poser(p: THREE.Vector3, cap: number) { this.groupe.position.copy(p); this.groupe.rotation.y = cap; this.groupe.updateMatrixWorld(true); for (const i of [0, 1]) { this.mains[i].copy(this.groupe.localToWorld(V(i ? 0.3 : -0.3, 0.35, 0.45))); this.cur[i].copy(this.mains[i]); } }
   /** Où est la paume, vraiment. */ paume(i: number, v = V()) { return this.os[i ? 'mg' : 'md'].localToWorld(v.set(0, -0.085, 0.085)); }
+  /** Debout, il marche. `phase` : un cycle, deux pas ; `pli` : il se penche ; `tient` : sa main tient quelque chose. */
+  marcher(dt: number, phase: number, pli: number, tient = false) {
+    if (!this.pret) return; const o = this.os, g = this.groupe, w = phase * 6.283; let b = 0; for (const [h, k, p, d] of [['hd', 'gd', 'pd', 0], ['hg', 'gg', 'pg', Math.PI]] as const) { const s = Math.sin(w + d), a = -0.42 * s - 0.08, q = Math.max(0, Math.cos(w + d)) * 0.8 + 0.1; o[h].rotation.set(a, 0, 0); o[k].rotation.set(q, 0, 0); o[p].rotation.set(-a - q, 0, 0); b = Math.max(b, 0.48 * Math.cos(a) + 0.49 * Math.cos(a + q)); }
+    o.bassin.position.set(0.03 * Math.cos(w), b + 0.1, 0); o.bassin.rotation.set(0.45 * pli, -0.1 * Math.sin(w), 0.04 * Math.cos(w)); o.torse.rotation.set(0.1 + 0.8 * pli, 0.18 * Math.sin(w), 0); o.tete.rotation.set(0.25 - 0.5 * pli, 0, 0.12 * Math.sin(w * 0.5)); for (const [e, c, d] of [['ed', 'cd', 1], ['eg', 'cg', -1]] as const) { o[e].rotation.set(0.25 * d * Math.sin(w), 0, 0); o[c].rotation.set(0, 0, 0); }
+    g.updateMatrixWorld(true); if (!tient) { for (const i of [0, 1]) { this.paume(i, this.mains[i]); this.cur[i].copy(this.mains[i]); } return; } this.cur[0].lerp(this.mains[0], 1 - Math.exp(-dt * 2.6)); const T = o.torse, inv = M.copy(T.matrixWorld).invert(), but = this.cur[0].clone().applyMatrix4(inv), s = o.ed.position.clone(), l1 = this.r.cd.distanceTo(this.r.ed), l2 = this.r.md.distanceTo(this.r.cd), q = plier(s, but, l1, l2, V(-0.9, -0.2, -0.5)); pointer(o.ed, this.r.cd.clone().sub(this.r.ed), q.clone().sub(s)); const d = but.clone().sub(q).applyQuaternion(o.ed.quaternion.clone().invert()); pointer(o.cd, this.r.md.clone().sub(this.r.cd), d); o.md.rotation.set(0.6, 0, 0); g.updateMatrixWorld(true);
+  }
+  /** Couché sur le ventre, le menton par terre. `f` : ses côtes ; `l` : il lève la tête. */
+  dormir(p: THREE.Vector3, cap: number, f: number, l = 0) {
+    if (!this.pret) return; const o = this.os, g = this.groupe; g.visible = true; g.position.copy(p); g.rotation.set(0, cap, 0); o.bassin.position.set(0, 0.14, 0); o.bassin.rotation.set(1.5, 0, 0); o.torse.rotation.set(-0.06 - 0.03 * f - 0.25 * l, 0.1, 0); o.tete.rotation.set(-1.12 - 0.3 * l, 0.14, 0.2 - 0.2 * l);
+    o.ed.rotation.set(-0.5, 0, -0.55); o.cd.rotation.set(-1.9, 0, 0.3); o.md.rotation.set(0.2, 0, 0); o.eg.rotation.set(-0.3, 0, 0.35); o.cg.rotation.set(-0.4, 0, 0); o.mg.rotation.set(0.2, 0, 0); o.hd.rotation.set(0.1, 0, -0.25); o.gd.rotation.set(0.35, 0, 0); o.hg.rotation.set(-0.7, 0, 0.5); o.gg.rotation.set(1.3, 0, 0); o.pd.rotation.set(0.9, 0, 0); o.pg.rotation.set(0.7, 0, 0); g.updateMatrixWorld(true);
+  }
+  /** Où est son visage. */ visage(v = V()) { return this.os.tete.localToWorld(v.set(0, 0.09, 0.08)); }
   /** Assis en tailleur. Le poids de la pierre est dans le retard. */
   avancer(dt: number, vite = 2.2) {
     if (!this.pret) return; const t = (this.t += dt), o = this.os, g = this.groupe; for (const i of [0, 1]) this.cur[i].lerp(this.mains[i], 1 - Math.exp(-dt * vite)); this.vue.lerp(this.regard, 1 - Math.exp(-dt * 0.9));

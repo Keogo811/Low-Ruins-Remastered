@@ -19,7 +19,7 @@ export class Guide {
   vider() { this.taire(); this.but(''); this.jauges(''); for (const k of [...this.reperes.keys()]) this.montrer(k, null); }
   but(m: string) { if (m === this.but_) return; this.but_ = m; const e = $('but'); if (m) e.innerHTML = tr(m); e.classList.toggle('visible', !!m); }
   /** Un point à rejoindre, dessiné par-dessus le monde. */
-  montrer(id: string, p: THREE.Vector3 | null, texte = '', o: { cache?: boolean; loin?: number } = {}) { const a = this.reperes.get(id); if (!p) { a?.e.remove(); this.reperes.delete(id); return; } if (a) { a.p.copy(p); return; } const e = document.createElement('div'); e.innerHTML = `<i></i><span>${tr(texte)}</span>`; if (o.cache) e.className = 'cache'; $('reperes').append(e); this.reperes.set(id, { p: p.clone(), texte, cache: !!o.cache, e, t: 0, loin: o.loin ?? 40 }); }
+  montrer(id: string, p: THREE.Vector3 | null, texte = '', o: { cache?: boolean; loin?: number } = {}) { const a = this.reperes.get(id); if (!p) { a?.e.remove(); this.reperes.delete(id); return; } if (a && (!texte || a.texte === texte)) { a.p.copy(p); return; } if (a) { a.e.remove(); this.reperes.delete(id); } const e = document.createElement('div'); e.innerHTML = `<i></i><span>${tr(texte)}</span>`; if (o.cache) e.className = 'cache'; $('reperes').append(e); this.reperes.set(id, { p: p.clone(), texte, cache: !!o.cache, e, t: 0, loin: o.loin ?? 40 }); }
   jauges(h: string) { if (h !== this.jauge_) { this.jauge_ = h; $('jauges').innerHTML = h; } }
   avancer(dt: number, cam: THREE.PerspectiveCamera, actif: boolean) {
     if (!this.en && this.file.length) { this.en = { ...this.file.shift()!, vu: 0, fait: -1 }; }

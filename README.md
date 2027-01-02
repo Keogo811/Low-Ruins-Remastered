@@ -6,7 +6,7 @@
 
 The sky has shattered like a mirror. Behind it, an eye watches and does nothing. People have turned to stone where they stood. A soldier who has lost his reason, and most of his fear, is certain that his little sister is still alive.
 
-**Low Ruins Remastered** is a free, single-player, first-person horror game, rebuilt from nothing after [Low Ruins](https://github.com/Keogo811/Low-Ruins). It is being remade arc by arc, and only what has been remade is here: two arcs out of five, a demo and a gallery. **Work in progress.**
+**Low Ruins Remastered** is a free, single-player, first-person horror game, rebuilt from nothing after [Low Ruins](https://github.com/Keogo811/Low-Ruins). It is being remade arc by arc, and only what has been remade is here: five arcs, from the sand to the Eye, with two endings, a demo and a gallery.
 
 ### [▶ Play in your browser](https://keogo811.github.io/Low-Ruins-Remastered/)
 
@@ -36,9 +36,31 @@ Four hundred and fifty metres under the sand, a child with a torch walks ahead o
 | ![The giant at play](docs/images/giant.jpg) | ![The beach](docs/images/beach.jpg) |
 | The giant at play | Where it all began |
 
+### Arc III: Open Sea
+
+A rowing boat, a red sea with no shore, and a horizon that bends. There are lights out there. The swell rises, and when a wave takes you, you spend a few seconds under it with your eyes open. Watch the child at the bow: she points the way when you lose it.
+
+Then a liner, clean and lit from end to end, with music playing below decks. The register has two empty lines at the bottom. Every deck has a rule, and someone aboard who enforces it: learn it, because the ship will use it against you. The arc ends at the quay of the city.
+
+| ![The crossing](docs/images/sea.jpg) | ![A light on the water](docs/images/mirage.jpg) |
+|---|---|
+| The crossing | A light on the water |
+| ![Hold on](docs/images/wave.jpg) | ![The liner](docs/images/liner.jpg) |
+| Hold on | Someone left the lights on |
+| ![First class](docs/images/corridor.jpg) | ![The ballroom](docs/images/ballroom.jpg) |
+| First class | When the music stops, stop moving |
+| ![The port](docs/images/port.jpg) | ![Going down](docs/images/sinking.jpg) |
+| They are waving | Still lit |
+
 ### Short on time?
 
-The **Remastered Demo** is a few minutes in a street in the rain, a building, and a market under white sheets. The menu also takes you straight to Arc II, and to a **gallery** where you can turn around eight monsters of the original game, sculpted again.
+### Arc V: The Eye
+
+The other side of the sky. It is daytime, and the Eye watches you from the first step to the last. It is not an enemy. It never moves, never blinks and never chases you: wherever its daylight reaches you, you turn to stone. Go from shade to shade, sit down when you are told to, hold the gate, and then run. Something has understood that you are almost there.
+
+Two endings. The game will not tell you how to choose.
+
+The **Remastered Demo** is a few minutes in a street in the rain, a building, and a market under white sheets. The menu also takes you straight to Arc II or Arc III, and to a **gallery** where you can turn around eight monsters of the original game, sculpted again.
 
 ![The street](docs/images/street.jpg)
 
@@ -102,6 +124,9 @@ When she says nothing, look at her. When there are two of her, look twice.
 | Hold your breath, under a sheet | Space, hold |
 | Crouch | Ctrl |
 | Dodge | Double-tap a direction, or double-tap Shift to dash forward, once you have the power |
+| Row, turn the boat | W, A and D (Shift to pull hard) |
+| Hold on in a wave, keep your eyes shut | Space, hold |
+| Strike with the oar | Left click |
 | Interact, pick up | Q |
 | Flashlight, inspect weapon | L, T |
 | Skip a scene | Enter |
@@ -133,9 +158,9 @@ The code and its detailed documentation are in French: see [README.fr.md](README
 |---|---|
 | Arc I: The Sand | Remade |
 | Arc II: The Shaft | Remade |
-| Arc III: Open Sea | To come |
-| Arc IV: The City | To come |
-| Arc V: The Eye | To come |
+| Arc III: Open Sea | Remade: the crossing, the liner, the port |
+| Arc IV: The City | Complete: the avenue, the fallen tower, the metro, the school, the dinner, the open floors, the ledge, the square, the theatre |
+| Arc V: The Eye | Remade: the steps, the pews, the house, the siege, the shadows, the last fight, the pupil |
 
 The complete story, in its first form, is playable in the original [Low Ruins](https://keogo811.github.io/Low-Ruins/).
 

@@ -7,6 +7,9 @@ import { decor, surface, type Matiere } from './matieres';
 import { drape } from './details';
 import { enrichir } from './interieurs';
 import { mine, type Mine } from './mine';
+import { Quartier } from './quartier';
+import { Cite } from './cite';
+import { Navire } from './navire';
 import { rue } from './rue';
 import { salle } from './salle';
 import { statues, type Pose } from './modeles';
@@ -16,7 +19,7 @@ const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), H = 2.5;
 const M4 = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0, e = 1) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), V(e, e, e));
 export interface Lampe { p: THREE.Vector3; c: string; i: number; d: number; on: boolean; /** Tremblement : 0 fixe, 1 flamme, 2 ampoule qui meurt. */ v: 0 | 1 | 2; flamme?: THREE.Object3D; globe?: THREE.MeshBasicMaterial; k?: number; /** Plus ou moins fort, selon l'instant. */ f?: number; /** Quelqu'un la porte. */ mobile?: boolean }
 export interface Trou { a: number; b: number; bas?: number; haut?: number }
-export interface Secteur { g: THREE.Group; vu: [number, number]; tas: Map<Matiere, Tas>; st: Map<Pose, THREE.Matrix4[]> }
+export interface Secteur { /** Trop de monde : leurs ombres coûteraient six images de plus par lampe. */ sobre?: boolean; g: THREE.Group; vu: [number, number]; tas: Map<Matiere, Tas>; st: Map<Pose, THREE.Matrix4[]> }
 const BOIS = '#8b6d50', BOIS2 = '#6d533c', NOIR = '#3a2f28', PLATRE = '#a9a396', PIERRE = '#8f8c86', DALLE = '#8d8a86', FER = '#6f6a66', ROUILLE = '#8a5a3c', TOILE = '#8d8268', ROUGE = '#7d2a26', BLANC = '#c9c6bd';
 
 const VITRAIL: Record<number, THREE.Material> = {};
@@ -42,9 +45,9 @@ export class Decor {
   portes: Record<string, Mobile> = {}; repere: Record<string, THREE.Vector3> = {}; /** Statues dont la tête suit : on échange les deux. */ tetes: { a: THREE.InstancedMesh; b: THREE.InstancedMesh }[] = [];
   private lustres: THREE.PointLight[] = []; private balances: { o: THREE.Object3D; k: number; f: number }[] = []; private pas_!: THREE.InstancedMesh; private nPas = 0; rayons: THREE.Mesh[] = []; cage = new THREE.Group(); private neige!: THREE.Points; tempete = { value: 0 };
 
-  /** L'arc II. */ mine!: Mine;
+  /** L'arc II. */ mine!: Mine; /** Le paquebot. */ navire!: Navire; /** La ville. */ cite!: Cite; /** Et sa suite. */ quartier!: Quartier;
   constructor() {
-    this.tranchee(); this.abri(); this.front(); this.maison(); this.cour(); this.eglise(); this.crypte(); this.dunes(); this.puits(); enrichir(this); rue(this); this.mine = mine(this); salle(this); this.finir();
+    this.tranchee(); this.abri(); this.front(); this.maison(); this.cour(); this.eglise(); this.crypte(); this.dunes(); this.puits(); enrichir(this); rue(this); this.mine = mine(this); this.navire = new Navire(this); this.cite = new Cite(this); this.quartier = new Quartier(this); salle(this); this.finir();
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight('#ffa552', 0, 14, 1.5); if (!i) { l.castShadow = true; l.shadow.mapSize.set(512, 512); l.shadow.camera.near = 0.14; l.shadow.bias = -0.004; l.shadow.normalBias = 0.03; l.shadow.radius = 3; l.shadow.autoUpdate = false; } this.lustres.push(l); this.groupe.add(l); } this.poussieres();
     this.groupe.visible = false;
   }
@@ -64,7 +67,7 @@ export class Decor {
     const L = Math.hypot(x1 - x0, n1 - n0), ux = (x1 - x0) / L, un = (n1 - n0) / L, ry = Math.atan2(un, ux), mettre = (a: number, b: number, y0: number, y1: number, obs: boolean) => { if (b - a < 0.02 || y1 - y0 < 0.02) return; if (y0 === 0) y0 = -0.7; const k = (a + b) / 2, x = x0 + ux * k, n = n0 + un * k; this.b(s, m, c, b - a, y1 - y0, ep, x, y + (y0 + y1) / 2, n, 0, ry); if (obs && solide) this.bloc(x, n, (b - a) / 2, ep / 2, y + y0 - 0.5, y + y1, ry); };
     let k = 0; for (const t of [...trous].sort((p, q) => p.a - q.a)) { mettre(k, t.a, 0, h, true); mettre(t.a, t.b, 0, t.bas ?? 0, true); mettre(t.a, t.b, t.haut ?? h, h, false); if (t.bas && solide) { const c_ = (t.a + t.b) / 2; this.bloc(x0 + ux * c_, n0 + un * c_, (t.b - t.a) / 2, ep / 2, y + t.bas, y + (t.haut ?? h), ry); } k = t.b; } mettre(k, L, 0, h, true);
   }
-  statue(s: Secteur, p: Pose, x: number, n: number, ry: number, o: { y?: number; k?: number; r?: number; rx?: number; rz?: number } = {}) { const y = o.y ?? solActe(x, ZA - n); if (/^(garde|marche|leve|agenouille|tend|recule|yeux|rampe|crie|decapite|brise|porteur)$/.test(p) && (n > 71 && n < 135 ? Math.abs(x - this.chemin(n)) > 8.5 : n > 322 && Math.abs(x) > 6.5)) p = `${p}~` as Pose; let l = s.st.get(p); if (!l) s.st.set(p, l = []); l.push(M4(x, y - 0.02, ZA - n, o.rx, ry, o.rz, o.k ?? 1)); if (o.r !== 0) this.rond(x, n, o.r ?? 0.33, y - 1, y + 1.8 * (o.k ?? 1)); }
+  statue(s: Secteur, p: Pose, x: number, n: number, ry: number, o: { y?: number; k?: number; r?: number; rx?: number; rz?: number } = {}) { const y = o.y ?? solActe(x, ZA - n); if (/^(garde|marche|leve|agenouille|tend|recule|yeux|rampe|crie|decapite|brise|porteur)$/.test(p) && (n > 71 && n < 135 ? Math.abs(x - this.chemin(n)) > 8.5 : n > 322 && n < 3990 && Math.abs(x) > 6.5)) p = `${p}~` as Pose; let l = s.st.get(p); if (!l) s.st.set(p, l = []); l.push(M4(x, y - 0.02, ZA - n, o.rx, ry, o.rz, o.k ?? 1)); if (o.r !== 0) this.rond(x, n, o.r ?? 0.33, y - 1, y + 1.8 * (o.k ?? 1)); }
   lampe(x: number, y: number, n: number, c = '#ffa552', i = 14, d = 11, v: Lampe['v'] = 1, on = true) { const l: Lampe = { p: V(x, y, ZA - n), c, i, d, v, on }; this.lampes.push(l); return l; }
   flamme(s: Secteur, x: number, y: number, n: number, e: number) {
     const m = new THREE.ShaderMaterial({ uniforms: { t: this.uT }, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader: 'varying vec2 vU; uniform float t; float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float b(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); } void main(){ vec2 u=vU; float n=b(vec2(u.x*4.,u.y*3.-t*2.9))*.6+b(vec2(u.x*9.,u.y*7.-t*5.3))*.4; float x=abs(u.x-.5+(n-.5)*.3*u.y)*2.; float f=(1.-x*x)*(1.15-u.y)-u.y*.55+(n-.5)*1.05*(.35+u.y); f*=smoothstep(0.,.09,u.y+.02); float a=smoothstep(.25,.6,f); gl_FragColor=vec4(mix(vec3(1.2,.22,.03),vec3(3.2,1.9,.7),smoothstep(.35,.8,f))*a,a); }' });
@@ -323,10 +326,13 @@ export class Decor {
 
   // ---------------------------------------------------------------- finir
   readonly stat = surface('pierre', '#8b877d', { e: 1.3, f: 1.1, deux: true });
-  private finir() {
-    const S = statues(); for (const s of this.secteurs) { for (const [m, t] of s.tas) { const o = new THREE.Mesh(t.fin().geometry, decor(m)); o.castShadow = o.receiveShadow = true; s.g.add(o); } for (const [p, l] of s.st) { const o = new THREE.InstancedMesh(S[p], this.stat, l.length); l.forEach((m, i) => o.setMatrixAt(i, m)); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; s.g.add(o); if (s === this.lieux.front && !/rampe|brise|tend/.test(p)) this.rangs.push({ o, m: l }); } }
+  /** Un lieu qu'on ne bâtit que lorsqu'on y va. */ batirTard(f: () => void) { const a = this.secteurs.length, b = this.obstacles.length; f(); this.finirLieux(a, b); for (const s of this.secteurs.slice(a)) s.g.visible = false; }
+  private finirLieux(de: number, oDe: number) {
+    const S = statues(); for (const s of this.secteurs.slice(de)) { for (const [m, t] of s.tas) { const o = new THREE.Mesh(t.fin().geometry, decor(m)); o.castShadow = o.receiveShadow = true; s.g.add(o); } for (const [p, l] of s.st) { const o = new THREE.InstancedMesh(S[p], this.stat, l.length); l.forEach((m, i) => o.setMatrixAt(i, m)); o.castShadow = !s.sobre; o.receiveShadow = true; o.frustumCulled = false; s.g.add(o); if (s === this.lieux.front && !/rampe|brise|tend/.test(p)) this.rangs.push({ o, m: l }); } }
     // les balles : des boîtes invisibles, à la place des murs
-    const boite = new THREE.BoxGeometry(1, 1, 1), rond = new THREE.CylinderGeometry(1, 1, 1, 10), inv = new THREE.MeshBasicMaterial(); for (const o of this.obstacles) { if (o.haut > 800) continue; const m = new THREE.Mesh(o.r !== undefined ? rond : boite, inv); m.position.set(o.x, (o.bas + o.haut) / 2, o.z); m.rotation.y = o.lacet ?? 0; m.scale.set((o.r ?? o.dx! * 2) * (o.r !== undefined ? 1 : 1), o.haut - o.bas, o.r ?? o.dz! * 2); m.updateMatrixWorld(); m.userData.o = o; this.solides.push(m); }
+    const boite = new THREE.BoxGeometry(1, 1, 1), rond = new THREE.CylinderGeometry(1, 1, 1, 10), inv = new THREE.MeshBasicMaterial(); for (const o of this.obstacles.slice(oDe)) { if (o.haut > 800) continue; const m = new THREE.Mesh(o.r !== undefined ? rond : boite, inv); m.position.set(o.x, (o.bas + o.haut) / 2, o.z); m.rotation.y = o.lacet ?? 0; m.scale.set((o.r ?? o.dx! * 2) * (o.r !== undefined ? 1 : 1), o.haut - o.bas, o.r ?? o.dz! * 2); m.updateMatrixWorld(); m.userData.o = o; this.solides.push(m); }
+  }
+  private finir() { this.finirLieux(0, 0);
     const e = new THREE.Shape(); e.absellipse(0, 0.07, 0.062, 0.1, 0, 6.283, false, 0); const f = new THREE.Shape(); f.absellipse(0, -0.11, 0.046, 0.05, 0, 6.283, false, 0); this.pas_ = new THREE.InstancedMesh(new THREE.ShapeGeometry([e, f]).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#0e0c0a', transparent: true, opacity: 0.42, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -4 }), 80); this.pas_.count = 0; this.pas_.frustumCulled = false; this.groupe.add(this.pas_);
     if (this.toileT) for (const S_ of this.secteurs) { const l = this.plats.filter((q) => q.s === S_); if (!l.length) continue; const o = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.7, 0.7), this.toileT, l.length); l.forEach((q, i) => o.setMatrixAt(i, q.m)); o.frustumCulled = false; S_.g.add(o); }
   }

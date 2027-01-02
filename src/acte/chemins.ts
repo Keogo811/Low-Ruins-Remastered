@@ -6,13 +6,13 @@ import { ZA } from './plan';
 const PAS = 0.25;
 export class Chemins {
   private x0 = 0; private n0 = 0; private w = 0; private h = 0; private mur = new Uint8Array(0); private d = new Int16Array(0); private file = new Int32Array(0); private but = new THREE.Vector3(1e9); private reste = 0;
-  private derniere: [number, number, number, number, number] | null = null;
+  private derniere: [number, number, number, number, number, number?] | null = null;
   constructor(private obstacles: Obstacle[]) {}
   /** Une porte a bougé : on relit les murs de la zone en cours. */ refaire() { if (this.derniere) this.zone(...this.derniere); }
   /** La zone où l'on se déplace. À refaire quand une porte s'ouvre. */
-  zone(x0: number, x1: number, n0: number, n1: number, R = 0.36) {
-    this.derniere = [x0, x1, n0, n1, R]; this.x0 = x0; this.n0 = n0; this.w = Math.ceil((x1 - x0) / PAS); this.h = Math.ceil((n1 - n0) / PAS); const N = this.w * this.h; this.mur = new Uint8Array(N); this.d = new Int16Array(N).fill(-1); this.file = new Int32Array(N); this.but.x = 1e9;
-    for (const o of this.obstacles) { const n = ZA - o.z, m = (o.r ?? Math.hypot(o.dx!, o.dz!)) + R; if (o.mou || o.haut > 800 || o.x + m < x0 || o.x - m > x1 || n + m < n0 || n - m > n1 || o.haut - o.bas < 0.6) continue; const c = Math.cos(o.lacet ?? 0), s = Math.sin(o.lacet ?? 0);
+  zone(x0: number, x1: number, n0: number, n1: number, R = 0.36, sol?: number) {
+    this.derniere = [x0, x1, n0, n1, R, sol]; this.x0 = x0; this.n0 = n0; this.w = Math.ceil((x1 - x0) / PAS); this.h = Math.ceil((n1 - n0) / PAS); const N = this.w * this.h; this.mur = new Uint8Array(N); this.d = new Int16Array(N).fill(-1); this.file = new Int32Array(N); this.but.x = 1e9;
+    for (const o of this.obstacles) { const n = ZA - o.z, m = (o.r ?? Math.hypot(o.dx!, o.dz!)) + R; if (o.mou || o.haut > 800 || o.x + m < x0 || o.x - m > x1 || n + m < n0 || n - m > n1 || o.haut - o.bas < 0.6 || (sol !== undefined && (o.bas > sol + 2.1 || o.haut < sol + 0.3))) continue; const c = Math.cos(o.lacet ?? 0), s = Math.sin(o.lacet ?? 0);
       for (let j = Math.max(0, Math.floor((n - m - n0) / PAS)); j <= Math.min(this.h - 1, Math.floor((n + m - n0) / PAS)); j++) for (let i = Math.max(0, Math.floor((o.x - m - x0) / PAS)); i <= Math.min(this.w - 1, Math.floor((o.x + m - x0) / PAS)); i++) { const dx = x0 + (i + 0.5) * PAS - o.x, dz = o.z ? ZA - (n0 + (j + 0.5) * PAS) - o.z : 0; if (o.r !== undefined ? Math.hypot(dx, dz) < o.r + R : Math.abs(dx * c - dz * s) < o.dx! + R && Math.abs(dx * s + dz * c) < o.dz! + R) this.mur[j * this.w + i] = 1; } }
   }
   private case_(p: THREE.Vector3) { const i = Math.floor((p.x - this.x0) / PAS), j = Math.floor((ZA - p.z - this.n0) / PAS); return i < 0 || j < 0 || i >= this.w || j >= this.h ? -1 : j * this.w + i; }

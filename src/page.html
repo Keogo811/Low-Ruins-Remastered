@@ -46,35 +46,37 @@
   /* l'accueil */
   body[data-etat=pause] #titre, body[data-etat=pause] #texte, body[data-etat=credits] #titre, body[data-etat=credits] #texte, body[data-etat=menu] #texte { opacity: 0; transition: none; }
   @font-face { font-family: "Fell"; src: url(data:font/woff2;base64,/*POLICE*/) format("woff2"); }
-  :root { --os: #dde3dd; --brume: #9db0b0; --nuit: #070d10; --iris: #e0ad4e; --gauche: clamp(24px, 6.2vw, 120px); }
+  :root { --os: #d9cfc4; --brume: #8f7f77; --nuit: #070203; --iris: #d5402f; --orage: 0; --fele: 0; --gauche: clamp(24px, 6.2vw, 120px); }
   #seuil { position: fixed; inset: 0; z-index: 7; display: none; place-content: center; justify-items: center; gap: 22px; padding: 0 24px; text-align: center; cursor: pointer; background: #020203; } body.ferme[data-etat] #seuil { display: grid; }
   #seuil p { margin: 0; } #seuil p:first-child { font: 400 clamp(24px, 2.6vw, 36px)/1.2 Fell, Palatino, serif; color: var(--os); animation: souffle 4.5s ease-in-out infinite; } #seuil p + p { max-width: 46ch; font-size: 17px; line-height: 1.5; color: var(--brume); }
   @keyframes souffle { 50% { opacity: .45; } }
   body.eveil #paupieres i { transition: height 2.6s cubic-bezier(.6, 0, .2, 1); }
-  #menu { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; justify-content: safe center; align-items: flex-start; padding: 5vh var(--gauche); overflow: auto; background: linear-gradient(90deg, rgba(5, 10, 13, .86), rgba(5, 10, 13, .5) 34%, transparent 62%); transition: opacity 1.6s ease 1.1s; }
+  #menu { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; justify-content: safe center; align-items: flex-start; padding: 5vh var(--gauche); overflow: auto; background: linear-gradient(90deg, rgba(4, 1, 1, .9), rgba(4, 1, 1, .58) 30%, transparent 58%); transition: opacity 1.6s ease 1.1s; }
   body[data-etat=menu] #menu, body[data-etat=pause] #menu, body[data-etat=credits] #menu { display: flex; } body.ferme #menu { opacity: 0; visibility: hidden; }
   h1 { position: relative; margin: 0 0 clamp(22px, 4.6vh, 54px) -.03em; font: 400 clamp(60px, 9.4vw, 158px)/1 Fell, Palatino, serif; white-space: nowrap; }
   /* un miroir brisé en trois : chaque morceau a glissé, et prend la lumière à sa façon */
   h1 em { display: block; margin: .1em 0 0 .06em; font: 400 .27em/1 Fell, Palatino, serif; color: var(--iris); }
-  h1 span { display: block; transition: transform 2.4s cubic-bezier(.16, .8, .3, 1) .7s; } h1 span + span { position: absolute; inset: 0; }
-  h1 span:nth-child(1) { color: #cfd8d4; clip-path: polygon(-5% -20%, 35.5% -20%, 26.5% 120%, -5% 120%); }
-  h1 span:nth-child(2) { color: #f0f3ee; clip-path: polygon(35.8% -20%, 78.3% -20%, 66.4% 120%, 26.8% 120%); transform: translate(.01em, .05em) rotate(.5deg); }
-  h1 span:nth-child(3) { color: #b4c2c1; clip-path: polygon(78.6% -20%, 106% -20%, 106% 120%, 66.7% 120%); transform: translate(.03em, -.02em) rotate(-.4deg); }
+  h1 span { display: block; } body.eveil h1 span { transition: transform 2.4s cubic-bezier(.16, .8, .3, 1) .7s; } h1 span + span { position: absolute; inset: 0; }
+  h1 span { color: color-mix(in srgb, #fff calc(var(--orage) * 100%), #8d2419); text-shadow: 0 0 calc(6px + 60px * var(--orage)) rgba(255, 190, 170, calc(.10 + .5 * var(--orage))); }
+  h1 span:nth-child(1) { clip-path: polygon(-5% -20%, 35.5% -20%, 26.5% 120%, -5% 120%); }
+  h1 span:nth-child(2) { clip-path: polygon(35.8% -20%, 78.3% -20%, 66.4% 120%, 26.8% 120%); transform: translate(.01em, calc(.05em + .10em * var(--fele))) rotate(calc(.5deg + 1.6deg * var(--fele))); }
+  h1 span:nth-child(3) { clip-path: polygon(78.6% -20%, 106% -20%, 106% 120%, 66.7% 120%); transform: translate(calc(.03em + .10em * var(--fele)), calc(-.02em - .06em * var(--fele))) rotate(calc(-.4deg - 1.8deg * var(--fele))); }
   body.ferme h1 span:nth-child(1) { transform: translate(-.35em, -.1em) rotate(-3deg); } body.ferme h1 span:nth-child(2) { transform: translate(.05em, .5em) rotate(4deg); } body.ferme h1 span:nth-child(3) { transform: translate(.5em, -.3em) rotate(-5deg); }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; } button:focus-visible, input:focus-visible, select:focus-visible { outline: 1px solid var(--iris); outline-offset: 5px; }
   #choix { display: grid; justify-items: start; } #choix button { display: grid; grid-template-columns: 4.1em auto; align-items: baseline; padding: .17em .3em .17em 0; font: 400 clamp(25px, 2.35vw, 37px)/1.2 Fell, Palatino, serif; color: var(--os); text-shadow: 0 1px 12px #000; } #choix button span { font-size: .74em; color: var(--brume); } #choix button b { font-weight: 400; } #choix button b:only-child { grid-column: 1 / -1; }
   #choix button:focus-visible { outline: none; } #choix button.vu, #choix button.vu span { color: var(--iris); }
   #propos { min-height: 1.5em; max-width: 64ch; margin: 16px 0 clamp(20px, 4vh, 44px); font-size: 18px; line-height: 1.5; color: var(--brume); text-shadow: 0 1px 8px #000; }
   #outils { display: flex; flex-wrap: wrap; gap: 8px 30px; font-size: 18px; color: var(--brume); } #outils button { padding: 4px 0; } #outils button:hover, #outils button:focus-visible, #outils button[aria-expanded=true] { color: var(--iris); }
-  #jouer, #sauvegarde, body[data-etat=pause] #choix button:not(#jouer):not(#sauvegarde), #retour, body[data-etat=pause] #langue, body[data-etat=pause] #essai, body[data-etat=pause] #propos, body[data-etat=credits] #propos { display: none !important; } body[data-etat=pause] #jouer, body.sauve[data-etat=pause] #sauvegarde { display: grid !important; } body[data-etat=pause] #retour, body[data-etat=credits] #retour { display: block !important; } body[data-etat=pause] #choix { margin-bottom: 30px; } body[data-etat=credits] #choix { margin-bottom: 30px; }
-  .volet { position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); overflow: auto; padding: 8vh 44px 6vh; background: rgba(5, 10, 13, .9); display: flex; flex-direction: column; justify-content: safe center; } .volet[hidden] { display: none; } .volet h2 { margin: 0 0 22px; font: 400 34px/1.1 Fell, Palatino, serif; color: var(--os); }
+  #continuer[hidden], #jouer, #sauvegarde, body[data-etat=pause] #choix button:not(#jouer):not(#sauvegarde), #retour, body[data-etat=pause] #langue, body[data-etat=pause] #essai, body[data-etat=pause] #propos, body[data-etat=credits] #propos { display: none !important; } body[data-etat=pause] #jouer, body.sauve[data-etat=pause] #sauvegarde { display: grid !important; } body[data-etat=pause] #retour, body[data-etat=credits] #retour { display: block !important; } body[data-etat=pause] #choix { margin-bottom: 30px; } body[data-etat=credits] #choix { margin-bottom: 30px; }
+  .volet { border-left: 1px solid rgba(213, 64, 47, .35); position: fixed; top: 0; right: 0; bottom: 0; width: min(520px, 100vw); overflow: auto; padding: 8vh 44px 6vh; background: rgba(6, 2, 2, .94); display: flex; flex-direction: column; justify-content: safe center; } .volet[hidden] { display: none; } .volet h2 { margin: 0 0 22px; font: 400 34px/1.1 Fell, Palatino, serif; color: var(--os); }
   .volet .fermer { align-self: flex-start; margin-top: 28px; font-size: 18px; color: var(--brume); } .volet .fermer:hover { color: var(--iris); }
   dl { display: grid; grid-template-columns: auto auto; gap: 9px 24px; margin: 0; font-size: 17px; line-height: 1.35; } dt { color: var(--brume); } dd { margin: 0; color: var(--os); }
-  label, .ligne { display: grid; grid-template-columns: 150px 1fr; align-items: center; min-height: 38px; font-size: 17px; color: var(--brume); } input { accent-color: var(--iris); justify-self: start; width: 100%; } input[type=checkbox] { width: 19px; height: 19px; } select { justify-self: start; font: inherit; font-size: 16px; color: var(--os); background: #111b20; border: 1px solid #44575b; padding: 5px 8px; }
-  .ligne button { color: var(--os); text-decoration: underline; text-decoration-color: #5b7074; text-underline-offset: 4px; } .ligne button:hover { color: var(--iris); } #morceau { grid-column: 2; overflow-wrap: anywhere; } #morceau:empty { display: none; } .volet p { margin: 18px 0 0; font-size: 16px; line-height: 1.5; color: var(--brume); }
+  label, .ligne { display: grid; grid-template-columns: 150px 1fr; align-items: center; min-height: 38px; font-size: 17px; color: var(--brume); } input { accent-color: var(--iris); justify-self: start; width: 100%; } input[type=checkbox] { width: 19px; height: 19px; } select { justify-self: start; font: inherit; font-size: 16px; color: var(--os); background: #160908; border: 1px solid #5b3a34; padding: 5px 8px; }
+  .ligne button { color: var(--os); text-decoration: underline; text-decoration-color: #74453d; text-underline-offset: 4px; } .ligne button:hover { color: var(--iris); } #morceau { grid-column: 2; overflow-wrap: anywhere; } #morceau:empty { display: none; } .volet p { margin: 18px 0 0; font-size: 16px; line-height: 1.5; color: var(--brume); }
   #auteur { margin: clamp(22px, 4vh, 44px) 0 0; font: 400 18px/1.3 Fell, Palatino, serif; color: var(--brume); text-shadow: 0 1px 8px #000; } body[data-etat=pause] #auteur { display: none; } body[data-etat=credits] #auteur { font-size: clamp(24px, 2.4vw, 36px); color: var(--os); order: 1; margin: 0 0 clamp(22px, 4vh, 44px); } body[data-etat=credits] #choix, body[data-etat=credits] #outils { order: 2; } body[data-etat=credits] #outils { margin-top: 28px; }
   #seuil #doigt { display: none; color: var(--iris); } @media (hover: none) and (pointer: coarse) { #seuil #doigt { display: block; } }
   @media (prefers-reduced-motion: reduce) { h1 span, #menu, body.eveil #paupieres i { transition: none; } #seuil p { animation: none !important; } }
+  #panne { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 26px; padding: 0 24px; text-align: center; background: #050607; font: 400 24px/1.4 Fell, Palatino, serif; color: #d8d2c2; } #panne[hidden] { display: none; } #panne p { margin: 0; max-width: 30em; } #panne button { font: inherit; color: #f1ead8; background: none; border: 1px solid #8a8474; padding: 12px 26px; cursor: pointer; } #panne button:hover, #panne button:focus-visible { background: #f1ead8; color: #0a0a0a; } #panne small { font-size: 17px; opacity: .7; max-width: 34em; }
   #etat { position: fixed; left: 34px; bottom: 26px; font-size: 17px; opacity: 0; transition: opacity .5s; text-shadow: 0 0 5px #000; } body[data-etat=jeu] #etat.visible { opacity: .75; }
   #sang, #douleur { position: fixed; inset: 0; pointer-events: none; } #sang canvas { opacity: 0; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); } #douleur { opacity: 0; background: radial-gradient(ellipse at center, rgba(10, 0, 0, .25) 20%, rgba(8, 0, 0, .95) 100%); } body[data-etat=cine] #sang, body[data-etat=menu] #sang { display: none; }
   #invite { position: fixed; left: 50%; bottom: 27vh; transform: translateX(-50%); font-size: 19px; opacity: 0; transition: opacity .2s; text-shadow: 0 0 6px #000, 0 0 2px #000; white-space: nowrap; } body[data-etat=jeu] #invite.visible { opacity: 1; } #invite b { font-weight: 400; display: inline-block; min-width: 30px; text-align: center; padding: 2px 8px; margin-right: 10px; background: rgba(207, 216, 218, .92); color: #0c1218; text-shadow: none; }
@@ -96,6 +98,7 @@
 <div id="guide" role="status"></div>
 <div id="but"></div>
 <div id="reperes"></div>
+<div id="panne" hidden><p>La carte graphique s’est arrêtée. Ta partie est sauvegardée.</p><button>Relancer, puis « Continuer »</button><small>Si l’écran reste vide : ferme toutes les fenêtres du navigateur, puis rouvre le jeu.</small></div>
 <div id="jauges"></div>
 <div id="galerie"><b></b><p></p><small></small></div>
 <div id="munitions"></div>
@@ -104,10 +107,14 @@
 <div id="menu">
   <h1 aria-label="Low Ruins Remastered"><span aria-hidden="true">Low Ruins</span><span aria-hidden="true">Low Ruins</span><span aria-hidden="true">Low Ruins</span><em>Remastered</em></h1>
   <nav id="choix">
+    <button id="continuer" hidden><span></span><b>Continuer</b></button>
     <button id="ville2" data-propos="Quelques minutes dans une rue, sous la pluie. Le nouveau visage du jeu."><b>Démo Remastered</b></button>
     <button id="monstres" data-propos="Huit anciens monstres, remodelés. À toi de dire lesquels garder."><b>Galerie des monstres</b></button>
     <button id="arc1" data-propos="Une tranchée, une maison trop calme, une église. Quelqu’un compte les statues."><span>Arc I</span><b>Le sable</b></button>
     <button id="arc2" data-propos="Quelqu’un t’attend en bas, assise sur une caisse. Elle a compté."><span>Arc II</span><b>Le puits</b></button>
+    <button id="arc3" data-propos="Une barque, une mer rouge, et rien d’autre. Rien d’autre à la surface."><span>Arc III</span><b>Le large</b></button>
+    <button id="arc4" data-propos="Une ville allumée, vide, au bout de la mer. Ici, ce qui tombe se relève."><span>Arc IV</span><b>La ville</b></button>
+    <button id="arc5" data-propos="L’autre côté du ciel. Il fait jour, et il te regarde."><span>Arc V</span><b>L’œil</b></button>
     <button id="jouer"><b>Reprendre</b></button>
     <button id="sauvegarde"><b>Dernier point de sauvegarde</b></button>
   </nav>

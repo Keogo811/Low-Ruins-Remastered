@@ -3,12 +3,21 @@
 import MAIN from '../themes/main.ogg';
 import MENU from '../themes/menu.ogg';
 import TENIR from '../themes/tenir.ogg';
+import BOITE from '../themes/boite.ogg';
+import MERE from '../themes/mere.ogg';
+import CALIN from '../themes/calin.ogg';
+import SURVIE from '../themes/survie.ogg';
+import FUITE from '../themes/fuite.ogg';
+import DUEL from '../themes/duel.ogg';
+import CHOIX from '../themes/choix.ogg';
+import FINB from '../themes/finB.ogg';
+import FINM from '../themes/finM.ogg';
 
-const FICHIERS = { menu: MENU, tenir: TENIR, main: MAIN };
+const FICHIERS = { menu: MENU, tenir: TENIR, main: MAIN, boite: BOITE, mere: MERE, calin: CALIN, survie: SURVIE, fuite: FUITE, duel: DUEL, choix: CHOIX, finB: FINB, finM: FINM };
 export type Air = keyof typeof FICHIERS;
 /** Ce que l'endroit réclame : un thème, et sa force de 0 à 1. */
 export type Airs = Partial<Record<Air, number>>;
-const TOURNE: Air[] = ['menu', 'tenir'], /** Secondes pour monter, pour s'éteindre. */ RYTHME: Partial<Record<Air, [number, number]>> = { tenir: [1.5, 5], menu: [3, 2] }, OUBLI = 100;
+const TOURNE: Air[] = ['menu', 'tenir', 'boite', 'mere', 'survie', 'fuite', 'duel', 'choix'], /** Secondes pour monter, pour s'éteindre. */ RYTHME: Partial<Record<Air, [number, number]>> = { tenir: [1.5, 5], menu: [3, 2], boite: [1.5, 0.25], mere: [0.3, 1.2], calin: [0.3, 5], survie: [1, 2.5], fuite: [0.5, 2], duel: [0.3, 1.6], choix: [0.6, 0.6], finB: [0.2, 4], finM: [0.2, 4] }, OUBLI = 100;
 interface Piste { a: HTMLAudioElement; k: number; joue: boolean; finie: boolean; absent: number }
 
 export class Musique {

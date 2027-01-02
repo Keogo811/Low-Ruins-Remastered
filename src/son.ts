@@ -4,12 +4,24 @@ import BANQUE from '../sons/banque.ogg';
 import TABLE from './banque.json';
 import PEUR from '../sons/peur.ogg';
 import TABLE_PEUR from './peur.json';
+import MER from '../sons/mer.ogg';
+import TABLE_MER from './mer.json';
+import BORD from '../sons/bord.ogg';
+import TABLE_BORD from './bord.json';
+import ABIME from '../sons/abime.ogg';
+import TABLE_ABIME from './abime.json';
+import VILLE_ from '../sons/ville.ogg';
+import TABLE_VILLE from './ville.json';
+import VILLE2_ from '../sons/ville2.ogg';
+import TABLE_FIN from './fin.json';
+import FIN_ from '../sons/fin.ogg';
+import TABLE_VILLE2 from './ville2.json';
 
 /** Un morceau de son prêt à jouer. */
 interface Extrait { b: AudioBuffer; de?: number; d?: number }
 const PRISES = TABLE as unknown as Record<string, [number, number][]>;
 /** Les sons de l'arc I, montés par outils/peur.py. */
-const EFFROI = TABLE_PEUR as unknown as Record<string, [number, number][]>;
+const EFFROI = { ...TABLE_PEUR } as unknown as Record<string, [number, number][]>;
 /** Chaque ombre garde sa voix : on apprend à la reconnaître. [nom, volume, vitesse] */
 export type Moment = 'rode' | 'vu' | 'bond' | 'blesse' | 'mort' | 'mur';
 type Voix = Record<Moment, [string, number, number][]>;
@@ -50,12 +62,13 @@ export class Son {
   volume = 0.7;
 
   /** Arc I : rien ne sonne que ce que l'histoire demande. Ni vent, ni bourdon, ni rumeurs. */ sobre = false;
-  private effrois?: AudioBuffer; private fonds = new Map<string, { g: GainNode; k: number }>();
+  private effrois?: AudioBuffer; private fonds = new Map<string, { g: GainNode; k: number; s?: AudioBufferSourceNode }>();
   /** Un son de l'arc I. `gain` 1 : tel que monté. */
   acte(nom: string, gain = 1, vitesse = 1, echo = 0) { const l = EFFROI[nom]; if (!this.pret || !l || !this.effrois) return; let i = Math.floor(Math.random() * l.length); if (l.length > 1 && i === this.dernier.get(nom)) i = (i + 1) % l.length; this.dernier.set(nom, i); this.jouer({ b: this.effrois, de: l[i][0], d: l[i][1] }, gain * 0.8, { vitesse: vitesse * (0.98 + Math.random() * 0.04), echo }); }
   /** Un fond en boucle, qui monte et descend sans se faire remarquer. */
-  fond(nom: string, k: number, lent = 2.2) { if (!this.pret || !this.effrois) return; const c = this.c!; let f = this.fonds.get(nom); if (!f) { if (k <= 0.001) return; const s = c.createBufferSource(), g = c.createGain(), [a, d] = EFFROI[nom][0]; s.buffer = this.effrois; s.loop = true; s.loopStart = a + 0.003; s.loopEnd = a + d - 0.003; g.gain.value = 0; s.connect(g).connect(this.sortie); s.start(0, a + 0.01); this.fonds.set(nom, f = { g, k: -1 }); } if (Math.abs(f.k - k) < 0.004) return; f.k = k; f.g.gain.setTargetAtTime(k, c.currentTime, lent * 0.45); }
+  fond(nom: string, k: number, lent = 2.2) { if (!this.pret || !this.effrois) return; const c = this.c!; let f = this.fonds.get(nom); if (!f) { if (k <= 0.001) return; const s = c.createBufferSource(), g = c.createGain(), [a, d] = EFFROI[nom][0]; s.buffer = this.effrois; s.loop = true; s.loopStart = a + 0.003; s.loopEnd = a + d - 0.003; g.gain.value = 0; s.connect(g).connect(this.sortie); s.start(0, a + 0.01); this.fonds.set(nom, f = { g, k: -1, s }); } if (Math.abs(f.k - k) < 0.004) return; f.k = k; f.g.gain.setTargetAtTime(k, c.currentTime, lent * 0.45); }
   /** Tout s'arrête, tout de suite. C'est ce qu'on entend le mieux. */
+  /** Plus vite, ou plus lentement : un ressort qui se fatigue. */ allure(nom: string, v: number, d = 0.3) { const f = this.fonds.get(nom); if (f?.s && this.c) f.s.playbackRate.setTargetAtTime(v, this.c.currentTime, d); }
   couper(d = 0.12) { if (!this.c) return; for (const f of this.fonds.values()) { f.k = -1; f.g.gain.cancelScheduledValues(this.c.currentTime); f.g.gain.setTargetAtTime(0, this.c.currentTime, d); } }
 
   demarrer() {
@@ -125,7 +138,8 @@ export class Son {
   /** Prépare les sons dès le menu, par petits morceaux, pour ne jamais figer l'image en jeu. */
   preparer(arme: string, p: Tir) {
     const w = (cle: string, n: number, f: (g: number) => Onde) => { for (let i = 0; i < n; i++) this.travaux.push(() => this.fabriquer(cle, f)); };
-    new OfflineAudioContext(1, 1, SR).decodeAudioData(PEUR.slice().buffer).then((b) => { this.effrois = b; }, (e) => console.warn('Sons de l’arc I illisibles :', e));
+    new OfflineAudioContext(1, 1, SR).decodeAudioData(PEUR.slice().buffer).then(async (b) => { // le large vient se ranger derrière, sur la même piste
+      const lire = (x: Uint8Array) => new OfflineAudioContext(1, 1, SR).decodeAudioData(x.slice().buffer as ArrayBuffer), m = await lire(MER), q = await lire(BORD), w = await lire(ABIME), y = await lire(VILLE_), y2 = await lire(VILLE2_), y3 = await lire(FIN_), t = new AudioBuffer({ length: b.length + m.length + q.length + w.length + y.length + y2.length + y3.length, sampleRate: SR, numberOfChannels: 1 }); let o = b.length; t.copyToChannel(b.getChannelData(0), 0); for (const [z, T] of [[m, TABLE_MER], [q, TABLE_BORD], [w, TABLE_ABIME], [y, TABLE_VILLE], [y2, TABLE_VILLE2], [y3, TABLE_FIN]] as const) { t.copyToChannel(z.getChannelData(0), 0, o); const de = o / SR; for (const [n, l] of Object.entries(T as unknown as Record<string, [number, number][]>)) EFFROI[n] ??= l.map(([a, d]) => [a + de, d]); o += z.length; } this.effrois = t; }, (e) => console.warn('Sons de l’arc I illisibles :', e));
     new OfflineAudioContext(1, 1, SR).decodeAudioData(BANQUE.slice().buffer).then((b) => { this.prises = b; }, (e) => console.warn('Prises illisibles, sons calculés à la place :', e));
     w('t:' + arme, 3, (g) => coupDeFeu(p, g)); for (const k of ['marche', 'course', 'peur', 'calme'] as Souffle[]) for (const i of [true, false]) w('h:' + k + i, 3, (g) => haleine(k, i, g)); w('pas', 4, (g) => synthPas(g, 0.7)); for (const k of Object.keys(CRIS)) w('v:' + k, ['archet', 'murmure', 'cloche', 'colosse', 'sirene', 'choeur', 'cantique', 'treuil', 'wagonnet', 'plainte', 'foule', 'tambour', 'sonnerie', 'homme', 'nourrisson', 'baleine', 'corne', 'abysse', 'sonar', 'coque'].includes(k) ? 1 : 2, CRIS[k]); w('g:gaz', 1, (g) => geste('gaz', g)); this.travailler();
   }

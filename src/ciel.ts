@@ -19,15 +19,15 @@ export class Ciel {
   groupe = new THREE.Group();
   private uCiel = {
     uT: { value: 0 }, uBrume: { value: new THREE.Vector3() },
-    uEtoile: { value: 0 }, uVoile: { value: 0 }, uSang: { value: 0 }, uO: { value: DIR_OEIL }, uD: { value: new THREE.Vector3() }, uH: { value: new THREE.Vector3() },
+    uEtoile: { value: 0 }, uVoile: { value: 0 }, uSang: { value: 0 }, uJour: { value: 0 }, uO: { value: DIR_OEIL }, uD: { value: new THREE.Vector3() }, uH: { value: new THREE.Vector3() },
   };
-  private uOeil = {
+  private uOeil = { uPaup: { value: 0 },
     uT: { value: 0 }, uRegard: { value: new THREE.Vector2() }, uPupille: { value: 0.17 },
-    uBrume: this.uCiel.uBrume, uVoile: this.uCiel.uVoile,
+    uBrume: this.uCiel.uBrume, uVoile: { value: 0 },
   };
   private eclats: THREE.InstancedMesh;
   private donnees: { p: THREE.Vector3; axe: THREE.Vector3; s: number; v: number; w: number }[] = [];
-  private regardCible = new THREE.Vector2(); /** Ce qu'il suit, à l'accueil. */ suivi: THREE.Vector2 | null = null;
+  private regardCible = new THREE.Vector2(); /** Ce qu'il suit, à l'accueil. */ suivi: THREE.Vector2 | null = null; /** Une scène peut lui dire quoi regarder. */ force: THREE.Vector2 | null = null;
   private prochainRegard = 4;
 
   constructor(alea: () => number) {
@@ -41,7 +41,7 @@ export class Ciel {
       side: THREE.BackSide, depthWrite: false, uniforms: this.uCiel,
       vertexShader: `varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
       fragmentShader: /* glsl */ `
-        varying vec3 vP; uniform float uT,uEtoile,uVoile,uSang; uniform vec3 uBrume,uO,uD,uH;
+        varying vec3 vP; uniform float uT,uEtoile,uVoile,uSang,uJour; uniform vec3 uBrume,uO,uD,uH;
         ${bruit}
         const float N=17.;
         float h1(float n){ return fract(sin(n*127.1+3.7)*43758.5453); }
@@ -121,7 +121,8 @@ export class Ciel {
           }
           c*=mix(vec3(.60,.86,.82),vec3(.92,.94,1.08),uEtoile);
           float hz=smoothstep(.27,-.01,d.y+.03*(fbm(d.xz*5.)-.5));
-          c=mix(c,vec3(dot(c,vec3(.35,.45,.2)))*vec3(1.75,.24,.2)+vec3(.05,0.,.004),uSang);
+          c=mix(c,vec3(dot(c,vec3(.35,.45,.2)))*vec3(1.30,.115,.075)+vec3(.030,0.,.0),uSang);
+          c=mix(c,mix(vec3(.80,.75,.62),vec3(.50,.55,.60),smoothstep(.05,.75,d.y))*(.62+.55*r3+.35*lum)*(1.-tr*.55)*(vide?.16:1.),uJour);
           c=mix(c,uBrume,max(hz,uVoile));
           c+=(h21(gl_FragCoord.xy+fract(uT))-.5)/200.;
           gl_FragColor=vec4(c,1.);
@@ -135,7 +136,7 @@ export class Ciel {
       uniforms: this.uOeil,
       vertexShader: `varying vec3 vN; void main(){ vN=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
       fragmentShader: /* glsl */ `
-        varying vec3 vN; uniform float uT,uPupille,uVoile; uniform vec2 uRegard; uniform vec3 uBrume;
+        varying vec3 vN; uniform float uT,uPupille,uVoile,uPaup; uniform vec2 uRegard; uniform vec3 uBrume;
         ${bruit}
         void main(){
           vec3 n=normalize(vN);
@@ -163,6 +164,9 @@ export class Ciel {
           c+=vec3(.5,.6,.66)*smoothstep(.05,.02,length(n.xy-vec2(.22,-.26)))*.4;
           c+=vec3(.16,.22,.27)*pow(1.-n.z,3.)*step(.0,n.y+.4);
           c=mix(vec3(.012,.018,.03),c,smoothstep(.0,.42,n.z));
+          if(uPaup>.001){ float x2=n.x*n.x, b=.10-.17*(1.-x2), hu=mix(1.3,b,uPaup), lo=mix(-1.3,b,smoothstep(.15,1.,uPaup)); float du=n.y-hu, dl=lo-n.y, d=max(du,dl); float haut=step(dl,du); float g=fbm(vec2(n.x*7.,n.y*11.))*.6+fbm(n.xy*34.)*.4; vec3 pe=mix(vec3(.50,.40,.31),vec3(.74,.63,.50),g); // la peau : un grand pli, des rides fines qui suivent la courbe, et l'ombre du globe dessous
+            float py=du-.30-.10*(1.-x2); float pli=exp(-py*py*900.)*haut+.55*exp(-pow(du-.44-.12*(1.-x2),2.)*1400.)*haut+.6*exp(-pow(dl-.16-.05*(1.-x2),2.)*900.)*(1.-haut); pe*=1.-.72*pli; pe*=1.+.25*exp(-pow(py+.035,2.)*1800.)*haut; float ride=fbm(vec2(n.x*3.,d*46.+2.*fbm(n.xy*5.))); pe*=.86+.24*ride; pe*=.42+.78*smoothstep(-1.,.55,n.y); pe*=smoothstep(1.03,.62,length(n.xy))*.75+.25; pe*=mix(.16,1.,smoothstep(0.,.045,d)); pe=mix(pe,vec3(.34,.13,.10),.5*smoothstep(.03,.0,d));
+            float ang=n.x*30.+6.*n.x*max(0.,-du)*4., ci=smoothstep(.30,.22,abs(fract(ang)-.5)+.30*max(0.,-du)/(.09+.07*fract(sin(floor(ang)*12.9)*43.)))*step(du,.012)*step(-.17,du)*step(.05,uPaup); c=mix(c*(1.-.7*smoothstep(-.24,0.,d)),pe,smoothstep(-.004,.004,d)); c*=1.-.94*ci; }
           c*=.86; c=mix(c,uBrume,max(.10,uVoile*.97));
           gl_FragColor=vec4(c,1.);
           ${SORTIE}
@@ -193,8 +197,9 @@ export class Ciel {
   /** Couleur d'horizon, étoiles, et voile de poussière (0 à 1). */
   /** Le ciel reflète la mer : il n'est plus bleu. */
   /** L'oeil, qui grossit quand on monte vers lui. */ private oeil!: THREE.Mesh; approcher(k: number, loin = 1) { this.oeil.position.copy(DIR_OEIL).multiplyScalar(1000 * loin); this.oeil.scale.setScalar(k * loin); this.oeil.renderOrder = k > 1.02 ? -7 : -9; }
+  /** De l'autre côté, il fait jour. `voile` : ce qui le sépare encore de toi. */ jour(k: number, voile = 0.04) { this.uCiel.uJour.value = k; if (k > 0) this.uOeil.uVoile.value = voile; } /** De combien sa pupille est ouverte. */ pupille = 0; /** Ses paupières : 1, il ne regarde plus. */ fermer(k: number) { this.uOeil.uPaup.value = k; }
   saigner(k: number) { this.uCiel.uSang.value = k; }
-  teinter(c: THREE.Color, etoiles: boolean, voile = 0) { const k = c.clone().convertLinearToSRGB(); this.uCiel.uBrume.value.set(k.r, k.g, k.b); this.uCiel.uEtoile.value = etoiles ? 1 : 0; this.uCiel.uVoile.value = voile; this.eclats.visible = voile < 0.4; }
+  teinter(c: THREE.Color, etoiles: boolean, voile = 0) { const k = c.clone().convertLinearToSRGB(); this.uCiel.uBrume.value.set(k.r, k.g, k.b); this.uCiel.uEtoile.value = etoiles ? 1 : 0; this.uCiel.uVoile.value = voile; if (this.uCiel.uJour.value <= 0) this.uOeil.uVoile.value = voile; this.eclats.visible = voile < 0.4; }
 
   /** `alerte` : l'œil fixe le joueur et sa pupille se resserre. */
   avancer(dt: number, t: number, camera: THREE.Vector3, alerte: boolean) {
@@ -206,9 +211,9 @@ export class Ciel {
       if (alerte || this.regardCible.lengthSq() > 0) { this.regardCible.set(0, 0); this.prochainRegard = 4 + Math.random() * 6; }
       else { this.regardCible.set((Math.random() - 0.5) * 1.8, -Math.random() * 0.7 + 0.1); this.prochainRegard = 0.6 + Math.random() * 1.2; }
     }
-    if (this.suivi) { this.regardCible.copy(this.suivi); this.prochainRegard = 1.5; }
-    this.uOeil.uRegard.value.lerp(this.regardCible, 1 - Math.exp(-dt * (this.suivi ? 7 : 14)));
-    this.uOeil.uPupille.value += ((alerte ? 0.085 : 0.17 + Math.sin(t * 0.7) * 0.012) - this.uOeil.uPupille.value) * Math.min(1, dt * 3);
+    if (this.suivi || this.force) { this.regardCible.copy(this.force ?? this.suivi!); this.prochainRegard = 1.5; }
+    this.uOeil.uRegard.value.lerp(this.regardCible, 1 - Math.exp(-dt * (this.force ? 2.2 : this.suivi ? 7 : 14)));
+    this.uOeil.uPupille.value += ((this.pupille || (alerte ? 0.085 : 0.17 + Math.sin(t * 0.7) * 0.012)) - this.uOeil.uPupille.value) * Math.min(1, dt * 3);
     // tremblement minuscule, comme un œil vivant
     this.uOeil.uRegard.value.x += (Math.random() - 0.5) * 0.006; this.uOeil.uRegard.value.y += (Math.random() - 0.5) * 0.006;
 

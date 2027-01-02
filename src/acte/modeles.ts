@@ -3,14 +3,16 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import BROTHER from '../../modeles/brother.glb'; import SOEUR from '../../modeles/soeur.glb'; import SEREIN from '../../modeles/serein.bin'; import STATUES from '../../modeles/statues.bin';
+import BROTHER from '../../modeles/brother.glb'; import SOEUR from '../../modeles/soeur.glb'; import SEREIN from '../../modeles/serein.bin'; import STATUES from '../../modeles/statues.bin'; import LEGERS from '../../modeles/legers.bin';
 import type { Personnage } from '../perso';
 import { surface, type Matiere } from './matieres';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 let brother!: THREE.Group, petite!: THREE.Group;
+/** Enlève du modèle tout ce que porte un os. `dosA` : la Winchester qu'il avait sur le dos. */
+function retirer(g: THREE.Object3D, os: string) { g.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || !m.geometry.index) return; const n = m.skeleton.bones.findIndex((b) => b.name === os), { skinIndex: S, skinWeight: W } = m.geometry.attributes, I = m.geometry.index, l: number[] = [], porte = (i: number) => { for (let k = 0; k < 4; k++) if (S.getComponent(i, k) === n && W.getComponent(i, k) > 0.5) return true; return false; }; if (n < 0) return; for (let i = 0; i < I.count; i += 3) { const t = [I.getX(i), I.getX(i + 1), I.getX(i + 2)]; if (!t.some(porte)) l.push(...t); } if (l.length < I.count) m.geometry.setIndex(l); }); }
 export async function lireModeles() {
-  await MeshoptDecoder.ready; const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const lire = async (o: Uint8Array<ArrayBuffer>) => (await l.parseAsync(o.slice().buffer, '')).scene as unknown as THREE.Group; [brother, petite] = await Promise.all([lire(BROTHER), lire(SOEUR)]);
+  await MeshoptDecoder.ready; const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); const lire = async (o: Uint8Array<ArrayBuffer>) => (await l.parseAsync(o.slice().buffer, '')).scene as unknown as THREE.Group; [brother, petite] = await Promise.all([lire(BROTHER), lire(SOEUR)]); retirer(brother, 'dosA');
 }
 /** Lit un maillage tassé : positions sur 16 bits, puis les faces. */
 function entete(o: Uint8Array<ArrayBuffer>) { const n = new DataView(o.buffer, o.byteOffset).getUint32(0, true); return { h: JSON.parse(new TextDecoder().decode(o.subarray(4, 4 + n))), d: 4 + n }; }
@@ -22,8 +24,8 @@ export type Pose = `${Proche}~` | Proche;
 type Proche = 'assis' | 'yeux' | 'rampe' | 'crie' | 'court' | 'elle_court' | 'supplie' | 'couche' | 'tombe' | 'gisant' | 'madone' | 'ange' | 'porteur' | 'valse' | 'mere' | 'decapite' | 'brise' | 'manchot' | 'tete_vide' | 'garde' | 'marche' | 'leve' | 'agenouille' | 'tend' | 'recule' | 'mange' | 'tourne' | 'prie' | 'debout' | 'elle_mange' | 'elle_tourne' | 'elle_prie' | 'elle_cache' | 'elle';
 let figes: Record<Pose, THREE.BufferGeometry> | null = null;
 export function statues() {
-  if (figes) return figes; const { h, d } = entete(STATUES), r = {} as Record<Pose, THREE.BufferGeometry>;
-  for (const [k, q] of Object.entries(h as Record<string, { o: number; n: number; f: number; min: number[]; max: number[] }>)) { const g = new THREE.BufferGeometry(), a = d + q.o, b = a + cale(q.n * 6); g.setAttribute('position', new THREE.BufferAttribute(points(STATUES, a, q.n, q.min, q.max), 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(STATUES.slice(b, b + q.f * 2).buffer), 1)); g.computeVertexNormals(); r[k as Pose] = g; }
+  if (figes) return figes; const r = {} as Record<Pose, THREE.BufferGeometry>;
+  for (const O of [STATUES, LEGERS]) { const { h, d } = entete(O); for (const [k, q] of Object.entries(h as Record<string, { o: number; n: number; f: number; min: number[]; max: number[] }>)) { const g = new THREE.BufferGeometry(), a = d + q.o, b = a + cale(q.n * 6); g.setAttribute('position', new THREE.BufferAttribute(points(O, a, q.n, q.min, q.max), 3)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(O.slice(b, b + q.f * 2).buffer), 1)); g.computeVertexNormals(); r[k as Pose] = g; } }
   return figes = r;
 }
 
@@ -93,10 +95,11 @@ export class Habit {
 /** Flexion des trois phalanges, du pouce au petit doigt, en radians ; puis écart du pouce. */
 export type Prise = { d: [number, number, number][]; pouce?: [number, number, number] };
 const FERMEE: Prise = { d: [[0.25, 0.35, 0.3], [0.42, 0.75, 0.35], [1.0, 1.5, 0.95], [1.05, 1.55, 1.0], [1.1, 1.55, 1.0]], pouce: [0.5, 0.25, 0] }, PINCEE: Prise = { d: [[0.2, 0.25, 0.3], [0.75, 0.6, 0.3], [0.85, 0.75, 0.4], [0.95, 0.85, 0.45], [1.0, 0.95, 0.5]], pouce: [0.35, 0.2, 0] }, /** La main gauche porte un fût : la paume dessous, les doigts qui remontent de l'autre côté. */ SOUTIEN: Prise = { d: [[0.1, 0.15, 0.2], [0.62, 0.72, 0.4], [0.66, 0.78, 0.45], [0.7, 0.84, 0.5], [0.76, 0.9, 0.55]], pouce: [0.1, -0.1, 0] }, POING: Prise = { d: [[0.35, 0.6, 0.6], [1.05, 1.5, 0.95], [1.1, 1.55, 1.0], [1.12, 1.55, 1.0], [1.15, 1.55, 1.0]], pouce: [0.7, 0.55, 0] };
+/** Pour une main qui cherche, puis qui prend. */ const OUVERTE: Prise = { d: [[0.05, 0.08, 0.1], [0.16, 0.2, 0.14], [0.1, 0.16, 0.12], [0.16, 0.22, 0.14], [0.26, 0.28, 0.18]], pouce: [-0.15, -0.25, 0] }, GRIFFE: Prise = { d: [[0.35, 0.5, 0.45], [0.78, 1.0, 0.6], [0.82, 1.05, 0.62], [0.86, 1.1, 0.66], [0.92, 1.14, 0.68]], pouce: [0.55, 0.5, 0] };
 export interface MainFP { g: THREE.Group; peaux: THREE.MeshStandardMaterial[]; draps: THREE.MeshStandardMaterial[] }
 const PM = { gant: null as THREE.MeshStandardMaterial | null, drap: null as THREE.MeshStandardMaterial | null };
-export function mainFP(cote: 'R' | 'L', prise: 'fermee' | 'pincee' | 'poing' | 'soutien' = 'fermee'): MainFP {
-  const m = clone(brother) as THREE.Group, q = prise === 'fermee' ? FERMEE : prise === 'poing' ? POING : prise === 'soutien' ? SOUTIEN : PINCEE; m.updateMatrixWorld(true); const os = (n: string) => m.getObjectByName(`${n}_${cote}`) as THREE.Bone, P = (n: string) => os(n).getWorldPosition(V()), c = cote === 'R' ? 1 : -1;
+export function mainFP(cote: 'R' | 'L', prise: 'fermee' | 'pincee' | 'poing' | 'soutien' | 'ouverte' | 'griffe' = 'fermee'): MainFP {
+  const m = clone(brother) as THREE.Group, q = prise === 'ouverte' ? OUVERTE : prise === 'griffe' ? GRIFFE : prise === 'fermee' ? FERMEE : prise === 'poing' ? POING : prise === 'soutien' ? SOUTIEN : PINCEE; m.updateMatrixWorld(true); const os = (n: string) => m.getObjectByName(`${n}_${cote}`) as THREE.Bone, P = (n: string) => os(n).getWorldPosition(V()), c = cote === 'R' ? 1 : -1;
   const poignet = P('wrist'), a = P('finger3-1').sub(poignet).normalize(), b = P('finger2-1').sub(P('finger5-1')); b.addScaledVector(a, -b.dot(a)).normalize(); const paume = V().crossVectors(b, a).multiplyScalar(c); // vers où se referment les doigts
   const tourner = (n: string, axe: THREE.Vector3, k: number) => { const o = os(n); if (!o || !k) return; const w = o.parent!.getWorldQuaternion(new THREE.Quaternion()); o.quaternion.premultiply(w.clone().invert().multiply(new THREE.Quaternion().setFromAxisAngle(axe, k)).multiply(w)); m.updateMatrixWorld(true); };
   for (let f = 5; f > 1; f--) for (let k = 3; k > 0; k--) tourner(`finger${f}-${k}`, b, q.d[f - 1][k - 1] * c);

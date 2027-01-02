@@ -5,16 +5,18 @@ import A from '../../modeles/cou_0.webp'; import B from '../../modeles/cou_1.web
 /** Le blanc du papier : assez clair pour percer le noir, pas assez pour éclairer. */ const PAPIER = 0.5;
 /** À plat : cinq dessins, qu'on se passe devant les yeux. Elle vous fait toujours face. */
 export class Dessin {
-  readonly groupe = new THREE.Group(); private m: THREE.ShaderMaterial; private t: THREE.Texture[]; private e = 0; private rire = 0; /** L'image de trop : le cou droit, ou le sourire. */ private autre = 4; private attente = 3.5; private saut = 0;
+  readonly groupe = new THREE.Group(); private m: THREE.ShaderMaterial; private t: THREE.Texture[]; private e = 0; private rire = 0; /** L'image de trop : le cou droit, ou le sourire. */ private autre = 4; private attente = 3.5; private saut = 0; /** Une seule image, tenue : 3 le cou droit, 4 les yeux ouverts. */ force = -1;
   constructor() {
     this.t = [A, B, C, D, E].map((o) => { const u = URL.createObjectURL(new Blob([o], { type: 'image/webp' })); const t = new THREE.TextureLoader().load(u, () => URL.revokeObjectURL(u)); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.premultiplyAlpha = false; return t; });
     this.m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { tE: { value: this.t[0] }, uS: { value: 0 } }, vertexShader: 'varying vec2 vUv; uniform float uS; void main(){ vUv=uv; vec3 p=position; p.x+=uS*.05*sin(uv.y*31.+uS*40.); gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }', fragmentShader: `varying vec2 vUv; uniform sampler2D tE; void main(){ vec4 c=texture2D(tE,vUv); if(c.a<.45) discard; gl_FragColor=vec4(vec3(c.r*c.r)*${PAPIER.toFixed(2)}+.0015,1.); }` });
     const p = new THREE.Mesh(new THREE.PlaneGeometry((840 / 1500) * 2.885, 2.885), this.m); p.position.set(0.19, 1.3, 0); this.groupe.add(p); p.frustumCulled = false;
   }
+  /** Le papier claque. */ claquer() { this.saut = 1; }
+  /** Des trous, là où la balle est passée. */ get matiere() { return this.m; }
   /** Le trait bouge comme redessiné sept fois par seconde ; parfois, une image de trop. */
   avancer(dt: number, cam: THREE.Vector3) {
     this.e += dt; this.attente -= dt; if (this.attente < 0) { this.attente = 3 + Math.random() * 6; this.autre = this.autre === 4 && Math.random() < 0.6 ? 3 : 4; this.rire = this.autre === 3 ? 0.5 : 0.16 + Math.random() * 0.4; this.saut = 1; } this.rire -= dt; this.saut = Math.max(0, this.saut - dt * 7);
-    this.m.uniforms.tE.value = this.t[this.rire > 0 ? this.autre : Math.floor(this.e * 7) % 3]; this.m.uniforms.uS.value = this.saut; const g = this.groupe; g.rotation.y = Math.atan2(cam.x - g.position.x, cam.z - g.position.z); g.rotation.z = this.rire > 0 && this.autre === 4 ? -0.05 : 0; g.scale.setScalar(this.rire > 0 && this.autre === 4 ? 1.09 : 1);
+    this.m.uniforms.tE.value = this.t[this.force >= 0 ? this.force : this.rire > 0 ? this.autre : Math.floor(this.e * 7) % 3]; this.m.uniforms.uS.value = this.saut; const g = this.groupe; g.rotation.y = Math.atan2(cam.x - g.position.x, cam.z - g.position.z); if (this.force >= 0) { g.rotation.z = 0; g.scale.setScalar(1); return; } g.rotation.z = this.rire > 0 && this.autre === 4 ? -0.05 : 0; g.scale.setScalar(this.rire > 0 && this.autre === 4 ? 1.09 : 1);
   }
 }
 

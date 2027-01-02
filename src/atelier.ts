@@ -40,12 +40,13 @@ export const statufie = maison(new THREE.MeshLambertMaterial({ color: '#b9b8b0',
 
 /** Amas de pièces colorées, soudées en un seul objet. */
 export class Tas {
+  /** Au-delà de tant de mètres, une boîte se découpe : c'est ce qui lui permet de se tordre. */ static pas = 0;
   l: THREE.BufferGeometry[] = []; base = new THREE.Matrix4();
   a(g: THREE.BufferGeometry, c: string, m = new THREE.Matrix4()) {
     const h = g.index ? g.toNonIndexed() : g.clone(); for (const k of Object.keys(h.attributes)) if (k !== 'position') h.deleteAttribute(k); h.applyMatrix4(m).applyMatrix4(this.base);
     const k = new THREE.Color(c), n = h.attributes.position.count, f = new Float32Array(n * 3); for (let i = 0; i < n; i++) f.set([k.r, k.g, k.b], i * 3); h.setAttribute('color', new THREE.BufferAttribute(f, 3)); this.l.push(h); return this;
   }
-  b(l: number, h: number, p: number, c: string, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { return this.a(new THREE.BoxGeometry(l, h, p), c, T(x, y, z, rx, ry, rz)); }
+  b(l: number, h: number, p: number, c: string, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) { const q = (d: number) => (Tas.pas ? Math.max(1, Math.ceil(d / Tas.pas)) : 1); return this.a(new THREE.BoxGeometry(l, h, p, q(l), q(h), q(p)), c, T(x, y, z, rx, ry, rz)); }
   r(r0: number, r1: number, l: number, c: string, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, n = 12) { return this.a(new THREE.CylinderGeometry(r1, r0, l, n), c, T(x, y, z, rx, ry, rz)); }
   fin(m: THREE.Material = objet) { const g = mergeGeometries(this.l); g.computeVertexNormals(); const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; }
 }
