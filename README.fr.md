@@ -54,7 +54,7 @@ Puis un paquebot, propre, allumé d'un bout à l'autre, avec de la musique sous 
 
 ### Peu de temps ?
 
-La **démo Remastered** : quelques minutes dans une rue sous la pluie, un immeuble, un marché sous des draps blancs. Le menu mène aussi directement à l'arc II ou à l'arc III, et à une **galerie** où l'on tourne autour de huit monstres du jeu d'origine, sculptés à nouveau.
+La **démo Remastered** : quelques minutes dans un hospice, la nuit, chassé par le Hurleur : il aspire, puis il crie. On y joue celui d’avant toi, et on voit comment il a fini. Le menu mène aussi directement à l'arc II ou à l'arc III, et à une **galerie** où l'on tourne autour de huit monstres du jeu d'origine, sculptés à nouveau.
 
 ![Le Hurleur](docs/images/hospice.jpg)
 
