@@ -1,4 +1,4 @@
-// Les corps de l'autre côté : celui qui porte le jour, et celle qui n'a pas de devant. Et les cils, trop longs pour qu'on voie d'où ils viennent.
+// Les corps de l'autre côté : celui qui porte le jour, et celle qui n'a pas de devant.
 import * as THREE from 'three';
 import MERE from '../../modeles/mere.gz'; import PORTEJOUR from '../../modeles/portejour.gz';
 import { flotte } from './allures';
@@ -38,21 +38,4 @@ export class PorteJour extends Marbre {
     this.mettre({ bassin: [0.05 + 0.06 * v, 0.07 * p, 0.07 * p], torse: [0.1 - 0.22 * L + 0.06 * v + 0.1 * b, 0.12 * Math.sin(t * 0.7) * (1 - L) - 0.06 * p, -0.05 * p], tete: [0.1 - 0.35 * L, 0.16 * Math.sin(t * 0.7 - 0.5), 0.14 * flotte(t * 0.6, 2) + 0.2 * b], ed: [0.03 * p - 0.1 * L], eg: [-0.03 * p - 0.1 * L], cd: [0], cg: [0] }, 0.03 * Math.abs(p), k); this.rendre(); this.allumer(this.j_ * (1 - 0.5 * tremble * Math.random()), this.a_, t);
   }
   /** La lumière et les yeux, pour une scène aussi. */ allumer(j: number, a: number, t = 0) { this.coeur.color.set('#fff2cc').multiplyScalar(0.1 + 1.6 * j); this.halo.opacity = Math.min(1, j); (this.faisceau.material as THREE.ShaderMaterial).uniforms.k.value = j; this.yeux.forEach((g, i) => { const o = lisse(a, 0.06 * i, 0.06 * i + 0.3) * (Math.sin(t * 1.7 + i * 2.1) > 0.97 ? 0.05 : 1); g.scale.y = Math.max(0.01, o); g.visible = o > 0.02; }); }
-}
-
-/** Un cil. Quatre segments, noirs, mouillés, et au bout de quoi te reconnaître. */
-export class Cil {
-  readonly groupe = new THREE.Group(); readonly pointe = V(); private s: THREE.Mesh[] = []; private n: THREE.Mesh[] = []; private brins: THREE.Group[] = []; private t = Math.random() * 9; private static m: THREE.Material | null = null;
-  constructor(readonly ep = 0.34) {
-    const M = (Cil.m ??= surface('pierre', '#15110f', { corps: true, e: 1.4, f: 2.2, rugueux: 0.5 })), g = new THREE.CylinderGeometry(0.72, 1, 1, 14, 14); { const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const k = 1 + 0.16 * Math.sin(P.getY(i) * 40 + Math.atan2(P.getZ(i), P.getX(i)) * 3); P.setX(i, P.getX(i) * k); P.setZ(i, P.getZ(i) * k); } g.computeVertexNormals(); } g.translate(0, 0.5, 0);
-    for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(g, M); o.castShadow = true; this.s.push(o); const q = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1), M); q.castShadow = true; this.n.push(q); this.groupe.add(o, q); for (let j = 0; j < 9; j++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 1.6, 5).translate(0, 0.8, 0), M), a = j * 2.4; c.position.set(Math.cos(a) * 0.8, 0.1 + j * 0.1, Math.sin(a) * 0.8); c.rotation.set(Math.sin(a) * 1.1, 0, -Math.cos(a) * 1.1); c.scale.set(1, 1, 1); o.add(c); } }
-    for (let j = 0; j < 8; j++) { const b = new THREE.Group(); let p: THREE.Object3D = b; for (let i = 0; i < 4; i++) { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.022 * (0.8 - i * 0.2), 0.03 * (1 - i * 0.2), 0.24, 6).translate(0, 0.12, 0), M), h = new THREE.Group(); if (i) h.position.y = 0.23; h.add(o); p.add(h); p = h; } this.brins.push(b); this.groupe.add(b); } this.groupe.traverse((o) => { o.frustumCulled = false; }); this.groupe.visible = false;
-  }
-  /** Du ciel jusqu'à `but`. `plie` : les coudes s'écartent ; `serre` : les brins se referment. */
-  plier(haut: THREE.Vector3, but: THREE.Vector3, dt: number, plie = 1, serre = 0, cote = 1) {
-    const t = (this.t += dt), L = haut.distanceTo(but), J = [haut.clone(), haut.clone().lerp(but, 0.36), haut.clone().lerp(but, 0.66), haut.clone().lerp(but, 0.88), but.clone()]; J[1].add(V(cote * L * 0.16 * plie, L * 0.05, -L * 0.07)); J[2].add(V(-cote * L * 0.1 * plie, L * 0.1 * plie, L * 0.06)); J[3].add(V(cote * L * 0.035 * plie + 0.14 * flotte(t * 2, 1), L * 0.06 * plie, 0.16 * flotte(t * 2.3, 2))); this.groupe.visible = true; const q = new THREE.Quaternion();
-    for (let i = 0; i < 4; i++) { const a = J[i], b = J[i + 1], d = b.clone().sub(a), l = d.length(), r = this.ep * (1 - i * 0.23); q.setFromUnitVectors(HAUT, d.normalize()); this.s[i].position.copy(a); this.s[i].quaternion.copy(q); this.s[i].scale.set(r, l, r); for (const c of this.s[i].children) c.scale.set(1, r * 2.3 / l, 1); this.n[i].position.copy(b); this.n[i].scale.setScalar(r * (i === 3 ? 0.55 : 0.92)); }
-    const d = J[4].clone().sub(J[3]).normalize(); q.setFromUnitVectors(HAUT, d); this.brins.forEach((b, j) => { const a = (j / 8) * 6.283; b.position.copy(J[4]); b.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(0, a, 0, 'YXZ'))).multiply(new THREE.Quaternion().setFromAxisAngle(V(1, 0, 0), mel(1.0 + 0.25 * flotte(t * 3, j), 0.5, serre))); let p = b.children[0] as THREE.Object3D; for (let i = 0; i < 4; i++) { p.rotation.x = i ? mel(-0.28 + 0.3 * flotte(t * 4 + i, j), 0.95, serre) * (serre > 0.5 ? -1 : 1) : 0; p = p.children[1]; if (!p) break; } }); this.pointe.copy(but);
-  }
-  vider() { this.groupe.visible = false; }
 }

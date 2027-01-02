@@ -66,7 +66,7 @@ export class Arc2 {
     const { a } = this; for (const [k, de, i, ou, mode, cote, h, bas, A] of AFFUTS) { const S = a.sereins[i]; if (n > de && n < ou - 3 && a.passe(k)) { S.ruse = true; S.glisse = (t) => { if (mode !== 'plafond') return; const m = avance(t.p.z), [c, , H, y] = lireProfil(MINE, m); if (Math.floor(m * 3) !== this.colle) { this.colle = Math.floor(m * 3); this.hauteurP = this.paroi(m, 'plafond', 1, 0).p.y; } void H; void y; t.p.x = c; t.p.y += (this.hauteurP - t.p.y) * 0.12; }; const t = this.paroi(ou, mode, cote, h, bas); this.hauteurP = t.p.y; S.accrocher(t, A); } if (S.etat === 'cache' && a.fait(k) && (n > ou + 15 || n < de - 12) && Math.abs(avance(S.p.z) - ou) < 1) S.vider(); } }
   private colle = 0; private hauteurP = 0;
   get dedans() { return this.a.n > 690; }
-  airs(): Airs { return {}; }
+  airs(): Airs { return this.large.actif ? this.large.airs() : {}; }
   /** Elle parle bas. On n'entend que le souffle ; le reste s'écrit. */
   dire(m: string, d = 3.6, apres = 0, seule = false) { const { a } = this; if (!seule) this.mots?.taire(apres + d + 5); const f = () => { if (!this.E.la) return; a.r.dire(m, d); a.son(this.E.tete(), 14, 'murmure', 0.75, 0.95 + Math.random() * 0.12); this.parole = d * 0.8; this.E.parler(Math.min(d * 0.8, 0.5 + m.length * 0.062)); }; if (apres) a.r.plusTard(apres, f); else f(); }
   route(k: string, i = 0) { this.suite = CHEMIN[k]; this.i = i; this.libre = false; this.ennui = 0; this.avancerElle(); }

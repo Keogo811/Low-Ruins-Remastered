@@ -31,7 +31,7 @@ export class Arc3 {
   get a(): Arc1 { return this.m.a; }
   get s() { return ZA - LARGE - this.b.z; }
   get actif() { return this.a.n > 1990; } /** Dans la barque. */ get enCite() { return this.a.n > 4990; } /** L'arc IV. */ readonly arc4: Ville; /** L'arc V. */ readonly arc5: Ciel5; get enCiel() { return this.a.n > 5990; } get cite_(): Ville | Ciel5 { return this.enCiel ? this.arc5 : this.arc4; } get enMer() { return this.a.n > 1990 && this.a.n < 3990; }
-  airs(): Airs { return {}; }
+  airs(): Airs { return this.enCiel || this.arc5.ailleurs > -2 ? (this.arc5.airs as Airs) : {}; }
   /** Sa torche est un feu, là aussi. */ get chaleur() { if (this.enCite) return this.cite_.chaleur; const E = this.a.elle; if (!this.enMer) return E.la && E.aTorche ? E.p.distanceTo(this.a.r.joueur.p) + 0.9 : 99; return E.la && E.aTorche ? 2.9 : 99; }
   private dire(m: string, d = 3, apres = 0) { this.m.dire(m, d, apres, true); }
 
